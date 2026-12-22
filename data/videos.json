@@ -2128,5 +2128,85 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "Nzj-YBwRWfc",
+    "lang": "ko",
+    "title": "셀프 손마시지법",
+    "channel": "치매이야기 & 대한치매협회",
+    "publisherType": "other",
+    "muscleIds": [
+      "finger-flexors",
+      "thenar"
+    ],
+    "regionIds": [
+      "hand"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "mWXtThCyxlo",
+    "lang": "ko",
+    "title": "손 마사지 시원하게 하는 방법, 물리치료사가 알려주는 손 마사지 바르게 하기, 효과적인 손 마사지 방법, 손 스트레칭, 손목 아플 때, 손 뻣뻣 손가락 뻣뻣 , 효자되기,",
+    "channel": "안아파연구소",
+    "publisherType": "other",
+    "muscleIds": [
+      "finger-flexors",
+      "wrist-flexors"
+    ],
+    "regionIds": [
+      "hand"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "rL8djEgc--k",
+    "lang": "ko",
+    "title": "손 많이 쓰는 물리치료사도 직접 효과를 본 '손목 스트레칭' 지금 당장 따라 해 보세요! - 성우경의 물리치료 사랑 #18",
+    "channel": "굿라이프",
+    "publisherType": "other",
+    "muscleIds": [
+      "wrist-extensors",
+      "wrist-flexors"
+    ],
+    "regionIds": [
+      "hand"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "Z97p6Ov5CYw",
+    "lang": "ja",
+    "title": "【手指のマッサージ】手指に痛みがある人のためのセルフマッサージ（福住整形外科クリニック）",
+    "channel": "医師 亀田 和利 / 「整形外科・膝の再生医療」札幌市",
+    "publisherType": "doctor",
+    "muscleIds": [
+      "finger-flexors",
+      "thenar"
+    ],
+    "regionIds": [
+      "hand"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "PMEpQELAH6w",
+    "lang": "ja",
+    "title": "ハンドマッサージ　手のひらだけ12分もみほぐし",
+    "channel": "リラクゼーションもみの木",
+    "publisherType": "other",
+    "muscleIds": [
+      "thenar",
+      "hypothenar"
+    ],
+    "regionIds": [
+      "hand"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
