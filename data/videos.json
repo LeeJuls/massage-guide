@@ -1596,5 +1596,115 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "-mIg2yIPcIU",
+    "lang": "ko",
+    "title": "족저근막염, 발바닥통증 있는 분들을 위한 하루 5분 스트레칭 3가지",
+    "channel": "신세계서울병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "plantar-fascia",
+      "gastrocnemius"
+    ],
+    "regionIds": [
+      "foot"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "7u3nFDfQgDw",
+    "lang": "ko",
+    "title": "[재활치료실] 족저근막염 운동법 안내 I 물리치료실",
+    "channel": "삼성서울병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "plantar-fascia"
+    ],
+    "regionIds": [
+      "foot"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "s6jU4bkawuY",
+    "lang": "ko",
+    "title": "후두하근 마사지",
+    "channel": "필라테스포유",
+    "publisherType": "other",
+    "muscleIds": [
+      "suboccipitals"
+    ],
+    "regionIds": [
+      "head",
+      "neck-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "wLRaf7EUt0Y",
+    "lang": "ko",
+    "title": "두통, 편두통, 후두부 통증, 후두하근을 관리해보자.",
+    "channel": "홈닥's tube",
+    "publisherType": "other",
+    "muscleIds": [
+      "suboccipitals"
+    ],
+    "regionIds": [
+      "head"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "R-uiPWXqDkI",
+    "lang": "ko",
+    "title": "[🎾마사지볼]  목이 뻐근할 때 필수!  후두하근 이완 운동법 #목통증 #거북목 #마사지볼운동 #평촌서울나우병원",
+    "channel": "고쳐줘 NOW",
+    "publisherType": "other",
+    "muscleIds": [
+      "suboccipitals"
+    ],
+    "regionIds": [
+      "head",
+      "neck-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "nf90JYVfWNw",
+    "lang": "ko",
+    "title": "경추, 후두부 이완의 필수 근육!!! 후두하근에 대한 기능적 마시지(Functional massage for the suboccipital muscle)",
+    "channel": "아카이브PT",
+    "publisherType": "physio",
+    "muscleIds": [
+      "suboccipitals"
+    ],
+    "regionIds": [
+      "head",
+      "neck-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "KeWgU7bIDzw",
+    "lang": "ko",
+    "title": "집에서 간단하게 하는 턱관절 운동 Top3!",
+    "channel": "필한방TV:필한방병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "pterygoids",
+      "masseter"
+    ],
+    "regionIds": [
+      "jaw"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
