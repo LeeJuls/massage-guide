@@ -475,8 +475,7 @@
     "id": "l-upper-buttock-ball",
     "kind": "massage",
     "muscleIds": [
-      "gluteus-medius",
-      "gluteus-maximus"
+      "gluteus-medius"
     ],
     "tool": "ball",
     "posture": "wall",
@@ -617,17 +616,17 @@
     ]
   },
   {
-    "id": "l-inner-thigh-hands",
-    "kind": "massage",
+    "id": "l-side-lunge-stretch",
+    "kind": "stretch",
     "muscleIds": [
       "gracilis",
       "adductors"
     ],
-    "tool": "hand",
-    "posture": "sitting",
+    "tool": "none",
+    "posture": "standing",
     "stepCount": 4,
-    "durationSec": 60,
-    "sets": 2,
+    "durationSec": 30,
+    "sets": 3,
     "timesPerDay": 1,
     "pressure": [
       1,
@@ -636,11 +635,10 @@
     "grade": "expert",
     "sourceIds": [],
     "cautionIds": [
+      "l-balance",
       "l-leg-clot-signs",
       "l-fresh-injury",
-      "blood-thinners",
-      "varicose-veins",
-      "skin-problem",
+      "l-joint-replacement",
       "recent-surgery"
     ]
   },

@@ -290,6 +290,7 @@
       "l-acute-belly",
       "l-aortic",
       "l-chest-pain",
+      "l-painful-hernia",
       "l-hernia",
       "l-kidney",
       "l-cancer-signs",
@@ -449,7 +450,9 @@
       "l-hot-joint",
       "l-testicle-pain",
       "l-leg-clot",
+      "l-leg-clot-lung",
       "l-acute-belly",
+      "l-painful-hernia",
       "l-hernia",
       "l-hip-stress",
       "l-leg-weakness",
@@ -681,6 +684,7 @@
     ],
     "redFlagIds": [
       "l-leg-clot",
+      "l-leg-clot-lung",
       "l-compartment",
       "l-leg-weakness",
       "l-hip-stress",
@@ -715,7 +719,7 @@
         "mechanism": "local",
         "grade": "expert",
         "sourceIds": [],
-        "techniqueId": "l-inner-thigh-hands",
+        "techniqueId": "l-side-lunge-stretch",
         "painTypes": [
           "stiff",
           "ache"
@@ -752,7 +756,9 @@
     ],
     "redFlagIds": [
       "l-leg-clot",
+      "l-leg-clot-lung",
       "l-testicle-pain",
+      "l-painful-hernia",
       "l-hernia",
       "l-hip-stress",
       "l-muscle-tear",
@@ -827,6 +833,7 @@
     ],
     "redFlagIds": [
       "l-leg-clot",
+      "l-leg-clot-lung",
       "l-hip-fracture",
       "l-hip-stress",
       "l-leg-weakness",
@@ -904,6 +911,7 @@
     ],
     "redFlagIds": [
       "l-leg-clot",
+      "l-leg-clot-lung",
       "l-cauda-equina",
       "l-muscle-tear",
       "l-leg-weakness",
@@ -1014,8 +1022,10 @@
     ],
     "redFlagIds": [
       "l-hot-joint",
+      "l-broken-limb",
       "l-knee-injury",
       "l-leg-clot",
+      "l-leg-clot-lung",
       "l-stress-fracture",
       "l-not-improving"
     ]
@@ -1097,6 +1107,7 @@
     "redFlagIds": [
       "l-compartment",
       "l-leg-clot",
+      "l-leg-clot-lung",
       "l-stress-fracture",
       "l-foot-drop",
       "l-not-improving"
@@ -1164,6 +1175,8 @@
     "redFlagIds": [
       "l-compartment",
       "l-leg-clot",
+      "l-leg-clot-lung",
+      "l-broken-limb",
       "l-ankle-injury",
       "l-foot-drop",
       "l-stress-fracture",
@@ -1250,6 +1263,7 @@
     ],
     "redFlagIds": [
       "l-leg-clot",
+      "l-leg-clot-lung",
       "l-compartment",
       "l-muscle-tear",
       "l-stress-fracture",
@@ -1356,11 +1370,13 @@
       }
     ],
     "redFlagIds": [
+      "l-broken-limb",
       "l-ankle-injury",
       "l-diabetic-foot",
       "l-hot-joint",
       "l-stress-fracture",
       "l-leg-clot",
+      "l-leg-clot-lung",
       "l-foot-drop",
       "l-not-improving"
     ]

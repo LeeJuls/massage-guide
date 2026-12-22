@@ -39,12 +39,33 @@
   },
   {
     "id": "l-leg-clot",
+    "level": "urgent",
+    "sourceIds": [
+      "guideline-nhs-dvt",
+      "pmid-28441907",
+      "pmid-17667202"
+    ]
+  },
+  {
+    "id": "l-leg-clot-lung",
     "level": "emergency",
     "sourceIds": [
       "guideline-nhs-dvt",
-      "guideline-nhs-pulmonary-embolism",
-      "pmid-28441907",
-      "pmid-17667202"
+      "guideline-nhs-pulmonary-embolism"
+    ]
+  },
+  {
+    "id": "l-broken-limb",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-sprains"
+    ]
+  },
+  {
+    "id": "l-painful-hernia",
+    "level": "urgent",
+    "sourceIds": [
+      "guideline-nhs-hernia"
     ]
   },
   {
@@ -70,7 +91,7 @@
   },
   {
     "id": "l-hot-joint",
-    "level": "emergency",
+    "level": "urgent",
     "sourceIds": [
       "guideline-nhs-septic-arthritis",
       "guideline-nhs-hip-pain",
@@ -86,7 +107,7 @@
   },
   {
     "id": "l-leg-weakness",
-    "level": "doctor",
+    "level": "urgent",
     "sourceIds": [
       "pmid-29156856",
       "guideline-aaos-cauda-equina"
@@ -94,14 +115,15 @@
   },
   {
     "id": "l-spine-fracture",
-    "level": "doctor",
+    "level": "urgent",
     "sourceIds": [
-      "pmid-37615643"
+      "pmid-37615643",
+      "guideline-nhs-back-pain"
     ]
   },
   {
     "id": "l-spine-infection",
-    "level": "doctor",
+    "level": "urgent",
     "sourceIds": [
       "guideline-nhs-back-pain"
     ]
@@ -116,7 +138,7 @@
   },
   {
     "id": "l-kidney",
-    "level": "doctor",
+    "level": "urgent",
     "sourceIds": [
       "guideline-nhs-kidney-stones",
       "guideline-nhs-kidney-infection"
@@ -147,7 +169,7 @@
   },
   {
     "id": "l-muscle-tear",
-    "level": "doctor",
+    "level": "urgent",
     "sourceIds": [
       "guideline-nhs-sprains"
     ]
@@ -169,7 +191,7 @@
   },
   {
     "id": "l-knee-injury",
-    "level": "doctor",
+    "level": "urgent",
     "sourceIds": [
       "guideline-nhs-knee-pain",
       "pmid-37215241"
@@ -177,7 +199,7 @@
   },
   {
     "id": "l-ankle-injury",
-    "level": "doctor",
+    "level": "urgent",
     "sourceIds": [
       "pmid-36151550",
       "guideline-nhs-sprains"
@@ -185,7 +207,7 @@
   },
   {
     "id": "l-diabetic-foot",
-    "level": "doctor",
+    "level": "urgent",
     "sourceIds": [
       "pmid-37218537",
       "guideline-nhs-plantar-fasciitis"
