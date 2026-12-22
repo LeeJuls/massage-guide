@@ -1706,5 +1706,149 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "O7rdZKeCx7s",
+    "lang": "ja",
+    "title": "【腰痛リハビリ】～ストレッチ編～　理学療法士が簡単・効果的な腰痛体操をご紹介",
+    "channel": "佐藤整形外科チャンネル",
+    "publisherType": "other",
+    "muscleIds": [
+      "lumbar-erectors",
+      "quadratus-lumborum"
+    ],
+    "regionIds": [
+      "low-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "LxQ-VQ9GFII",
+    "lang": "ja",
+    "title": "座ってできる！腰痛に効くマッサージ　30分に1回するといい腰の痛みに効く動きを理学療法士の椎葉先生がご案内",
+    "channel": "痛みの専門医チャンネル",
+    "publisherType": "doctor",
+    "muscleIds": [
+      "lumbar-erectors",
+      "quadratus-lumborum"
+    ],
+    "regionIds": [
+      "low-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "AfCu_iyZhjE",
+    "lang": "ja",
+    "title": "【１人で簡単！】セルフ肩甲骨はがしの正しいやり方を紹介します！",
+    "channel": "ぷらすチャンネル",
+    "publisherType": "other",
+    "muscleIds": [
+      "rhomboids",
+      "trapezius-middle"
+    ],
+    "regionIds": [
+      "upper-back",
+      "shoulder-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "YbRpQjpiuTU",
+    "lang": "ja",
+    "title": "長い首・スッキリ美しいデコルテを作る　セルフ「肩甲骨はがし」",
+    "channel": "サロン・ド・ボヌール",
+    "publisherType": "other",
+    "muscleIds": [
+      "rhomboids",
+      "trapezius-middle"
+    ],
+    "regionIds": [
+      "upper-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "cRNg0A4sh1E",
+    "lang": "ja",
+    "title": "【セルフケア】寝たままできる✨テニスボールでお尻をほぐすコツ",
+    "channel": "ルネサンスチャンネル",
+    "publisherType": "other",
+    "muscleIds": [
+      "gluteus-maximus"
+    ],
+    "regionIds": [
+      "buttock"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "grfLiBSJqbk",
+    "lang": "ja",
+    "title": "理学療法士が教える「股関節の痛み」改善トレーニング【テニスボールでマッサージ】",
+    "channel": "ACTIVATE GYM",
+    "publisherType": "other",
+    "muscleIds": [
+      "gluteus-medius",
+      "gluteus-minimus"
+    ],
+    "regionIds": [
+      "hip-side"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "77zokcUxnfw",
+    "lang": "ja",
+    "title": "【理学療法士が紹介！】効果的な腸腰筋ストレッチ",
+    "channel": "群馬最北リハビリch",
+    "publisherType": "other",
+    "muscleIds": [
+      "psoas-major",
+      "iliacus"
+    ],
+    "regionIds": [
+      "hip-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "lDQ7gm_PdeU",
+    "lang": "ja",
+    "title": "【股関節を柔らかくする】効果的！腸腰筋のアクティブストレッチ5種類【ストレッチ】",
+    "channel": "【理学療法士による動作改善トレーニング】L-fit.",
+    "publisherType": "other",
+    "muscleIds": [
+      "psoas-major",
+      "iliacus"
+    ],
+    "regionIds": [
+      "hip-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "IXND_nldTXg",
+    "lang": "ja",
+    "title": "腰痛に効く｜腸腰筋ストレッチ｜ドクターストレッチ",
+    "channel": "Dr.stretch ( ドクターストレッチ )",
+    "publisherType": "other",
+    "muscleIds": [
+      "psoas-major"
+    ],
+    "regionIds": [
+      "hip-front",
+      "low-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
