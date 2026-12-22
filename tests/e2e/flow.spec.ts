@@ -31,6 +31,9 @@ for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) 
       const thigh = steps.nth(2);
       await expect(thigh).toContainText(s(lang, 'region.thigh-front.name'));
       await expect(thigh).toContainText(s(lang, 'role.connected'));
+      // Every step says how good the evidence is, in words that are read aloud with it and return in the method.
+      await expect(steps.locator('.evidence-mark')).toHaveCount(4);
+      await expect(thigh.getByRole('button')).toHaveAccessibleName(new RegExp(s(lang, 'grade.limited.label')));
       await expect(page.locator('.body-mark')).toHaveCount(4);
       await expect(page.locator('.link-line')).toHaveCount(3);
       await expect(page.locator('.legend li')).toHaveCount(3);
@@ -39,6 +42,7 @@ for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) 
       await thigh.getByRole('button').click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(s(lang, 'region.thigh-front.name'));
       await expect(page.locator('.steps li')).toHaveCount(3);
+      await expect(page.locator('.evidence .evidence-mark')).toHaveText(s(lang, 'grade.limited.label'));
       await expect(page.locator('.evidence')).toContainText(s(lang, 'grade.limited.text'));
       await expect(page.locator('.sources a').first()).toHaveAttribute('href', /^https:/);
       await expectNoOverflow(page);

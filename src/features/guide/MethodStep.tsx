@@ -1,11 +1,11 @@
 import type { Content } from '../../domain/content';
 import { muscleById } from '../../domain/content';
 import type { PlanStep as Step } from '../../domain/plan';
-import { GRADES_BY_STRENGTH } from '../../domain/plan';
 import type { Grade, Technique } from '../../domain/schema';
 import { useI18n } from '../../i18n/i18n';
 import { BackIcon, NextIcon } from '../../ui/icons';
 import { muscleName, musclePlain, regionName } from '../../ui/names';
+import { EvidenceMark } from '../../ui/EvidenceMark';
 import { StepMark } from '../../ui/StepMark';
 import { SourceList } from './SourceList';
 import { Timer } from './Timer';
@@ -100,11 +100,10 @@ function Pressure({ range: [from, to], kind }: { range: readonly [number, number
 
 function Evidence({ grade }: { grade: Grade }) {
   const { t } = useI18n();
-  const level = GRADES_BY_STRENGTH.indexOf(grade) + 1;
   return (
-    <p className="evidence">
-      <span className="evidence-bars" aria-hidden="true">{GRADES_BY_STRENGTH.map((g, i) => <i key={g} data-on={i < level} />)}</span>
-      <span>{t(`grade.${grade}.text`)}</span>
-    </p>
+    <div className="evidence">
+      <b><EvidenceMark grade={grade} /></b>
+      <p>{t(`grade.${grade}.text`)}</p>
+    </div>
   );
 }

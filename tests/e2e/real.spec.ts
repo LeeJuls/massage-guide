@@ -83,6 +83,7 @@ for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) 
       const plan = guide!.targets.filter((t) => t.painTypes.includes('ache'));
       await expect(page.locator('.plan > li')).toHaveCount(plan.length);
       await expect(page.locator('.body-mark')).toHaveCount(plan.length);
+      expect(await page.locator('.plan .evidence-mark').allTextContents()).toEqual(plan.toSorted((a, b) => a.priority - b.priority).map((t) => s(lang, `grade.${t.grade}.label`)));
       const thigh = plan.find((t) => t.role === 'connected' && THIGH.includes(t.muscleId));
       expect(thigh).toBeDefined();
       await expectNoOverflow(page);
@@ -92,6 +93,20 @@ for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) 
       await expect(page.locator('.videos .video-face').first()).toBeVisible();
       await expectNoOverflow(page);
       expect(errors).toEqual([]);
+    });
+  });
+}
+
+for (const [lang, query, region] of [['ko', '어깨뼈', 'shoulder-back'], ['en', 'hamstrings', 'thigh-back'], ['ja', '腰椎3番', 'low-back']] as const) {
+  test.describe(`search by a common name, ${lang}`, () => {
+    test.use({ locale: LOCALE[lang] });
+    test(query, async ({ page }) => {
+      await open(page);
+      await page.getByLabel(s(lang, 'pick.search')).fill(query);
+      await expect(page.locator('.results li').first()).toBeVisible();
+      await page.keyboard.press('Enter');
+      await expect(page.locator('main, body').first()).toContainText(s(lang, `region.${region}.name`));
+      await expect(page.locator('.pains button')).toHaveCount(4);
     });
   });
 }

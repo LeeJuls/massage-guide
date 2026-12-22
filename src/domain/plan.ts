@@ -56,7 +56,7 @@ export function matchVideos(
   return videos
     .map((video) => ({ video, s: score(video), own: video.lang === want.lang ? 1 : 0 }))
     .filter((x) => x.s > 0)
-    .sort((a, b) => b.own - a.own || b.s - a.s)
+    .sort((a, b) => b.own - a.own || b.s - a.s || a.video.regionIds.length - b.video.regionIds.length)
     .map((x) => x.video);
 }
 

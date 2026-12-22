@@ -5,6 +5,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
+import { aliasKey, boneId } from '../../src/domain/ids.ts';
 import * as S from '../../src/domain/schema.ts';
 
 const root = new URL('../../', import.meta.url);
@@ -112,6 +113,21 @@ const tables = Object.fromEntries(S.LANGS.map((lang) => {
   }
   return [lang, all];
 })) as Record<S.Lang, Record<string, string>>;
+// Search words: optional per item and language, so the languages may hold different keys, but every key names a real item.
+const searchable = new Set([
+  ...[...regions.keys()].map((id) => aliasKey('region', id)),
+  ...[...muscles.keys()].map((id) => aliasKey('muscle', id)),
+  ...bones.map((b) => aliasKey('bone', boneId(b.mesh))),
+]);
+for (const lang of S.LANGS) {
+  const path = `locales/${lang}/search.json`;
+  const url = new URL(path, root);
+  if (!existsSync(url)) { errors.push(`${path}: missing`); continue; }
+  for (const [k, v] of Object.entries(JSON.parse(readFileSync(url, 'utf8')) as Record<string, unknown>)) {
+    if (!searchable.has(k)) errors.push(`${path}: "${k}" names no region, muscle or bone`);
+    if (typeof v !== 'string' || v.split(',').some((word) => !word.trim())) errors.push(`${path}: "${k}" has a blank name or is not a string`);
+  }
+}
 const slots = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
 const every = new Set(S.LANGS.flatMap((l) => Object.keys(tables[l])));
 for (const k of new Set([...keys, ...every])) {

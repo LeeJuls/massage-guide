@@ -4,6 +4,7 @@ import type { RedFlag } from '../../domain/schema';
 import { useI18n } from '../../i18n/i18n';
 import { CheckIcon } from '../../ui/icons';
 import { minutes, muscleName, musclePlain, regionName } from '../../ui/names';
+import { EvidenceMark } from '../../ui/EvidenceMark';
 import { StepMark } from '../../ui/StepMark';
 import { WarningList } from './SafetyStep';
 
@@ -48,7 +49,7 @@ export function PlanStep({ regionId, plan, flags, onOpen, onStop }: Props) {
                 <span className="plan-role">{t(`role.${target.role}`)}</span>
                 <span className="plan-muscle">{musclePlain(t, target.muscleId)}<span className="term">{muscleName(t, target.muscleId)}</span></span>
                 <span className="plan-why">{t(`guide.${regionId}.target.${target.muscleId}.why`)}</span>
-                <span className="plan-how"><b>{t(number === 1 ? 'plan.start' : 'plan.open')}</b> <span>{[t(`kind.${technique.kind}`), minutes(t, technique)].join(t('list.join'))}</span></span>
+                <span className="plan-how"><b>{t(number === 1 ? 'plan.start' : 'plan.open')}</b> <span>{[t(`kind.${technique.kind}`), minutes(t, technique)].join(t('list.join'))}</span> <EvidenceMark grade={target.grade} /></span>
               </span>
             </button>
           </li>

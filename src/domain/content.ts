@@ -1,6 +1,7 @@
 import bonesJson from '../../data/bones.json';
 import musclesJson from '../../data/muscles.json';
 import regionsJson from '../../data/regions.json';
+import { boneId } from './ids';
 import type { Bone, Caution, Guide, Muscle, RedFlag, Region, Source, Technique, Video } from './schema';
 
 // The JSON is checked by `npm run validate` before every build, so it is not parsed again in the browser.
@@ -11,8 +12,6 @@ export const bones = bonesJson as Bone[];
 export const regionById: ReadonlyMap<string, Region> = new Map(regions.map((r) => [r.id, r]));
 export const muscleById: ReadonlyMap<string, Muscle> = new Map(muscles.map((m) => [m.id, m]));
 
-/** "Vertebra L3" -> "vertebra-l3", the id used in GLB node names. */
-export const boneId = (mesh: string): string => mesh.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const boneById: ReadonlyMap<string, Bone> = new Map(bones.map((b) => [boneId(b.mesh), b]));
 
 export interface Content {

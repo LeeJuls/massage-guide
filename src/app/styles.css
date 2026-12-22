@@ -270,7 +270,10 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 
 .why { display: grid; gap: 10px; margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
 .why p { max-width: 62ch; }
-.evidence { display: flex; align-items: flex-start; gap: 14px; }
+.evidence { display: grid; gap: 4px; }
+.evidence-mark { display: inline-flex; align-items: center; gap: 10px; }
+.plan .evidence-mark { gap: 7px; color: var(--ink); }
+.plan .evidence-bars { zoom: .7; }
 .evidence-bars { flex: none; display: flex; align-items: flex-end; gap: 3px; height: 24px; }
 .evidence-bars i { flex: none; width: 7px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--field); }
 .evidence-bars i:nth-child(1) { height: 9px; } .evidence-bars i:nth-child(2) { height: 14px; } .evidence-bars i:nth-child(3) { height: 19px; } .evidence-bars i:nth-child(4) { height: 24px; }

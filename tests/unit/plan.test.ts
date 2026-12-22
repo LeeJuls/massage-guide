@@ -47,4 +47,8 @@ describe('matchVideos', () => {
     // An area video about a muscle that is itself sore beats one about a connected muscle.
     expect(ids(matchVideos(all, { lang: 'ko', regionId: 'low-back', planMuscleIds: ['psoas-major', 'x'], localMuscleIds: ['x'] }))[0]).toBe('ko-region');
   });
+  it('lets the video about fewer areas lead when the scores are equal', () => {
+    const two = [v('foot-and-calf', 'ja', ['gastrocnemius'], ['foot', 'calf']), v('calf-only', 'ja', ['gastrocnemius'], ['calf'])];
+    expect(ids(matchVideos(two, { lang: 'ja', regionId: 'calf', planMuscleIds: ['gastrocnemius'], localMuscleIds: ['gastrocnemius'] }))).toEqual(['calf-only', 'foot-and-calf']);
+  });
 });

@@ -30,7 +30,7 @@ describe.each(LANGS)('ui.json %s', (lang) => {
   const s = table(lang);
   it('names every value that data can hold', () => {
     const need = [
-      ...PAIN_TYPES.flatMap((p) => [`pain.${p}`, `pain.${p}.hint`]), ...GRADES.flatMap((g) => [`grade.${g}.text`]), ...MECHANISMS.map((m) => `mechanism.${m}`),
+      ...PAIN_TYPES.flatMap((p) => [`pain.${p}`, `pain.${p}.hint`]), ...GRADES.flatMap((g) => [`grade.${g}.label`, `grade.${g}.text`]), ...MECHANISMS.map((m) => `mechanism.${m}`),
       ...Technique.shape.kind.options.map((k) => `kind.${k}`), ...Technique.shape.tool.options.map((k) => `tool.${k}`), ...Technique.shape.posture.options.map((k) => `posture.${k}`),
       ...Source.shape.type.options.map((k) => `source.${k}`), ...Video.shape.publisherType.options.map((k) => `publisher.${k}`),
     ];

@@ -1,22 +1,19 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { Pick } from '../../app/state';
-import { boneById, muscles, regions } from '../../domain/content';
+import { regions } from '../../domain/content';
 import { search, type SearchItem } from '../../domain/search';
 import { useI18n } from '../../i18n/i18n';
 import { CloseIcon, SearchIcon } from '../../ui/icons';
-import { boneName, muscleName, musclePlain, regionName } from '../../ui/names';
+import { musclePlain, regionName } from '../../ui/names';
+import { searchItems } from '../../ui/searchItems';
 
 const GROUPS = [...new Set(regions.map((r) => r.group))];
 
 export function PickStep({ hasBody, onPick }: { hasBody: boolean; onPick: (pick: Pick) => void }) {
-  const { t } = useI18n();
+  const { t, has } = useI18n();
   const [query, setQuery] = useState('');
   const shown = useDeferredValue(query);
-  const items = useMemo<SearchItem[]>(() => [
-    ...regions.map((r) => ({ kind: 'region' as const, id: r.id, regionId: r.id, label: regionName(t, r.id), detail: t(`group.${r.group}`) })),
-    ...muscles.map((m) => ({ kind: 'muscle' as const, id: m.id, regionId: m.regionId, label: muscleName(t, m.id), detail: `${musclePlain(t, m.id)} ${regionName(t, m.regionId)}` })),
-    ...[...boneById].map(([id, b]) => ({ kind: 'bone' as const, id, regionId: b.regionId, label: boneName(t, id), detail: regionName(t, b.regionId) })),
-  ], [t]);
+  const items = useMemo(() => searchItems(t, has), [t, has]);
   const found = search(items, shown);
   const choose = (i: SearchItem) => onPick({ regionId: i.regionId, side: 'C', ...(i.kind !== 'region' && { part: { kind: i.kind, id: i.id } }) });
   const touch = matchMedia('(pointer: coarse)').matches;

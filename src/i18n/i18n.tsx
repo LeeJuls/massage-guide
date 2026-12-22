@@ -6,6 +6,8 @@ type Files = Record<string, () => Promise<Table>>;
 /** A new folder with a `ui.json` is a new language. */
 const ui = import.meta.glob('/locales/*/ui.json', { import: 'default' }) as Files;
 const anatomy = import.meta.glob('/locales/*/anatomy.json', { import: 'default' }) as Files;
+/** Other names people type into the search. A language may lack them. */
+const synonyms = import.meta.glob('/locales/*/search.json', { import: 'default' }) as Files;
 /** `@locales` is `locales/`, or the fixture folder in `--mode fixture`. Files may still be missing. */
 const guidance = import.meta.glob('@locales/*/content-*.json', { import: 'default' }) as Files;
 
@@ -18,7 +20,7 @@ export function nativeName(lang: Lang): string {
 }
 
 async function loadTable(lang: Lang): Promise<Table> {
-  const loaders = [ui, anatomy, guidance].flatMap((files) => Object.entries(files)).filter(([p]) => langOf(p) === lang).map(([, load]) => load());
+  const loaders = [ui, anatomy, synonyms, guidance].flatMap((files) => Object.entries(files)).filter(([p]) => langOf(p) === lang).map(([, load]) => load());
   return Object.assign({}, ...(await Promise.all(loaders)));
 }
 
