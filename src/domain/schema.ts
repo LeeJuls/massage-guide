@@ -101,6 +101,68 @@ export const Demo = z.strictObject({
   })).min(1),
 });
 
+/** Strings: `demo.move.<move>`. What the body itself does in a stretch or an exercise. */
+export const ACTIONS = ['stretch', 'nod', 'turn', 'bend', 'raise', 'slide', 'squeeze', 'tilt', 'breathe', 'open', 'push', 'close'] as const;
+const Degrees = z.tuple([z.number(), z.number(), z.number()]);
+/** The end of a limb is put somewhere, and the rest of the limb follows. */
+const Reach = z.strictObject({
+  /** `floor` for a place in the room, or a bone: then `at` is a point of the resting body that moves with that bone. */
+  on: z.string(),
+  at: Vec,
+  /** Which point of the hand or foot arrives there. For a foot, `palm` is the sole, `ball` its front, `top` the back of the toes and `wrist` the ankle. */
+  by: z.enum(['palm', 'tips', 'wrist', 'ball', 'top']).optional(),
+  /** Where fingers or toes point, where palm or sole faces, and where elbow or knee points. */
+  ahead: Vec, face: Vec, pole: Vec,
+});
+/** Or its joints are bent by angles. */
+const Bent = z.strictObject({ turn: Degrees.optional(), fold: z.number().optional(), end: Degrees.optional() });
+const Limb = z.union([Reach, Bent]);
+/** How the whole body stands, sits or lies. Degrees and metres, written for the left side. What is missing rests. */
+const Posture = z.strictObject({
+  /** Middle between the hip joints, and how the pelvis is tipped back or forward, turned and rolled. */
+  root: z.strictObject({ at: Vec, turn: Degrees }).optional(),
+  /** Forward, to the left, turned to the left. */
+  waist: Degrees.optional(), chest: Degrees.optional(), neck: Degrees.optional(), head: Degrees.optional(),
+  jaw: z.number().optional(),
+  /** Up and forward. */
+  girdleL: z.tuple([z.number(), z.number()]).optional(), girdleR: z.tuple([z.number(), z.number()]).optional(),
+  armL: Limb.optional(), armR: Limb.optional(), legL: Limb.optional(), legR: Limb.optional(),
+  /** Knuckles, middle joints, thumb. */
+  fingersL: Degrees.optional(), fingersR: Degrees.optional(),
+  toesL: z.number().optional(), toesR: z.number().optional(),
+  /** The belly rises: 0 to 1. */
+  breath: z.number().optional(),
+});
+
+/** Things to sit on, lean on or hold. `at` is the middle of the bottom, `size` is width, height and depth. */
+const Prop = z.strictObject({
+  kind: z.enum(['chair', 'block', 'soft', 'roll', 'strap']),
+  at: Vec.optional(), size: Vec.optional(),
+  /** Turned to the left, in degrees. */
+  turn: z.number().optional(),
+});
+
+/** A method that the body itself performs. The engine mirrors it for the right side. */
+export const Motion = z.strictObject({
+  techniqueId: Id,
+  /** Direction from the body to the camera. */
+  look: Vec,
+  /** The bones that have to be in the picture. Absent: the whole body. */
+  near: z.array(z.string()).min(1).optional(),
+  props: z.array(Prop).optional(),
+  base: Posture,
+  clips: z.array(z.strictObject({
+    steps: z.array(z.number().int().min(1).max(6)).min(1),
+    move: z.enum(ACTIONS),
+    /** How the movement starts and which postures it goes through, as differences from `base`. */
+    from: Posture.optional(),
+    path: z.array(Posture).min(1),
+    /** Seconds on the way to a posture and seconds in it. */
+    pace: z.number().min(0.5).max(6).optional(),
+    hold: z.number().min(0).max(6).optional(),
+  })).min(1),
+});
+
 /** Strings: `redflag.<id>.text`. */
 export const RedFlag = z.strictObject({
   id: Id,
@@ -145,6 +207,13 @@ export type Guide = z.infer<typeof Guide>;
 export type Technique = z.infer<typeof Technique>;
 export type Demo = z.infer<typeof Demo>;
 export type Clip = Demo['clips'][number];
+export type Motion = z.infer<typeof Motion>;
+export type Prop = z.infer<typeof Prop>;
+/** Hands on the body, or the body itself. */
+export type Showing = Demo | Motion;
+export type Posture = z.infer<typeof Posture>;
+export type Reach = z.infer<typeof Reach>;
+export type Limb = z.infer<typeof Limb>;
 export type RedFlag = z.infer<typeof RedFlag>;
 export type Caution = z.infer<typeof Caution>;
 export type Source = z.infer<typeof Source>;

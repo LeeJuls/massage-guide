@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { aliasKey, boneId } from '../../src/domain/ids.ts';
 import * as S from '../../src/domain/schema.ts';
+import { INDEX } from '../../src/engine/move/rig.ts';
 
 const root = new URL('../../', import.meta.url);
 const args = process.argv.slice(2);
@@ -50,6 +51,7 @@ const redFlags = index('redflags', both('redflags', S.RedFlag), (r) => r.id);
 const cautions = index('cautions', both('cautions', S.Caution), (c) => c.id);
 const sources = index('sources', both('sources', S.Source), (s) => s.id);
 const demos = only ? [] : load('data/demos.json', S.Demo);
+const motions = only ? [] : load('data/motions.json', S.Motion);
 const videos = only ? [] : load('data/videos.json', S.Video, draft);
 
 const keys = new Set<string>();
@@ -91,7 +93,7 @@ for (const t of techniques.values()) {
   for (const f of ['name', 'setup', 'feel', 'avoid']) need(`technique.${t.id}.${f}`);
   for (let i = 1; i <= t.stepCount; i++) need(`technique.${t.id}.step.${i}`);
 }
-// Every massage method a guide uses can be watched, step by step, on every muscle it is used for.
+// Every method a guide uses can be watched, on every muscle it is used for.
 for (const d of demos) {
   const w = `demo ${d.techniqueId}`;
   ref(w, d.techniqueId, techniques, 'technique');
@@ -104,10 +106,19 @@ for (const d of demos) {
     if (tool === 'hand' && !(c.toward && c.hand)) errors.push(`${w}: a hand needs "toward" and "hand"`);
   }
 }
-for (const m of S.MOVES) need(`demo.move.${m}`);
+// Every stretch and exercise is performed by the body itself.
+for (const m of motions) {
+  const w = `motion ${m.techniqueId}`;
+  ref(w, m.techniqueId, techniques, 'technique');
+  const tech = techniques.get(m.techniqueId);
+  if (tech?.kind === 'massage') errors.push(`${w}: a massage is shown by hands`);
+  if (tech) for (const n of m.clips.flatMap((c) => c.steps)) if (n > tech.stepCount) errors.push(`${w}: there is no step ${n}`);
+  const places = [m.base, ...m.clips.flatMap((c) => [c.from ?? {}, ...c.path])].flatMap((p) => [p.armL, p.armR, p.legL, p.legR]).flatMap((l) => (l && 'on' in l ? [l.on] : []));
+  for (const b of [...places, ...(m.near ?? [])]) if (b !== 'floor' && !INDEX.has(b)) errors.push(`${w}: there is no bone "${b}"`);
+}
+for (const m of [...S.MOVES, ...S.ACTIONS]) need(`demo.move.${m}`);
 if (!only) for (const g of guides.values()) for (const t of g.targets) {
-  if (techniques.get(t.techniqueId)?.kind !== 'massage') continue;
-  const n = demos.filter((d) => d.techniqueId === t.techniqueId && (d.muscleIds?.includes(t.muscleId) ?? true)).length;
+  const n = demos.filter((d) => d.techniqueId === t.techniqueId && (d.muscleIds?.includes(t.muscleId) ?? true)).length + motions.filter((m) => m.techniqueId === t.techniqueId).length;
   if (n !== 1) errors.push(`guide ${g.regionId} > ${t.muscleId}: ${n} demos for ${t.techniqueId}, expected 1`);
 }
 for (const r of redFlags.values()) { need(`redflag.${r.id}.text`); for (const s of r.sourceIds) ref(`red flag ${r.id}`, s, sources, 'source'); }
@@ -159,5 +170,5 @@ for (const k of new Set([...keys, ...every])) {
 const show = (t: string, l: string[]) => { if (l.length) console.log(`\n${t} (${l.length})\n` + l.slice(0, 60).map((x) => '  ' + x).join('\n') + (l.length > 60 ? `\n  … ${l.length - 60} more` : '')); };
 show('WARNINGS', warnings);
 show('ERRORS', errors);
-console.log(`\nregions ${regions.size}, muscles ${muscles.size}, guides ${guides.size}, techniques ${techniques.size}, sources ${sources.size}, videos ${videos.length}, demos ${demos.length}, strings ${every.size}`);
+console.log(`\nregions ${regions.size}, muscles ${muscles.size}, guides ${guides.size}, techniques ${techniques.size}, sources ${sources.size}, videos ${videos.length}, demos ${demos.length}, motions ${motions.length}, strings ${every.size}`);
 process.exit(errors.length ? 1 : 0);
