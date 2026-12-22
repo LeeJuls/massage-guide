@@ -1929,5 +1929,98 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "OHiyUBEPqU4",
+    "lang": "ko",
+    "title": "횡격막 호흡 - 1분만 들어봐!",
+    "channel": "리얼리햅",
+    "publisherType": "other",
+    "muscleIds": [
+      "diaphragm",
+      "transversus-abdominis"
+    ],
+    "regionIds": [
+      "abdomen"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "yrtHbLjRJ5k",
+    "lang": "ko",
+    "title": "횡경막호흡 l 부천세종병원 물리치료팀",
+    "channel": "세종병원TV",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "diaphragm"
+    ],
+    "regionIds": [
+      "abdomen"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "uEdML6MRNyM",
+    "lang": "ko",
+    "title": "복식호흡 훈련 / 복압력을 키우고 횡경막 운동",
+    "channel": "오보화의 K명상TV",
+    "publisherType": "other",
+    "muscleIds": [
+      "diaphragm",
+      "transversus-abdominis"
+    ],
+    "regionIds": [
+      "abdomen"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "LSrSWxTqlqI",
+    "lang": "ja",
+    "title": "【リハビリ自主トレ】腹式呼吸の基本と効果を高める方法",
+    "channel": "理学療法士によるリハビリ・ピラティス・予防",
+    "publisherType": "physio",
+    "muscleIds": [
+      "diaphragm",
+      "transversus-abdominis"
+    ],
+    "regionIds": [
+      "abdomen"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "5sgfyulkAWI",
+    "lang": "ja",
+    "title": "【リハビリ実践編（5）】腹式呼吸",
+    "channel": "千葉大学病院 公式チャンネル",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "diaphragm"
+    ],
+    "regionIds": [
+      "abdomen"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "pNiX5CdRzBI",
+    "lang": "ja",
+    "title": "体幹インナーマッスルトレーニング横隔膜！横隔膜ストレッチ！理学療法士監修！",
+    "channel": "Nピラティス〜ゼロからわかる解剖学〜",
+    "publisherType": "other",
+    "muscleIds": [
+      "diaphragm"
+    ],
+    "regionIds": [
+      "abdomen"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
