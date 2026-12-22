@@ -1,0 +1,119 @@
+import { z } from 'zod';
+
+/** Kebab-case id shared by data files, string keys and GLB node names. */
+export const Id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
+export const PAIN_TYPES = ['stiff', 'ache', 'sharp', 'radiating'] as const;
+export const GRADES = ['strong', 'moderate', 'limited', 'expert'] as const;
+export const MECHANISMS = [
+  'local', 'referred-pain', 'kinetic-chain', 'fascial', 'antagonist', 'synergist', 'nerve-pathway',
+] as const;
+export const LANGS = ['en', 'ko', 'ja'] as const;
+
+export const PainType = z.enum(PAIN_TYPES);
+export const Grade = z.enum(GRADES);
+export const Mechanism = z.enum(MECHANISMS);
+export const Lang = z.enum(LANGS);
+
+export const Region = z.strictObject({
+  id: Id,
+  group: z.enum(['head', 'neck', 'shoulder', 'torso', 'hip', 'leg', 'arm']),
+  view: z.enum(['front', 'back', 'side', 'bottom']),
+});
+
+export const Muscle = z.strictObject({
+  id: Id,
+  regionId: Id,
+  layer: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  /** Z-Anatomy object names without the `.l` / `.r` suffix. */
+  meshes: z.array(z.string()).min(1),
+});
+
+export const Bone = z.strictObject({ mesh: z.string(), regionId: Id });
+
+/** Strings: `guide.<regionId>.summary`, `guide.<regionId>.target.<muscleId>.why`. */
+export const Guide = z.strictObject({
+  regionId: Id,
+  targets: z.array(z.strictObject({
+    muscleId: Id,
+    role: z.enum(['local', 'connected']),
+    /** 1 = do first. Unique within a guide. */
+    priority: z.number().int().min(1),
+    mechanism: Mechanism,
+    /** Evidence that working THIS muscle helps THIS region, not that the technique is safe. */
+    grade: Grade,
+    sourceIds: z.array(Id),
+    techniqueId: Id,
+    /** Pain types for which this target is offered. `sharp`/`radiating` need a deliberate reason. */
+    painTypes: z.array(PainType).min(1),
+  })).min(1),
+  redFlagIds: z.array(Id).min(1),
+});
+
+/** Strings: `technique.<id>.name|setup|feel|avoid`, `technique.<id>.step.<1..stepCount>`. */
+export const Technique = z.strictObject({
+  id: Id,
+  kind: z.enum(['massage', 'stretch', 'movement']),
+  muscleIds: z.array(Id).min(1),
+  tool: z.enum(['hand', 'ball', 'roller', 'stick', 'towel', 'none']),
+  posture: z.enum(['sitting', 'standing', 'lying-back', 'lying-front', 'lying-side', 'kneeling', 'wall']),
+  stepCount: z.number().int().min(2).max(6),
+  durationSec: z.number().int().min(10).max(300),
+  sets: z.number().int().min(1).max(5),
+  timesPerDay: z.number().int().min(1).max(3),
+  /** Pain-free scale 0-10; the upper bound never exceeds 6. */
+  pressure: z.tuple([z.number().int().min(0).max(6), z.number().int().min(0).max(6)]),
+  grade: Grade,
+  sourceIds: z.array(Id),
+  cautionIds: z.array(Id),
+});
+
+/** Strings: `redflag.<id>.text`. */
+export const RedFlag = z.strictObject({
+  id: Id,
+  level: z.enum(['emergency', 'doctor']),
+  sourceIds: z.array(Id),
+});
+
+/** Strings: `caution.<id>.text`. */
+export const Caution = z.strictObject({ id: Id });
+
+export const Source = z.strictObject({
+  id: z.string().regex(/^(pmid|doi|guideline|thesis|book)-[a-z0-9-]+$/),
+  type: z.enum(['guideline', 'systematic-review', 'rct', 'observational', 'mechanistic', 'thesis', 'textbook']),
+  title: z.string().min(5),
+  authors: z.string().min(2),
+  year: z.number().int().min(1950).max(2026),
+  venue: z.string(),
+  url: z.url({ protocol: /^https$/ }),
+  /** What it actually found, in the researcher's words, internal English. */
+  finding: z.string().min(20),
+  /** ISO date on which the record was opened and matched against `title`. */
+  checkedOn: z.iso.date(),
+});
+
+export const Video = z.strictObject({
+  youtubeId: z.string().regex(/^[\w-]{11}$/),
+  lang: Lang,
+  title: z.string().min(3),
+  channel: z.string().min(1),
+  publisherType: z.enum(['hospital', 'physio', 'doctor', 'trainer', 'university', 'other']),
+  muscleIds: z.array(Id).min(1),
+  regionIds: z.array(Id).min(1),
+  embeddable: z.boolean(),
+  checkedOn: z.iso.date(),
+});
+
+export type Region = z.infer<typeof Region>;
+export type Muscle = z.infer<typeof Muscle>;
+export type Bone = z.infer<typeof Bone>;
+export type Guide = z.infer<typeof Guide>;
+export type Technique = z.infer<typeof Technique>;
+export type RedFlag = z.infer<typeof RedFlag>;
+export type Caution = z.infer<typeof Caution>;
+export type Source = z.infer<typeof Source>;
+export type Video = z.infer<typeof Video>;
+export type PainType = z.infer<typeof PainType>;
+export type Grade = z.infer<typeof Grade>;
+export type Mechanism = z.infer<typeof Mechanism>;
+export type Lang = z.infer<typeof Lang>;
