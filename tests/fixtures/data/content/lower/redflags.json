@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fixture-emergency",
+  "level": "emergency",
+  "sourceIds": []
+ },
+ {
+  "id": "fixture-doctor",
+  "level": "doctor",
+  "sourceIds": []
+ }
+]

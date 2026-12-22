@@ -1,0 +1,137 @@
+[
+ {
+  "youtubeId": "en-fixture1",
+  "lang": "en",
+  "title": "[FAKE en] video en-fixture1",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "lumbar-erectors"
+  ],
+  "regionIds": [
+   "low-back"
+  ],
+  "embeddable": true,
+  "checkedOn": "2026-01-01"
+ },
+ {
+  "youtubeId": "en-fixture2",
+  "lang": "en",
+  "title": "[FAKE en] video en-fixture2",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "rectus-femoris"
+  ],
+  "regionIds": [
+   "low-back"
+  ],
+  "embeddable": true,
+  "checkedOn": "2026-01-01"
+ },
+ {
+  "youtubeId": "en-fixture3",
+  "lang": "en",
+  "title": "[FAKE en] video en-fixture3",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "psoas-major"
+  ],
+  "regionIds": [
+   "low-back"
+  ],
+  "embeddable": false,
+  "checkedOn": "2026-01-01"
+ },
+ {
+  "youtubeId": "ko-fixture1",
+  "lang": "ko",
+  "title": "[FAKE ko] video ko-fixture1",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "lumbar-erectors"
+  ],
+  "regionIds": [
+   "low-back"
+  ],
+  "embeddable": true,
+  "checkedOn": "2026-01-01"
+ },
+ {
+  "youtubeId": "ko-fixture2",
+  "lang": "ko",
+  "title": "[FAKE ko] video ko-fixture2",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "rectus-femoris"
+  ],
+  "regionIds": [
+   "low-back"
+  ],
+  "embeddable": true,
+  "checkedOn": "2026-01-01"
+ },
+ {
+  "youtubeId": "ko-fixture3",
+  "lang": "ko",
+  "title": "[FAKE ko] video ko-fixture3",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "psoas-major"
+  ],
+  "regionIds": [
+   "low-back"
+  ],
+  "embeddable": false,
+  "checkedOn": "2026-01-01"
+ },
+ {
+  "youtubeId": "ja-fixture1",
+  "lang": "ja",
+  "title": "[FAKE ja] video ja-fixture1",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "lumbar-erectors"
+  ],
+  "regionIds": [
+   "low-back"
+  ],
+  "embeddable": true,
+  "checkedOn": "2026-01-01"
+ },
+ {
+  "youtubeId": "ja-fixture2",
+  "lang": "ja",
+  "title": "[FAKE ja] video ja-fixture2",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "rectus-femoris"
+  ],
+  "regionIds": [
+   "low-back"
+  ],
+  "embeddable": true,
+  "checkedOn": "2026-01-01"
+ },
+ {
+  "youtubeId": "ja-fixture3",
+  "lang": "ja",
+  "title": "[FAKE ja] video ja-fixture3",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "psoas-major"
+  ],
+  "regionIds": [
+   "low-back"
+  ],
+  "embeddable": false,
+  "checkedOn": "2026-01-01"
+ }
+]

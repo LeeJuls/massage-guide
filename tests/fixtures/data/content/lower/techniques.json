@@ -1,0 +1,146 @@
+[
+ {
+  "id": "fixture-rectus-femoris",
+  "kind": "massage",
+  "muscleIds": [
+   "rectus-femoris"
+  ],
+  "tool": "ball",
+  "posture": "sitting",
+  "stepCount": 3,
+  "durationSec": 10,
+  "sets": 2,
+  "timesPerDay": 1,
+  "pressure": [
+   3,
+   5
+  ],
+  "grade": "limited",
+  "sourceIds": [
+   "doi-fixture-2"
+  ],
+  "cautionIds": [
+   "fixture-caution"
+  ]
+ },
+ {
+  "id": "fixture-lumbar-erectors",
+  "kind": "stretch",
+  "muscleIds": [
+   "lumbar-erectors"
+  ],
+  "tool": "none",
+  "posture": "sitting",
+  "stepCount": 3,
+  "durationSec": 10,
+  "sets": 2,
+  "timesPerDay": 1,
+  "pressure": [
+   0,
+   0
+  ],
+  "grade": "limited",
+  "sourceIds": [
+   "doi-fixture-2"
+  ],
+  "cautionIds": [
+   "fixture-caution"
+  ]
+ },
+ {
+  "id": "fixture-psoas-major",
+  "kind": "massage",
+  "muscleIds": [
+   "psoas-major"
+  ],
+  "tool": "ball",
+  "posture": "sitting",
+  "stepCount": 3,
+  "durationSec": 10,
+  "sets": 2,
+  "timesPerDay": 1,
+  "pressure": [
+   3,
+   5
+  ],
+  "grade": "limited",
+  "sourceIds": [
+   "doi-fixture-2"
+  ],
+  "cautionIds": [
+   "fixture-caution"
+  ]
+ },
+ {
+  "id": "fixture-biceps-femoris",
+  "kind": "stretch",
+  "muscleIds": [
+   "biceps-femoris"
+  ],
+  "tool": "none",
+  "posture": "sitting",
+  "stepCount": 3,
+  "durationSec": 10,
+  "sets": 2,
+  "timesPerDay": 1,
+  "pressure": [
+   0,
+   0
+  ],
+  "grade": "limited",
+  "sourceIds": [
+   "doi-fixture-2"
+  ],
+  "cautionIds": [
+   "fixture-caution"
+  ]
+ },
+ {
+  "id": "fixture-soleus",
+  "kind": "massage",
+  "muscleIds": [
+   "soleus"
+  ],
+  "tool": "ball",
+  "posture": "sitting",
+  "stepCount": 3,
+  "durationSec": 10,
+  "sets": 2,
+  "timesPerDay": 1,
+  "pressure": [
+   3,
+   5
+  ],
+  "grade": "limited",
+  "sourceIds": [
+   "doi-fixture-2"
+  ],
+  "cautionIds": [
+   "fixture-caution"
+  ]
+ },
+ {
+  "id": "fixture-plantar-fascia",
+  "kind": "stretch",
+  "muscleIds": [
+   "plantar-fascia"
+  ],
+  "tool": "none",
+  "posture": "sitting",
+  "stepCount": 3,
+  "durationSec": 10,
+  "sets": 2,
+  "timesPerDay": 1,
+  "pressure": [
+   0,
+   0
+  ],
+  "grade": "limited",
+  "sourceIds": [
+   "doi-fixture-2"
+  ],
+  "cautionIds": [
+   "fixture-caution"
+  ]
+ }
+]

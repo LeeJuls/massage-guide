@@ -1,0 +1,105 @@
+import { useImperativeHandle, useMemo, useRef, type Ref } from 'react';
+import type { Pick } from '../../app/state';
+import { muscleById, muscles, regionById } from '../../domain/content';
+import type { PlanStep } from '../../domain/plan';
+import { spreadLabels } from '../../engine/framing';
+import type { Viewer } from '../../engine/viewer';
+import { useI18n } from '../../i18n/i18n';
+import { muscleName, regionName } from '../../ui/names';
+import { StepMark } from '../../ui/StepMark';
+import { areaMuscles } from './highlights';
+
+export interface OverlayHandle { layout: () => void }
+
+interface Props {
+  ref: Ref<OverlayHandle>;
+  viewer: Viewer;
+  pick: Pick;
+  steps: readonly PlanStep[];
+  activeId: string | null;
+  onOpen: (muscleId: string) => void;
+}
+
+type Point = NonNullable<ReturnType<Viewer['anchor']>>;
+
+/** Numbers, the pain mark and the connecting lines. Positions are written straight to the DOM once per drawn frame. */
+export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
+  const { t } = useI18n();
+  const root = useRef<HTMLDivElement>(null);
+
+  const points = useMemo(() => {
+    const view = regionById.get(pick.regionId)?.view ?? 'front';
+    const of = (kind: 'muscle' | 'bone', id: string, v = view) => viewer.anchor({ kind, id, side: pick.side }, v);
+    let pain: Point | null = null;
+    if (pick.point) { pain = viewer.anchorAt(pick.point); }
+    else if (pick.part) { pain = of(pick.part.kind, pick.part.id); }
+    else {
+      const all = areaMuscles(muscles, pick.regionId).flatMap((m) => of('muscle', m.id) ?? []);
+      const mean = all[0]?.clone().multiplyScalar(0);
+      for (const p of all) mean!.addScaledVector(p, 1 / all.length);
+      pain = mean ? all.reduce((a, b) => (b.distanceTo(mean) < a.distanceTo(mean) ? b : a)) : null;
+    }
+    const marks = steps.map((s) => {
+      const regionId = muscleById.get(s.target.muscleId)?.regionId ?? pick.regionId;
+      const at = of('muscle', s.target.muscleId, regionById.get(regionId)?.view);
+      return { step: s, regionId, at, line: s.target.role === 'connected' && at && pain ? viewer.arc(pain, at) : null };
+    });
+    return { pain, marks };
+  }, [viewer, pick, steps]);
+
+  useImperativeHandle(ref, () => ({
+    layout() {
+      const el = root.current;
+      if (!el) return;
+      const { w, h } = viewer.viewport;
+      const place = (node: HTMLElement | null, x: number, y: number) => { if (node) node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
+      const node = <T extends Element>(name: string) => el.querySelector<T>(`[data-at="${name}"]`);
+
+      const painAt = points.pain && viewer.project(points.pain);
+      const pin = node<HTMLElement>('pain');
+      if (pin) pin.hidden = !painAt;
+      if (painAt) place(pin, painAt.x, painAt.y);
+
+      const seen = points.marks.filter((m) => m.at);
+      const raw = seen.map((m) => viewer.project(m.at!));
+      // The pain mark stays where the pain is; numbers make room for it.
+      const spots = spreadLabels(raw, 42, { w, h, pad: 24 }, painAt ? [painAt] : []);
+      seen.forEach((m, i) => {
+        const id = m.step.target.muscleId;
+        const a = raw[i]!, s = spots[i]!;
+        const label = node<HTMLElement>(id);
+        place(label, s.x, s.y);
+        label?.toggleAttribute('data-behind', !a.facing);
+        label?.toggleAttribute('data-flip', s.x > w * 0.62);
+        node<SVGElement>(`lead-${id}`)?.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${s.x.toFixed(1)} ${s.y.toFixed(1)}`);
+        if (m.line) {
+          const d = m.line.map((p, k) => { const q = viewer.project(p); return `${k ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('');
+          for (const kind of ['halo', 'line']) node<SVGElement>(`${kind}-${id}`)?.setAttribute('d', d);
+        }
+      });
+    },
+  }), [viewer, points]);
+
+  return (
+    <div className="overlay" ref={root}>
+      <svg aria-hidden="true">
+        {points.marks.map(({ step: { target }, line }) => (
+          <g key={target.muscleId} data-dim={activeId !== null && activeId !== target.muscleId}>
+            <path data-at={`lead-${target.muscleId}`} className={`lead-line lead-${target.role}`} />
+            {line && <><path data-at={`halo-${target.muscleId}`} className="link-halo" /><path data-at={`line-${target.muscleId}`} className="link-line" /></>}
+          </g>
+        ))}
+      </svg>
+      <span className="pain-pin" data-at="pain" aria-hidden="true" hidden />
+      {points.marks.map(({ step: { number, target }, regionId, at }) => at && (
+        <button
+          key={target.muscleId} type="button" className="body-mark" data-at={target.muscleId} data-active={activeId === target.muscleId}
+          aria-label={`${number}. ${regionName(t, regionId)}, ${muscleName(t, target.muscleId)}`} onClick={() => onOpen(target.muscleId)}
+        >
+          <StepMark number={number} role={target.role} />
+          {target.role === 'connected' && <span className="body-mark-name">{regionName(t, regionId)}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}

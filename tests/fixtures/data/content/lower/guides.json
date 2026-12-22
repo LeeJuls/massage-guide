@@ -1,0 +1,110 @@
+[
+ {
+  "regionId": "low-back",
+  "redFlagIds": [
+   "fixture-doctor",
+   "fixture-emergency"
+  ],
+  "targets": [
+   {
+    "muscleId": "rectus-femoris",
+    "priority": 3,
+    "role": "connected",
+    "painTypes": [
+     "stiff",
+     "ache"
+    ],
+    "mechanism": "kinetic-chain",
+    "grade": "limited",
+    "sourceIds": [
+     "doi-fixture-1"
+    ],
+    "techniqueId": "fixture-rectus-femoris"
+   },
+   {
+    "muscleId": "lumbar-erectors",
+    "priority": 1,
+    "role": "local",
+    "painTypes": [
+     "stiff",
+     "ache"
+    ],
+    "mechanism": "local",
+    "grade": "moderate",
+    "sourceIds": [
+     "doi-fixture-1"
+    ],
+    "techniqueId": "fixture-lumbar-erectors"
+   },
+   {
+    "muscleId": "psoas-major",
+    "priority": 2,
+    "role": "connected",
+    "painTypes": [
+     "stiff",
+     "ache"
+    ],
+    "mechanism": "kinetic-chain",
+    "grade": "limited",
+    "sourceIds": [
+     "doi-fixture-1"
+    ],
+    "techniqueId": "fixture-psoas-major"
+   },
+   {
+    "muscleId": "biceps-femoris",
+    "priority": 4,
+    "role": "connected",
+    "painTypes": [
+     "stiff",
+     "ache",
+     "radiating"
+    ],
+    "mechanism": "kinetic-chain",
+    "grade": "limited",
+    "sourceIds": [
+     "doi-fixture-1"
+    ],
+    "techniqueId": "fixture-biceps-femoris"
+   }
+  ]
+ },
+ {
+  "regionId": "calf",
+  "redFlagIds": [
+   "fixture-doctor"
+  ],
+  "targets": [
+   {
+    "muscleId": "soleus",
+    "priority": 1,
+    "role": "local",
+    "painTypes": [
+     "stiff",
+     "ache"
+    ],
+    "mechanism": "local",
+    "grade": "moderate",
+    "sourceIds": [
+     "doi-fixture-1"
+    ],
+    "techniqueId": "fixture-soleus"
+   },
+   {
+    "muscleId": "plantar-fascia",
+    "priority": 2,
+    "role": "connected",
+    "painTypes": [
+     "stiff",
+     "ache"
+    ],
+    "mechanism": "kinetic-chain",
+    "grade": "limited",
+    "sourceIds": [
+     "doi-fixture-1"
+    ],
+    "techniqueId": "fixture-plantar-fascia"
+   }
+  ]
+ }
+]

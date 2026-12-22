@@ -1,0 +1,24 @@
+[
+ {
+  "id": "doi-fixture-1",
+  "type": "rct",
+  "title": "[FAKE] Fixture study number 1",
+  "authors": "Nobody N",
+  "year": 2001,
+  "venue": "Fixture Journal",
+  "url": "https://example.org/fixture-1",
+  "finding": "This record is a test fixture and found nothing.",
+  "checkedOn": "2026-01-01"
+ },
+ {
+  "id": "doi-fixture-2",
+  "type": "rct",
+  "title": "[FAKE] Fixture study number 2",
+  "authors": "Nobody N",
+  "year": 2002,
+  "venue": "Fixture Journal",
+  "url": "https://example.org/fixture-2",
+  "finding": "This record is a test fixture and found nothing.",
+  "checkedOn": "2026-01-01"
+ }
+]
