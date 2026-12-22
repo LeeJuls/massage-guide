@@ -5,4 +5,10 @@ Adapted from **Z-Anatomy, the libre 3D atlas of anatomy** (Gauthier Kervyn and c
 
 Z-Anatomy is based on **BodyParts3D**, © The Database Center for Life Science, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Changes: selected muscles and bones, joined by muscle and side, simplified, renamed and compressed. The adapted model is distributed under CC BY-SA 4.0. The source authors do not endorse this project.
+Changes:
+- selected muscles, bones and body-surface regions; muscles joined by muscle and side and renamed
+- muscles smoothed, very slightly inflated and kept inside the body surface
+- body surface rebuilt into a plain faceless mannequin (face, ears, hair, nails, nipples and genital and anal regions removed), sunk beneath the muscles over the trunk and limbs, with flat muscle footprints added over head, hands and feet
+- simplified, quantized and compressed
+
+The adapted model (`public/models/body.glb` and `body.manifest.json`) is distributed under CC BY-SA 4.0. The source authors do not endorse this project.
