@@ -115,6 +115,49 @@ inFront('muscle__tibialis-anterior__L', 'muscle__gastrocnemius__L');
 inFront('bone__body-of-sternum__C', 'bone__vertebra-t6__C');
 inFront('muscle__plantar-fascia__L', 'bone__calcaneus__L');
 
+// Anchors that catch a muscle carrying another muscle's mesh (the source mislabels some).
+const centre = (name: string, axis: 0 | 1 | 2) => {
+  const box = boxes.get(name);
+  return box ? (box.min[axis] + box.max[axis]) / 2 : NaN;
+};
+/** `a` must lie further along `axis` than `b`. */
+const beyond = (a: string, b: string, axis: 0 | 1 | 2, word: string) => {
+  if (!(centre(a, axis) > centre(b, axis))) {
+    fail(`${a} should be ${word} ${b} (${centre(a, axis).toFixed(3)} vs ${centre(b, axis).toFixed(3)})`);
+  }
+};
+const above = (a: string, b: string) => beyond(a, b, 1, 'above');
+const ahead = (a: string, b: string) => beyond(a, b, 2, 'in front of');
+for (const s of ['L', 'R']) {
+  const m = (id: string) => `muscle__${id}__${s}`;
+  above(m('trapezius-upper'), m('trapezius-middle'));
+  above(m('trapezius-middle'), m('trapezius-lower'));
+  above(m('levator-scapulae'), m('trapezius-lower'));
+  above(m('frontalis'), m('masseter'));
+  above(m('deltoid-middle'), m('biceps-brachii'));
+  above(m('biceps-brachii'), m('brachioradialis'));
+  above(m('brachioradialis'), m('thenar'));
+  above(m('gluteus-medius'), m('gluteus-maximus'));
+  above(m('gluteus-maximus'), m('biceps-femoris'));
+  above(m('gluteus-maximus'), m('semitendinosus'));
+  above(m('rectus-femoris'), `bone__patella__${s}`);
+  above(`bone__patella__${s}`, m('gastrocnemius'));
+  above(m('gastrocnemius'), m('plantar-fascia'));
+  above(m('soleus'), m('foot-intrinsics'));
+  ahead(m('frontalis'), m('occipitalis'));
+  ahead(m('deltoid-anterior'), m('deltoid-posterior'));
+  ahead(m('biceps-brachii'), m('triceps-brachii'));
+  // further from the midline on either side
+  const outer = (a: string, b: string) => {
+    if (!(Math.abs(centre(m(a), 0)) > Math.abs(centre(m(b), 0)))) fail(`${m(a)} should be lateral to ${m(b)}`);
+  };
+  outer('vastus-lateralis', 'vastus-medialis');
+  outer('tensor-fasciae-latae', 'adductors');
+}
+const spine = ['atlas-c1', 'axis-c2', ...[3, 4, 5, 6, 7].map((n) => `vertebra-c${n}`),
+  ...Array.from({ length: 12 }, (_, i) => `vertebra-t${i + 1}`), ...[1, 2, 3, 4, 5].map((n) => `vertebra-l${n}`), 'sacrum'];
+for (let i = 1; i < spine.length; i++) above(`bone__${spine[i - 1]}__C`, `bone__${spine[i]}__C`);
+
 const height = top - bottom;
 if (height < 1.6 || height > 1.9) fail(`height ${height.toFixed(3)} m is outside 1.6-1.9`);
 if (Math.abs(bottom) > 0.005) fail(`feet are at y=${bottom.toFixed(4)}, expected 0`);

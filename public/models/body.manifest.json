@@ -2,8 +2,8 @@
  "file": "body.glb",
  "license": "CC BY-SA 4.0",
  "attribution": "Z-Anatomy (CC BY-SA 4.0); BodyParts3D, (c) The Database Center for Life Science (CC BY 4.0)",
- "bytes": 1972332,
- "triangles": 361866,
+ "bytes": 1973252,
+ "triangles": 362062,
  "nodeCounts": {
   "muscle": 183,
   "bone": 45,
@@ -431,7 +431,7 @@
    "side": "C",
    "regionId": null,
    "layer": 0,
-   "triangles": 73462
+   "triangles": 73528
   },
   {
    "name": "context__soft",
@@ -449,7 +449,7 @@
    "side": "L",
    "regionId": "thigh-inner",
    "layer": 1,
-   "triangles": 2812
+   "triangles": 2816
   },
   {
    "name": "muscle__adductors__R",
@@ -458,7 +458,7 @@
    "side": "R",
    "regionId": "thigh-inner",
    "layer": 1,
-   "triangles": 2724
+   "triangles": 2824
   },
   {
    "name": "muscle__biceps-brachii__L",
@@ -485,7 +485,7 @@
    "side": "L",
    "regionId": "thigh-back",
    "layer": 1,
-   "triangles": 1852
+   "triangles": 1848
   },
   {
    "name": "muscle__biceps-femoris__R",
@@ -494,7 +494,7 @@
    "side": "R",
    "regionId": "thigh-back",
    "layer": 1,
-   "triangles": 1868
+   "triangles": 1884
   },
   {
    "name": "muscle__brachialis__L",
@@ -521,7 +521,7 @@
    "side": "L",
    "regionId": "forearm-outer",
    "layer": 1,
-   "triangles": 572
+   "triangles": 576
   },
   {
    "name": "muscle__brachioradialis__R",
@@ -530,7 +530,7 @@
    "side": "R",
    "regionId": "forearm-outer",
    "layer": 1,
-   "triangles": 584
+   "triangles": 586
   },
   {
    "name": "muscle__cervical-erectors__L",
@@ -593,7 +593,7 @@
    "side": "L",
    "regionId": "buttock",
    "layer": 3,
-   "triangles": 2164
+   "triangles": 2294
   },
   {
    "name": "muscle__deep-hip-rotators__R",
@@ -602,7 +602,7 @@
    "side": "R",
    "regionId": "buttock",
    "layer": 3,
-   "triangles": 2100
+   "triangles": 2226
   },
   {
    "name": "muscle__deep-neck-flexors__L",
@@ -710,7 +710,7 @@
    "side": "L",
    "regionId": "side-trunk",
    "layer": 1,
-   "triangles": 3172
+   "triangles": 3152
   },
   {
    "name": "muscle__external-oblique__R",
@@ -719,7 +719,7 @@
    "side": "R",
    "regionId": "side-trunk",
    "layer": 1,
-   "triangles": 3110
+   "triangles": 3048
   },
   {
    "name": "muscle__fibularis__L",
@@ -746,7 +746,7 @@
    "side": "L",
    "regionId": "forearm-outer",
    "layer": 1,
-   "triangles": 1016
+   "triangles": 1012
   },
   {
    "name": "muscle__finger-extensors__R",
@@ -755,7 +755,7 @@
    "side": "R",
    "regionId": "forearm-outer",
    "layer": 1,
-   "triangles": 1026
+   "triangles": 1030
   },
   {
    "name": "muscle__finger-flexors__L",
@@ -764,7 +764,7 @@
    "side": "L",
    "regionId": "forearm-inner",
    "layer": 2,
-   "triangles": 2686
+   "triangles": 2682
   },
   {
    "name": "muscle__finger-flexors__R",
@@ -836,7 +836,7 @@
    "side": "L",
    "regionId": "calf",
    "layer": 1,
-   "triangles": 1400
+   "triangles": 1406
   },
   {
    "name": "muscle__gastrocnemius__R",
@@ -845,7 +845,7 @@
    "side": "R",
    "regionId": "calf",
    "layer": 1,
-   "triangles": 1402
+   "triangles": 1406
   },
   {
    "name": "muscle__gluteus-maximus__L",
@@ -854,7 +854,7 @@
    "side": "L",
    "regionId": "buttock",
    "layer": 1,
-   "triangles": 1536
+   "triangles": 1538
   },
   {
    "name": "muscle__gluteus-maximus__R",
@@ -863,7 +863,7 @@
    "side": "R",
    "regionId": "buttock",
    "layer": 1,
-   "triangles": 1562
+   "triangles": 1564
   },
   {
    "name": "muscle__gluteus-medius__L",
@@ -908,7 +908,7 @@
    "side": "L",
    "regionId": "thigh-inner",
    "layer": 1,
-   "triangles": 426
+   "triangles": 444
   },
   {
    "name": "muscle__gracilis__R",
@@ -917,7 +917,7 @@
    "side": "R",
    "regionId": "thigh-inner",
    "layer": 1,
-   "triangles": 428
+   "triangles": 470
   },
   {
    "name": "muscle__hand-interossei__L",
@@ -980,7 +980,7 @@
    "side": "L",
    "regionId": "thigh-outer",
    "layer": 1,
-   "triangles": 2162
+   "triangles": 2168
   },
   {
    "name": "muscle__iliotibial-band__R",
@@ -989,7 +989,7 @@
    "side": "R",
    "regionId": "thigh-outer",
    "layer": 1,
-   "triangles": 2144
+   "triangles": 2136
   },
   {
    "name": "muscle__infraspinatus__L",
@@ -1016,7 +1016,7 @@
    "side": "L",
    "regionId": "side-trunk",
    "layer": 3,
-   "triangles": 24789
+   "triangles": 24779
   },
   {
    "name": "muscle__intercostals__R",
@@ -1034,7 +1034,7 @@
    "side": "L",
    "regionId": "side-trunk",
    "layer": 2,
-   "triangles": 3349
+   "triangles": 3353
   },
   {
    "name": "muscle__internal-oblique__R",
@@ -1043,7 +1043,7 @@
    "side": "R",
    "regionId": "side-trunk",
    "layer": 2,
-   "triangles": 3237
+   "triangles": 3217
   },
   {
    "name": "muscle__latissimus-dorsi__L",
@@ -1052,7 +1052,7 @@
    "side": "L",
    "regionId": "mid-back",
    "layer": 1,
-   "triangles": 4898
+   "triangles": 4900
   },
   {
    "name": "muscle__latissimus-dorsi__R",
@@ -1061,7 +1061,7 @@
    "side": "R",
    "regionId": "mid-back",
    "layer": 1,
-   "triangles": 4680
+   "triangles": 4678
   },
   {
    "name": "muscle__levator-scapulae__L",
@@ -1088,7 +1088,7 @@
    "side": "L",
    "regionId": "low-back",
    "layer": 2,
-   "triangles": 1330
+   "triangles": 1328
   },
   {
    "name": "muscle__lumbar-erectors__R",
@@ -1097,7 +1097,7 @@
    "side": "R",
    "regionId": "low-back",
    "layer": 2,
-   "triangles": 1426
+   "triangles": 1428
   },
   {
    "name": "muscle__lumbar-multifidus__L",
@@ -1160,7 +1160,7 @@
    "side": "L",
    "regionId": "hip-front",
    "layer": 2,
-   "triangles": 362
+   "triangles": 334
   },
   {
    "name": "muscle__pectineus__R",
@@ -1169,7 +1169,7 @@
    "side": "R",
    "regionId": "hip-front",
    "layer": 2,
-   "triangles": 372
+   "triangles": 334
   },
   {
    "name": "muscle__pectoralis-major__L",
@@ -1304,7 +1304,7 @@
    "side": "L",
    "regionId": "hip-front",
    "layer": 3,
-   "triangles": 1586
+   "triangles": 1588
   },
   {
    "name": "muscle__psoas-major__R",
@@ -1313,7 +1313,7 @@
    "side": "R",
    "regionId": "hip-front",
    "layer": 3,
-   "triangles": 1562
+   "triangles": 1558
   },
   {
    "name": "muscle__pterygoids__L",
@@ -1358,7 +1358,7 @@
    "side": "L",
    "regionId": "abdomen",
    "layer": 1,
-   "triangles": 1620
+   "triangles": 1624
   },
   {
    "name": "muscle__rectus-abdominis__R",
@@ -1367,7 +1367,7 @@
    "side": "R",
    "regionId": "abdomen",
    "layer": 1,
-   "triangles": 1592
+   "triangles": 1568
   },
   {
    "name": "muscle__rectus-femoris__L",
@@ -1376,7 +1376,7 @@
    "side": "L",
    "regionId": "thigh-front",
    "layer": 1,
-   "triangles": 1566
+   "triangles": 1556
   },
   {
    "name": "muscle__rectus-femoris__R",
@@ -1385,7 +1385,7 @@
    "side": "R",
    "regionId": "thigh-front",
    "layer": 1,
-   "triangles": 1628
+   "triangles": 1640
   },
   {
    "name": "muscle__rhomboids__L",
@@ -1412,7 +1412,7 @@
    "side": "L",
    "regionId": "thigh-front",
    "layer": 1,
-   "triangles": 614
+   "triangles": 600
   },
   {
    "name": "muscle__sartorius__R",
@@ -1421,7 +1421,7 @@
    "side": "R",
    "regionId": "thigh-front",
    "layer": 1,
-   "triangles": 628
+   "triangles": 604
   },
   {
    "name": "muscle__scalenes__L",
@@ -1448,7 +1448,7 @@
    "side": "L",
    "regionId": "thigh-back",
    "layer": 1,
-   "triangles": 1384
+   "triangles": 1392
   },
   {
    "name": "muscle__semimembranosus__R",
@@ -1493,7 +1493,7 @@
    "side": "R",
    "regionId": "thigh-back",
    "layer": 1,
-   "triangles": 840
+   "triangles": 842
   },
   {
    "name": "muscle__serratus-anterior__L",
@@ -1772,7 +1772,7 @@
    "side": "L",
    "regionId": "hand",
    "layer": 1,
-   "triangles": 764
+   "triangles": 766
   },
   {
    "name": "muscle__thenar__R",
@@ -1799,7 +1799,7 @@
    "side": "R",
    "regionId": "mid-back",
    "layer": 2,
-   "triangles": 3234
+   "triangles": 3230
   },
   {
    "name": "muscle__thoracic-multifidus__L",
@@ -1880,7 +1880,7 @@
    "side": "L",
    "regionId": "shin",
    "layer": 1,
-   "triangles": 971
+   "triangles": 975
   },
   {
    "name": "muscle__toe-extensors__R",
@@ -1889,7 +1889,7 @@
    "side": "R",
    "regionId": "shin",
    "layer": 1,
-   "triangles": 969
+   "triangles": 971
   },
   {
    "name": "muscle__toe-flexors__L",
@@ -1916,7 +1916,7 @@
    "side": "L",
    "regionId": "abdomen",
    "layer": 3,
-   "triangles": 4852
+   "triangles": 4830
   },
   {
    "name": "muscle__transversus-abdominis__R",
@@ -1925,7 +1925,7 @@
    "side": "R",
    "regionId": "abdomen",
    "layer": 3,
-   "triangles": 4796
+   "triangles": 4774
   },
   {
    "name": "muscle__trapezius-lower__L",
@@ -1934,7 +1934,7 @@
    "side": "L",
    "regionId": "mid-back",
    "layer": 1,
-   "triangles": 984
+   "triangles": 874
   },
   {
    "name": "muscle__trapezius-lower__R",
@@ -1943,7 +1943,7 @@
    "side": "R",
    "regionId": "mid-back",
    "layer": 1,
-   "triangles": 964
+   "triangles": 842
   },
   {
    "name": "muscle__trapezius-middle__L",
@@ -1970,7 +1970,7 @@
    "side": "L",
    "regionId": "shoulder-top",
    "layer": 1,
-   "triangles": 874
+   "triangles": 984
   },
   {
    "name": "muscle__trapezius-upper__R",
@@ -1979,7 +1979,7 @@
    "side": "R",
    "regionId": "shoulder-top",
    "layer": 1,
-   "triangles": 842
+   "triangles": 964
   },
   {
    "name": "muscle__triceps-brachii__L",
@@ -1988,7 +1988,7 @@
    "side": "L",
    "regionId": "upper-arm-back",
    "layer": 1,
-   "triangles": 2936
+   "triangles": 2926
   },
   {
    "name": "muscle__triceps-brachii__R",
@@ -1997,7 +1997,7 @@
    "side": "R",
    "regionId": "upper-arm-back",
    "layer": 1,
-   "triangles": 2954
+   "triangles": 2950
   },
   {
    "name": "muscle__vastus-intermedius__L",
@@ -2006,7 +2006,7 @@
    "side": "L",
    "regionId": "thigh-front",
    "layer": 2,
-   "triangles": 1532
+   "triangles": 1528
   },
   {
    "name": "muscle__vastus-intermedius__R",
@@ -2015,7 +2015,7 @@
    "side": "R",
    "regionId": "thigh-front",
    "layer": 2,
-   "triangles": 1544
+   "triangles": 1546
   },
   {
    "name": "muscle__vastus-lateralis__L",
@@ -2024,7 +2024,7 @@
    "side": "L",
    "regionId": "thigh-front",
    "layer": 1,
-   "triangles": 1852
+   "triangles": 1850
   },
   {
    "name": "muscle__vastus-lateralis__R",
@@ -2033,7 +2033,7 @@
    "side": "R",
    "regionId": "thigh-front",
    "layer": 1,
-   "triangles": 1792
+   "triangles": 1794
   },
   {
    "name": "muscle__vastus-medialis__L",
@@ -2042,7 +2042,7 @@
    "side": "L",
    "regionId": "thigh-front",
    "layer": 1,
-   "triangles": 1036
+   "triangles": 1032
   },
   {
    "name": "muscle__vastus-medialis__R",
@@ -2051,7 +2051,7 @@
    "side": "R",
    "regionId": "thigh-front",
    "layer": 1,
-   "triangles": 1100
+   "triangles": 1082
   },
   {
    "name": "muscle__wrist-extensors__L",
@@ -2060,7 +2060,7 @@
    "side": "L",
    "regionId": "forearm-outer",
    "layer": 1,
-   "triangles": 1056
+   "triangles": 1050
   },
   {
    "name": "muscle__wrist-extensors__R",
@@ -2069,7 +2069,7 @@
    "side": "R",
    "regionId": "forearm-outer",
    "layer": 1,
-   "triangles": 1052
+   "triangles": 1050
   },
   {
    "name": "muscle__wrist-flexors__L",
@@ -2078,7 +2078,7 @@
    "side": "L",
    "regionId": "forearm-inner",
    "layer": 1,
-   "triangles": 1162
+   "triangles": 1150
   },
   {
    "name": "muscle__wrist-flexors__R",
@@ -2087,7 +2087,7 @@
    "side": "R",
    "regionId": "forearm-inner",
    "layer": 1,
-   "triangles": 1132
+   "triangles": 1136
   }
  ]
 }

@@ -35,7 +35,9 @@ function run(command: string, args: string[], marker?: RegExp) {
 }
 
 const extractScript = join(here, 'extract.py');
-const stale = !existsSync(raw) || statSync(raw).mtimeMs < statSync(extractScript).mtimeMs;
+// Extraction depends on the script and on which source meshes the data files name.
+const inputs = [extractScript, join(repo, 'data', 'muscles.json'), join(repo, 'data', 'bones.json')];
+const stale = !existsSync(raw) || inputs.some((file) => statSync(raw).mtimeMs < statSync(file).mtimeMs);
 if (stale || process.argv.includes('--fresh')) {
   if (!existsSync(SOURCE)) throw new Error(`source not found: ${SOURCE}`);
   run(BLENDER, ['-b', '--disable-autoexec', SOURCE, '--python', extractScript, '--', repo, raw], /^EXTRACT/);

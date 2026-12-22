@@ -296,6 +296,25 @@ sv = smooth(sv, se, 260, lam=0.6, mu=-0.58, weight=groin)
 for x in (-0.163, 0.163):
     armpit = 1 - smoothstep(0.040, 0.070, np.linalg.norm((sv - np.array([x, 0.010, 1.235])) * np.array([1.4, 0.8, 1.0]), axis=1))
     sv = smooth(sv, se, 90, lam=0.6, mu=-0.2, weight=armpit)
+# Filling the hole there leaves a dent at pubic height above a flatter patch, which
+# reads as a knob. Lay the front midline on one even slope, still behind the thighs.
+front = smoothstep(0.05, 0.45, -vertex_normals(sv, st)[:, 1])
+z_hi, z_lo = PUBIS_C[2] + 0.030, PUBIS_C[2] - 0.095
+
+
+def midline_front(z):
+    band = (np.abs(sv[:, 0]) < 0.006) & (np.abs(sv[:, 2] - z) < 0.006) & (sv[:, 1] < 0.03)
+    return sv[band, 1].min()
+
+
+up = (sv[:, 2] - z_lo) / (z_hi - z_lo)
+line = midline_front(z_lo) + (midline_front(z_hi) - midline_front(z_lo)) * np.clip(up, 0, 1)
+fill_w = (1 - smoothstep(0.008, 0.048, np.abs(sv[:, 0]))) * smoothstep(0.0, 0.1, up) * (1 - smoothstep(0.7, 1.0, up))
+sv[:, 1] -= fill_w * front * (sv[:, 1] < line + 0.035) * np.maximum(sv[:, 1] - line, 0)
+for centre, inner, outer in (((0, -0.045, -0.035), 0.060, 0.090), ((0, -0.010, -0.085), 0.020, 0.040)):
+    spot = 1 - smoothstep(inner, outer, np.linalg.norm(sv - (np.array([0, centre[1], PUBIS_C[2] + centre[2]])), axis=1))
+    sv = smooth(sv, se, 50, lam=0.6, mu=-0.62, weight=spot)
+
 sn = vertex_normals(sv, st)
 surface = bvh_of(sv, st)
 sw, jw, pw = cover(sv)
