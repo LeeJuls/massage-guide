@@ -1,0 +1,1368 @@
+[
+  {
+    "regionId": "mid-back",
+    "targets": [
+      {
+        "muscleId": "thoracic-erectors",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [
+          "pmid-37202740",
+          "pmid-26141077"
+        ],
+        "techniqueId": "l-back-ball-wall",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "trapezius-lower",
+        "role": "local",
+        "priority": 2,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-28425239"
+        ],
+        "techniqueId": "l-wall-slide",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "thoracic-multifidus",
+        "role": "local",
+        "priority": 3,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [
+          "pmid-37202740"
+        ],
+        "techniqueId": "l-open-book",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "rhomboids",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "referred-pain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-30821833"
+        ],
+        "techniqueId": "l-back-ball-wall",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "diaphragm",
+        "role": "connected",
+        "priority": 5,
+        "mechanism": "synergist",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-belly-breathing",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-chest-pain",
+      "l-aortic",
+      "l-serious-accident",
+      "l-leg-weakness",
+      "l-spine-fracture",
+      "l-spine-infection",
+      "l-cancer-signs",
+      "l-kidney",
+      "l-shingles",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "low-back",
+    "targets": [
+      {
+        "muscleId": "lumbar-multifidus",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "strong",
+        "sourceIds": [
+          "pmid-34719942",
+          "pmid-32675390",
+          "guideline-nice-ng59"
+        ],
+        "techniqueId": "l-pelvic-tilt",
+        "painTypes": [
+          "stiff",
+          "ache",
+          "sharp",
+          "radiating"
+        ]
+      },
+      {
+        "muscleId": "biceps-femoris",
+        "role": "connected",
+        "priority": 2,
+        "mechanism": "kinetic-chain",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-39086556",
+          "pmid-43146953",
+          "pmid-39274261",
+          "pmid-28476110",
+          "pmid-31317831"
+        ],
+        "techniqueId": "l-hamstring-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "lumbar-erectors",
+        "role": "local",
+        "priority": 3,
+        "mechanism": "local",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-26329399",
+          "pmid-31987542",
+          "pmid-25808188",
+          "pmid-41517716",
+          "pmid-34719942"
+        ],
+        "techniqueId": "l-back-ball-wall",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "gluteus-medius",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-36231767",
+          "pmid-31638962",
+          "pmid-32691625"
+        ],
+        "techniqueId": "l-upper-buttock-ball",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "rectus-femoris",
+        "role": "connected",
+        "priority": 5,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-40148956",
+          "pmid-37138150",
+          "pmid-26387404",
+          "thesis-twu-barton-2010",
+          "pmid-41401646",
+          "pmid-28476110",
+          "pmid-26281953"
+        ],
+        "techniqueId": "l-hip-flexor-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "semitendinosus",
+        "role": "connected",
+        "priority": 6,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-38802553",
+          "pmid-41773603"
+        ],
+        "techniqueId": "l-hamstring-roller",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-cauda-equina",
+      "l-serious-accident",
+      "l-aortic",
+      "l-leg-weakness",
+      "l-spine-fracture",
+      "l-spine-infection",
+      "l-cancer-signs",
+      "l-kidney",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "abdomen",
+    "targets": [
+      {
+        "muscleId": "diaphragm",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-belly-breathing",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "transversus-abdominis",
+        "role": "local",
+        "priority": 2,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-heel-slide",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "rectus-abdominis",
+        "role": "local",
+        "priority": 3,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [
+          "pmid-30252418",
+          "pmid-35980872"
+        ],
+        "techniqueId": "l-belly-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "external-oblique",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "synergist",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-side-bend",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "psoas-major",
+        "role": "connected",
+        "priority": 5,
+        "mechanism": "kinetic-chain",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-hip-flexor-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-acute-belly",
+      "l-aortic",
+      "l-chest-pain",
+      "l-hernia",
+      "l-kidney",
+      "l-cancer-signs",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "side-trunk",
+    "targets": [
+      {
+        "muscleId": "intercostals",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-36466149"
+        ],
+        "techniqueId": "l-side-bend",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "external-oblique",
+        "role": "local",
+        "priority": 2,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-open-book",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "serratus-anterior",
+        "role": "local",
+        "priority": 3,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-wall-slide",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "latissimus-dorsi",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "synergist",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-lat-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "diaphragm",
+        "role": "connected",
+        "priority": 5,
+        "mechanism": "synergist",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-belly-breathing",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-chest-pain",
+      "l-rib-injury",
+      "l-acute-belly",
+      "l-aortic",
+      "l-kidney",
+      "l-shingles",
+      "l-spine-fracture",
+      "l-cancer-signs",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "hip-front",
+    "targets": [
+      {
+        "muscleId": "psoas-major",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-31232167",
+          "pmid-15330693"
+        ],
+        "techniqueId": "l-hip-flexor-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "adductors",
+        "role": "connected",
+        "priority": 2,
+        "mechanism": "synergist",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-9989713",
+          "pmid-23740671"
+        ],
+        "techniqueId": "l-knee-squeeze",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "rectus-femoris",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "synergist",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-31563372"
+        ],
+        "techniqueId": "l-front-thigh-roller",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "gluteus-maximus",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "antagonist",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-42486497",
+          "pmid-31908149"
+        ],
+        "techniqueId": "l-bridge",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-hip-fracture",
+      "l-hot-joint",
+      "l-testicle-pain",
+      "l-leg-clot",
+      "l-acute-belly",
+      "l-hernia",
+      "l-hip-stress",
+      "l-leg-weakness",
+      "l-cancer-signs",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "buttock",
+    "targets": [
+      {
+        "muscleId": "piriformis",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-38200475",
+          "pmid-37949567"
+        ],
+        "techniqueId": "l-figure-four-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "gluteus-maximus",
+        "role": "local",
+        "priority": 2,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-bridge",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "gluteus-medius",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "referred-pain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-36231767",
+          "pmid-23947760",
+          "pmid-6823467"
+        ],
+        "techniqueId": "l-upper-buttock-ball",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "lumbar-multifidus",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "nerve-pathway",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-32675390",
+          "pmid-34719942"
+        ],
+        "techniqueId": "l-pelvic-tilt",
+        "painTypes": [
+          "stiff",
+          "ache",
+          "radiating"
+        ]
+      },
+      {
+        "muscleId": "biceps-femoris",
+        "role": "connected",
+        "priority": 5,
+        "mechanism": "kinetic-chain",
+        "grade": "expert",
+        "sourceIds": [
+          "pmid-33842025"
+        ],
+        "techniqueId": "l-hamstring-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-cauda-equina",
+      "l-hip-fracture",
+      "l-leg-weakness",
+      "l-spine-infection",
+      "l-cancer-signs",
+      "l-spine-fracture",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "hip-side",
+    "targets": [
+      {
+        "muscleId": "gluteus-medius",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-38295551",
+          "pmid-29720374",
+          "pmid-26381486"
+        ],
+        "techniqueId": "l-standing-leg-lift",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "tensor-fasciae-latae",
+        "role": "local",
+        "priority": 2,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-front-hip-ball",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "gluteus-maximus",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "synergist",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-bridge",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "lumbar-multifidus",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "referred-pain",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-pelvic-tilt",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-hip-fracture",
+      "l-hot-joint",
+      "l-hip-stress",
+      "l-leg-weakness",
+      "l-cancer-signs",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "thigh-front",
+    "targets": [
+      {
+        "muscleId": "rectus-femoris",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-39593540",
+          "pmid-25415413",
+          "pmid-31024339"
+        ],
+        "techniqueId": "l-front-thigh-roller",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "vastus-lateralis",
+        "role": "local",
+        "priority": 2,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-32426160"
+        ],
+        "techniqueId": "l-front-thigh-hands",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "psoas-major",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "synergist",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-31232167"
+        ],
+        "techniqueId": "l-hip-flexor-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "biceps-femoris",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "antagonist",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-hamstring-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-leg-clot",
+      "l-compartment",
+      "l-leg-weakness",
+      "l-hip-stress",
+      "l-muscle-tear",
+      "l-cancer-signs",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "thigh-inner",
+    "targets": [
+      {
+        "muscleId": "adductors",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-9989713",
+          "pmid-23740671"
+        ],
+        "techniqueId": "l-knee-squeeze",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "gracilis",
+        "role": "local",
+        "priority": 2,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-inner-thigh-hands",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "pectineus",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "synergist",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-butterfly-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "transversus-abdominis",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-9989713",
+          "pmid-23740671"
+        ],
+        "techniqueId": "l-heel-slide",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-leg-clot",
+      "l-testicle-pain",
+      "l-hernia",
+      "l-hip-stress",
+      "l-muscle-tear",
+      "l-leg-weakness",
+      "l-cancer-signs",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "thigh-outer",
+    "targets": [
+      {
+        "muscleId": "gluteus-medius",
+        "role": "connected",
+        "priority": 1,
+        "mechanism": "kinetic-chain",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-39247485",
+          "pmid-42945197"
+        ],
+        "techniqueId": "l-standing-leg-lift",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "vastus-lateralis",
+        "role": "connected",
+        "priority": 2,
+        "mechanism": "fascial",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-42945197",
+          "pmid-35072941"
+        ],
+        "techniqueId": "l-outer-thigh-roller",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "iliotibial-band",
+        "role": "local",
+        "priority": 3,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-42945197",
+          "pmid-35072941"
+        ],
+        "techniqueId": "l-outer-hip-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "tensor-fasciae-latae",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "fascial",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-front-hip-ball",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-leg-clot",
+      "l-hip-fracture",
+      "l-hip-stress",
+      "l-leg-weakness",
+      "l-muscle-tear",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "thigh-back",
+    "targets": [
+      {
+        "muscleId": "semitendinosus",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-39593540",
+          "pmid-32426160"
+        ],
+        "techniqueId": "l-hamstring-roller",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "biceps-femoris",
+        "role": "local",
+        "priority": 2,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-35996322",
+          "pmid-33842025"
+        ],
+        "techniqueId": "l-bridge",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "gastrocnemius",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "fascial",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-43105410",
+          "pmid-26281953"
+        ],
+        "techniqueId": "l-calf-wall-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "lumbar-multifidus",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "nerve-pathway",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-32675390",
+          "pmid-34719942"
+        ],
+        "techniqueId": "l-pelvic-tilt",
+        "painTypes": [
+          "stiff",
+          "ache",
+          "radiating"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-leg-clot",
+      "l-cauda-equina",
+      "l-muscle-tear",
+      "l-leg-weakness",
+      "l-cancer-signs",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "knee",
+    "targets": [
+      {
+        "muscleId": "vastus-medialis",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "strong",
+        "sourceIds": [
+          "pmid-31908149",
+          "pmid-39625083",
+          "pmid-39401870"
+        ],
+        "techniqueId": "l-thigh-press",
+        "painTypes": [
+          "stiff",
+          "ache",
+          "sharp"
+        ]
+      },
+      {
+        "muscleId": "gluteus-medius",
+        "role": "connected",
+        "priority": 2,
+        "mechanism": "kinetic-chain",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-29034800",
+          "pmid-35768802",
+          "pmid-39401870"
+        ],
+        "techniqueId": "l-standing-leg-lift",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "rectus-femoris",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "kinetic-chain",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-36530599",
+          "pmid-37416861"
+        ],
+        "techniqueId": "l-front-thigh-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "vastus-lateralis",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-23482239",
+          "pmid-30543021",
+          "pmid-31908149"
+        ],
+        "techniqueId": "l-front-thigh-hands",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "biceps-femoris",
+        "role": "connected",
+        "priority": 5,
+        "mechanism": "antagonist",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-39421879",
+          "pmid-37416861"
+        ],
+        "techniqueId": "l-hamstring-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "gastrocnemius",
+        "role": "connected",
+        "priority": 6,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-37416861"
+        ],
+        "techniqueId": "l-calf-wall-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-hot-joint",
+      "l-knee-injury",
+      "l-leg-clot",
+      "l-stress-fracture",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "shin",
+    "targets": [
+      {
+        "muscleId": "soleus",
+        "role": "connected",
+        "priority": 1,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-23979968",
+          "guideline-aaos-shin-splints"
+        ],
+        "techniqueId": "l-calf-wall-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "toe-flexors",
+        "role": "connected",
+        "priority": 2,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-40250242"
+        ],
+        "techniqueId": "l-standing-toe-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "tibialis-anterior",
+        "role": "local",
+        "priority": 3,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-shin-hands",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "toe-extensors",
+        "role": "local",
+        "priority": 4,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-shin-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "gluteus-medius",
+        "role": "connected",
+        "priority": 5,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-39468623"
+        ],
+        "techniqueId": "l-standing-leg-lift",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-compartment",
+      "l-leg-clot",
+      "l-stress-fracture",
+      "l-foot-drop",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "lower-leg-outer",
+    "targets": [
+      {
+        "muscleId": "fibularis",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-42438618"
+        ],
+        "techniqueId": "l-foot-out-press",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "gastrocnemius",
+        "role": "connected",
+        "priority": 2,
+        "mechanism": "antagonist",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-36180149"
+        ],
+        "techniqueId": "l-calf-wall-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      },
+      {
+        "muscleId": "tibialis-anterior",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "antagonist",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-shin-hands",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "gluteus-medius",
+        "role": "connected",
+        "priority": 4,
+        "mechanism": "kinetic-chain",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-standing-leg-lift",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-compartment",
+      "l-leg-clot",
+      "l-ankle-injury",
+      "l-foot-drop",
+      "l-stress-fracture",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "calf",
+    "targets": [
+      {
+        "muscleId": "gastrocnemius",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-22341378"
+        ],
+        "techniqueId": "l-calf-wall-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "soleus",
+        "role": "local",
+        "priority": 2,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-38432823",
+          "pmid-32426160"
+        ],
+        "techniqueId": "l-calf-hands",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "biceps-femoris",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-22341378",
+          "pmid-43105410"
+        ],
+        "techniqueId": "l-hamstring-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "tibialis-posterior",
+        "role": "local",
+        "priority": 4,
+        "mechanism": "local",
+        "grade": "expert",
+        "sourceIds": [],
+        "techniqueId": "l-heel-raise",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "foot-intrinsics",
+        "role": "connected",
+        "priority": 5,
+        "mechanism": "fascial",
+        "grade": "expert",
+        "sourceIds": [
+          "pmid-26281953"
+        ],
+        "techniqueId": "l-foot-ball-roll",
+        "painTypes": [
+          "stiff"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-leg-clot",
+      "l-compartment",
+      "l-muscle-tear",
+      "l-stress-fracture",
+      "l-leg-cramp-signs",
+      "l-not-improving"
+    ]
+  },
+  {
+    "regionId": "foot",
+    "targets": [
+      {
+        "muscleId": "plantar-fascia",
+        "role": "local",
+        "priority": 1,
+        "mechanism": "local",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-12851352",
+          "pmid-33218515",
+          "pmid-33785535"
+        ],
+        "techniqueId": "l-sole-stretch",
+        "painTypes": [
+          "stiff",
+          "ache",
+          "sharp"
+        ]
+      },
+      {
+        "muscleId": "gastrocnemius",
+        "role": "connected",
+        "priority": 2,
+        "mechanism": "kinetic-chain",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-33218515",
+          "pmid-12728038"
+        ],
+        "techniqueId": "l-calf-wall-stretch",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "soleus",
+        "role": "connected",
+        "priority": 3,
+        "mechanism": "kinetic-chain",
+        "grade": "moderate",
+        "sourceIds": [
+          "pmid-21285525",
+          "pmid-41437285"
+        ],
+        "techniqueId": "l-calf-hands",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "foot-intrinsics",
+        "role": "local",
+        "priority": 4,
+        "mechanism": "local",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-41437285"
+        ],
+        "techniqueId": "l-foot-ball-roll",
+        "painTypes": [
+          "stiff",
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "tibialis-posterior",
+        "role": "connected",
+        "priority": 5,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-30271611"
+        ],
+        "techniqueId": "l-heel-raise",
+        "painTypes": [
+          "ache"
+        ]
+      },
+      {
+        "muscleId": "biceps-femoris",
+        "role": "connected",
+        "priority": 6,
+        "mechanism": "kinetic-chain",
+        "grade": "limited",
+        "sourceIds": [
+          "pmid-21368068",
+          "pmid-26281953"
+        ],
+        "techniqueId": "l-hamstring-stretch",
+        "painTypes": [
+          "stiff"
+        ]
+      }
+    ],
+    "redFlagIds": [
+      "l-ankle-injury",
+      "l-diabetic-foot",
+      "l-hot-joint",
+      "l-stress-fracture",
+      "l-leg-clot",
+      "l-foot-drop",
+      "l-not-improving"
+    ]
+  }
+]

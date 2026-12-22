@@ -1,0 +1,211 @@
+[
+  {
+    "id": "l-cauda-equina",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-back-pain",
+      "guideline-aaos-cauda-equina",
+      "pmid-31132655"
+    ]
+  },
+  {
+    "id": "l-serious-accident",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-back-pain"
+    ]
+  },
+  {
+    "id": "l-aortic",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-aortic-aneurysm"
+    ]
+  },
+  {
+    "id": "l-chest-pain",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-chest-pain",
+      "guideline-nhs-pulmonary-embolism"
+    ]
+  },
+  {
+    "id": "l-acute-belly",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-stomach-ache"
+    ]
+  },
+  {
+    "id": "l-leg-clot",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-dvt",
+      "guideline-nhs-pulmonary-embolism",
+      "pmid-28441907",
+      "pmid-17667202"
+    ]
+  },
+  {
+    "id": "l-compartment",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-aaos-compartment"
+    ]
+  },
+  {
+    "id": "l-hip-fracture",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-hip-pain"
+    ]
+  },
+  {
+    "id": "l-rib-injury",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-ribs"
+    ]
+  },
+  {
+    "id": "l-hot-joint",
+    "level": "emergency",
+    "sourceIds": [
+      "guideline-nhs-septic-arthritis",
+      "guideline-nhs-hip-pain",
+      "guideline-nhs-knee-pain"
+    ]
+  },
+  {
+    "id": "l-testicle-pain",
+    "level": "emergency",
+    "sourceIds": [
+      "pmid-24364548"
+    ]
+  },
+  {
+    "id": "l-leg-weakness",
+    "level": "doctor",
+    "sourceIds": [
+      "pmid-29156856",
+      "guideline-aaos-cauda-equina"
+    ]
+  },
+  {
+    "id": "l-spine-fracture",
+    "level": "doctor",
+    "sourceIds": [
+      "pmid-37615643"
+    ]
+  },
+  {
+    "id": "l-spine-infection",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-nhs-back-pain"
+    ]
+  },
+  {
+    "id": "l-cancer-signs",
+    "level": "doctor",
+    "sourceIds": [
+      "pmid-23450586",
+      "guideline-nhs-back-pain"
+    ]
+  },
+  {
+    "id": "l-kidney",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-nhs-kidney-stones",
+      "guideline-nhs-kidney-infection"
+    ]
+  },
+  {
+    "id": "l-shingles",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-nhs-shingles"
+    ]
+  },
+  {
+    "id": "l-hernia",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-nhs-hernia",
+      "guideline-nhs-stomach-ache"
+    ]
+  },
+  {
+    "id": "l-hip-stress",
+    "level": "doctor",
+    "sourceIds": [
+      "pmid-27265356",
+      "guideline-aaos-stress-fractures"
+    ]
+  },
+  {
+    "id": "l-muscle-tear",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-nhs-sprains"
+    ]
+  },
+  {
+    "id": "l-stress-fracture",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-aaos-stress-fractures",
+      "guideline-aaos-shin-splints"
+    ]
+  },
+  {
+    "id": "l-foot-drop",
+    "level": "doctor",
+    "sourceIds": [
+      "pmid-26700629"
+    ]
+  },
+  {
+    "id": "l-knee-injury",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-nhs-knee-pain",
+      "pmid-37215241"
+    ]
+  },
+  {
+    "id": "l-ankle-injury",
+    "level": "doctor",
+    "sourceIds": [
+      "pmid-36151550",
+      "guideline-nhs-sprains"
+    ]
+  },
+  {
+    "id": "l-diabetic-foot",
+    "level": "doctor",
+    "sourceIds": [
+      "pmid-37218537",
+      "guideline-nhs-plantar-fasciitis"
+    ]
+  },
+  {
+    "id": "l-leg-cramp-signs",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-nhs-leg-cramps"
+    ]
+  },
+  {
+    "id": "l-not-improving",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-nhs-back-pain",
+      "guideline-nhs-hip-pain",
+      "guideline-nhs-knee-pain",
+      "guideline-nhs-plantar-fasciitis"
+    ]
+  }
+]

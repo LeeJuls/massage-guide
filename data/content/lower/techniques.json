@@ -1,0 +1,1021 @@
+[
+  {
+    "id": "l-back-ball-wall",
+    "kind": "massage",
+    "muscleIds": [
+      "lumbar-erectors",
+      "thoracic-erectors",
+      "rhomboids"
+    ],
+    "tool": "ball",
+    "posture": "wall",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      2,
+      5
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-31987542",
+      "pmid-25808188",
+      "pmid-41517716",
+      "pmid-26329399"
+    ],
+    "cautionIds": [
+      "l-spine-bone",
+      "blood-thinners",
+      "osteoporosis",
+      "pregnancy",
+      "recent-surgery",
+      "skin-problem",
+      "numbness"
+    ]
+  },
+  {
+    "id": "l-wall-slide",
+    "kind": "movement",
+    "muscleIds": [
+      "trapezius-lower",
+      "serratus-anterior"
+    ],
+    "tool": "none",
+    "posture": "wall",
+    "stepCount": 3,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      0,
+      3
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-28425239"
+    ],
+    "cautionIds": [
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-open-book",
+    "kind": "movement",
+    "muscleIds": [
+      "thoracic-multifidus",
+      "thoracic-erectors",
+      "external-oblique",
+      "internal-oblique"
+    ],
+    "tool": "none",
+    "posture": "lying-side",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      0,
+      3
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-32675390"
+    ],
+    "cautionIds": [
+      "osteoporosis",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-lat-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "latissimus-dorsi"
+    ],
+    "tool": "none",
+    "posture": "kneeling",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-41035304"
+    ],
+    "cautionIds": [
+      "l-kneeling",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-side-bend",
+    "kind": "stretch",
+    "muscleIds": [
+      "quadratus-lumborum",
+      "external-oblique",
+      "internal-oblique",
+      "intercostals"
+    ],
+    "tool": "none",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-36466149"
+    ],
+    "cautionIds": [
+      "osteoporosis",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-belly-breathing",
+    "kind": "movement",
+    "muscleIds": [
+      "diaphragm",
+      "intercostals"
+    ],
+    "tool": "none",
+    "posture": "lying-back",
+    "stepCount": 4,
+    "durationSec": 180,
+    "sets": 1,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      1
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-37718775",
+      "pmid-41533685"
+    ],
+    "cautionIds": [
+      "pregnancy",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-heel-slide",
+    "kind": "movement",
+    "muscleIds": [
+      "transversus-abdominis",
+      "rectus-abdominis"
+    ],
+    "tool": "none",
+    "posture": "lying-back",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      0,
+      3
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-34719942",
+      "pmid-9989713"
+    ],
+    "cautionIds": [
+      "l-hernia-belly",
+      "pregnancy",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-pelvic-tilt",
+    "kind": "movement",
+    "muscleIds": [
+      "lumbar-multifidus",
+      "lumbar-erectors"
+    ],
+    "tool": "none",
+    "posture": "lying-back",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      2
+    ],
+    "grade": "strong",
+    "sourceIds": [
+      "pmid-34719942",
+      "pmid-32675390",
+      "guideline-nice-ng59"
+    ],
+    "cautionIds": [
+      "pregnancy",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-belly-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "rectus-abdominis"
+    ],
+    "tool": "none",
+    "posture": "lying-front",
+    "stepCount": 4,
+    "durationSec": 20,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      0,
+      3
+    ],
+    "grade": "expert",
+    "sourceIds": [],
+    "cautionIds": [
+      "l-hernia-belly",
+      "pregnancy",
+      "osteoporosis",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-bridge",
+    "kind": "movement",
+    "muscleIds": [
+      "gluteus-maximus",
+      "biceps-femoris",
+      "semitendinosus",
+      "semimembranosus"
+    ],
+    "tool": "none",
+    "posture": "lying-back",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      0,
+      3
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-32691625",
+      "pmid-35996322"
+    ],
+    "cautionIds": [
+      "pregnancy",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-hamstring-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "biceps-femoris",
+      "semitendinosus",
+      "semimembranosus"
+    ],
+    "tool": "towel",
+    "posture": "lying-back",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-39086556",
+      "pmid-43146953",
+      "pmid-22341378"
+    ],
+    "cautionIds": [
+      "l-fresh-injury",
+      "pregnancy",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-hamstring-roller",
+    "kind": "massage",
+    "muscleIds": [
+      "biceps-femoris",
+      "semitendinosus",
+      "semimembranosus"
+    ],
+    "tool": "roller",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      2,
+      5
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-38802553",
+      "pmid-39593540"
+    ],
+    "cautionIds": [
+      "l-leg-clot-signs",
+      "l-sciatic-nerve",
+      "l-knee-back",
+      "l-fresh-injury",
+      "blood-thinners",
+      "varicose-veins",
+      "numbness",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-hip-flexor-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "psoas-major",
+      "iliacus",
+      "rectus-femoris"
+    ],
+    "tool": "none",
+    "posture": "kneeling",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-31232167",
+      "pmid-15330693",
+      "pmid-26387404"
+    ],
+    "cautionIds": [
+      "l-kneeling",
+      "l-balance",
+      "l-joint-replacement",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-front-thigh-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "rectus-femoris",
+      "vastus-intermedius",
+      "vastus-lateralis",
+      "vastus-medialis"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-36530599"
+    ],
+    "cautionIds": [
+      "l-balance",
+      "l-joint-replacement",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-front-thigh-roller",
+    "kind": "massage",
+    "muscleIds": [
+      "rectus-femoris",
+      "vastus-intermedius",
+      "vastus-lateralis"
+    ],
+    "tool": "roller",
+    "posture": "lying-front",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      2,
+      5
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-39593540",
+      "pmid-25415413",
+      "pmid-31563372",
+      "pmid-31024339"
+    ],
+    "cautionIds": [
+      "l-leg-clot-signs",
+      "l-fresh-injury",
+      "blood-thinners",
+      "pregnancy",
+      "osteoporosis",
+      "varicose-veins",
+      "numbness",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-front-thigh-hands",
+    "kind": "massage",
+    "muscleIds": [
+      "vastus-lateralis",
+      "vastus-medialis",
+      "rectus-femoris"
+    ],
+    "tool": "hand",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 120,
+    "sets": 1,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-23482239",
+      "pmid-32426160"
+    ],
+    "cautionIds": [
+      "l-leg-clot-signs",
+      "l-fresh-injury",
+      "blood-thinners",
+      "varicose-veins",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-upper-buttock-ball",
+    "kind": "massage",
+    "muscleIds": [
+      "gluteus-medius",
+      "gluteus-maximus"
+    ],
+    "tool": "ball",
+    "posture": "wall",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      2,
+      5
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-36231767",
+      "pmid-31083184"
+    ],
+    "cautionIds": [
+      "l-sciatic-nerve",
+      "l-outer-hip-bone",
+      "l-joint-replacement",
+      "blood-thinners",
+      "osteoporosis",
+      "numbness",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-figure-four-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "piriformis",
+      "deep-hip-rotators",
+      "gluteus-maximus"
+    ],
+    "tool": "none",
+    "posture": "lying-back",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-38200475",
+      "pmid-37949567"
+    ],
+    "cautionIds": [
+      "l-joint-replacement",
+      "pregnancy",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-standing-leg-lift",
+    "kind": "movement",
+    "muscleIds": [
+      "gluteus-medius",
+      "gluteus-minimus"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      0,
+      3
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-38295551",
+      "pmid-29034800",
+      "pmid-35768802"
+    ],
+    "cautionIds": [
+      "l-balance",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-knee-squeeze",
+    "kind": "movement",
+    "muscleIds": [
+      "adductors",
+      "gracilis"
+    ],
+    "tool": "none",
+    "posture": "lying-back",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      0,
+      3
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-9989713",
+      "pmid-23740671"
+    ],
+    "cautionIds": [
+      "l-fresh-injury",
+      "pregnancy",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-butterfly-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "pectineus",
+      "adductors",
+      "gracilis"
+    ],
+    "tool": "none",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      3
+    ],
+    "grade": "expert",
+    "sourceIds": [],
+    "cautionIds": [
+      "l-fresh-injury",
+      "l-joint-replacement",
+      "pregnancy",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-inner-thigh-hands",
+    "kind": "massage",
+    "muscleIds": [
+      "gracilis",
+      "adductors"
+    ],
+    "tool": "hand",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      3
+    ],
+    "grade": "expert",
+    "sourceIds": [],
+    "cautionIds": [
+      "l-leg-clot-signs",
+      "l-fresh-injury",
+      "blood-thinners",
+      "varicose-veins",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-front-hip-ball",
+    "kind": "massage",
+    "muscleIds": [
+      "tensor-fasciae-latae"
+    ],
+    "tool": "ball",
+    "posture": "wall",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "expert",
+    "sourceIds": [],
+    "cautionIds": [
+      "l-outer-hip-bone",
+      "l-joint-replacement",
+      "blood-thinners",
+      "osteoporosis",
+      "numbness",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-outer-thigh-roller",
+    "kind": "massage",
+    "muscleIds": [
+      "vastus-lateralis"
+    ],
+    "tool": "roller",
+    "posture": "lying-side",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      2,
+      5
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-42945197"
+    ],
+    "cautionIds": [
+      "l-leg-clot-signs",
+      "l-outer-hip-bone",
+      "l-fresh-injury",
+      "blood-thinners",
+      "pregnancy",
+      "osteoporosis",
+      "varicose-veins",
+      "numbness",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-outer-hip-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "iliotibial-band",
+      "tensor-fasciae-latae"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      3
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-42945197",
+      "pmid-35072941"
+    ],
+    "cautionIds": [
+      "l-balance",
+      "l-outer-hip-bone",
+      "l-joint-replacement",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-thigh-press",
+    "kind": "movement",
+    "muscleIds": [
+      "vastus-medialis",
+      "vastus-intermedius",
+      "rectus-femoris"
+    ],
+    "tool": "towel",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 3,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      3
+    ],
+    "grade": "strong",
+    "sourceIds": [
+      "pmid-31908149",
+      "pmid-39625083",
+      "pmid-39401870"
+    ],
+    "cautionIds": [
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-calf-wall-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "gastrocnemius",
+      "soleus"
+    ],
+    "tool": "none",
+    "posture": "wall",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 2,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-22341378",
+      "pmid-33218515"
+    ],
+    "cautionIds": [
+      "l-leg-clot-signs",
+      "l-fresh-injury",
+      "l-balance",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-calf-hands",
+    "kind": "massage",
+    "muscleIds": [
+      "gastrocnemius",
+      "soleus"
+    ],
+    "tool": "hand",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 120,
+    "sets": 1,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-21285525",
+      "pmid-41437285",
+      "pmid-38432823"
+    ],
+    "cautionIds": [
+      "l-leg-clot-signs",
+      "l-knee-back",
+      "l-fresh-injury",
+      "blood-thinners",
+      "pregnancy",
+      "varicose-veins",
+      "numbness",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-heel-raise",
+    "kind": "movement",
+    "muscleIds": [
+      "gastrocnemius",
+      "soleus",
+      "tibialis-posterior"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      0,
+      4
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-30271611"
+    ],
+    "cautionIds": [
+      "l-balance",
+      "l-fresh-injury",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-shin-hands",
+    "kind": "massage",
+    "muscleIds": [
+      "tibialis-anterior",
+      "toe-extensors"
+    ],
+    "tool": "hand",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "expert",
+    "sourceIds": [],
+    "cautionIds": [
+      "l-fibular-nerve",
+      "l-leg-clot-signs",
+      "l-fresh-injury",
+      "blood-thinners",
+      "varicose-veins",
+      "numbness",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-shin-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "tibialis-anterior",
+      "toe-extensors",
+      "foot-dorsal"
+    ],
+    "tool": "none",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      3
+    ],
+    "grade": "expert",
+    "sourceIds": [],
+    "cautionIds": [
+      "l-fresh-injury",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-foot-out-press",
+    "kind": "movement",
+    "muscleIds": [
+      "fibularis"
+    ],
+    "tool": "none",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      0,
+      3
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-42438618"
+    ],
+    "cautionIds": [
+      "l-fresh-injury",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-sole-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "plantar-fascia",
+      "foot-intrinsics"
+    ],
+    "tool": "hand",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 3,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-12851352",
+      "pmid-33218515",
+      "pmid-33785535"
+    ],
+    "cautionIds": [
+      "numbness",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-standing-toe-stretch",
+    "kind": "stretch",
+    "muscleIds": [
+      "toe-flexors"
+    ],
+    "tool": "none",
+    "posture": "wall",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 3,
+    "timesPerDay": 1,
+    "pressure": [
+      1,
+      4
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-40250242"
+    ],
+    "cautionIds": [
+      "l-balance",
+      "l-fresh-injury",
+      "numbness",
+      "recent-surgery"
+    ]
+  },
+  {
+    "id": "l-foot-ball-roll",
+    "kind": "massage",
+    "muscleIds": [
+      "foot-intrinsics",
+      "plantar-fascia"
+    ],
+    "tool": "ball",
+    "posture": "sitting",
+    "stepCount": 4,
+    "durationSec": 60,
+    "sets": 2,
+    "timesPerDay": 1,
+    "pressure": [
+      2,
+      5
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-41437285"
+    ],
+    "cautionIds": [
+      "blood-thinners",
+      "numbness",
+      "skin-problem",
+      "recent-surgery"
+    ]
+  }
+]
