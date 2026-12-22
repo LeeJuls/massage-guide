@@ -1137,5 +1137,220 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "OdT_LUBqXy0",
+    "lang": "en",
+    "title": "How to Massage - Popliteus (for Knee Pain)",
+    "channel": "NAT Global Campus",
+    "publisherType": "other",
+    "muscleIds": [
+      "popliteus"
+    ],
+    "regionIds": [
+      "knee"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "Y7S3NOgvAZ8",
+    "lang": "en",
+    "title": "Self massage rolling the lower leg, popliteus, soleus, flexor digitorum longus",
+    "channel": "Mountain Ridge Physical Therapy",
+    "publisherType": "physio",
+    "muscleIds": [
+      "popliteus",
+      "soleus"
+    ],
+    "regionIds": [
+      "knee",
+      "calf"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "o3QjcELh16M",
+    "lang": "ko",
+    "title": "무릎 통증 줄여주는 마사지법 (대학병원 정형외과 무릎 전문의와 정형도수전문물리치료사가 알려주는 무릎 통증 줄여주는 마사지법)",
+    "channel": "인제대학교 백병원 스포츠의학연구소",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "rectus-femoris",
+      "vastus-medialis"
+    ],
+    "regionIds": [
+      "knee"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "-dTcUJrp4To",
+    "lang": "ko",
+    "title": "무릎 앞쪽 통증 있으신가요? 여기 근육 한번 풀어보세요! 대퇴직근 마사지부터 스트레칭 ,운동까지 올인원! 1편",
+    "channel": "다르다르 김필라 다르쌤",
+    "publisherType": "other",
+    "muscleIds": [
+      "rectus-femoris"
+    ],
+    "regionIds": [
+      "knee",
+      "thigh-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "oJ_uVuQPeAo",
+    "lang": "ja",
+    "title": "ジャンパー膝に効くマッサージ　ご自宅でセルフケア。",
+    "channel": "痛みの専門医チャンネル",
+    "publisherType": "doctor",
+    "muscleIds": [
+      "rectus-femoris"
+    ],
+    "regionIds": [
+      "knee"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "fDz3pUvMxiE",
+    "lang": "en",
+    "title": "Self Massage For Shin Splints | Scraping Massage Physical Therapy Technique",
+    "channel": "Dr. Lauren Baker",
+    "publisherType": "doctor",
+    "muscleIds": [
+      "tibialis-anterior"
+    ],
+    "regionIds": [
+      "shin"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "IW5UWQosqnI",
+    "lang": "ko",
+    "title": "다리가 편안~ 전경골근 마사지건으로 풀고 스트레칭해주세요. #정강이피로 #전경골근#정강이통증#평발#발바닥통증 @TV-re5fz",
+    "channel": "하늘병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "tibialis-anterior"
+    ],
+    "regionIds": [
+      "shin"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "BuH5bnT_dRc",
+    "lang": "ja",
+    "title": "【ひざ痛】すねの外側が重ダルい 前脛骨筋のマッサージ  |  大阪市都島区 さかとう整骨院#062",
+    "channel": "さかとう整骨院 大阪 都島",
+    "publisherType": "other",
+    "muscleIds": [
+      "tibialis-anterior"
+    ],
+    "regionIds": [
+      "shin"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "nwRwQlDX7qc",
+    "lang": "ja",
+    "title": "前脛骨筋ストレッチ・マッサージ・リリース・緩める（前脛骨筋痛み・痛いをセルフで解消）",
+    "channel": "ALLアプローチ協会【施術が変わる解剖学】",
+    "publisherType": "other",
+    "muscleIds": [
+      "tibialis-anterior"
+    ],
+    "regionIds": [
+      "shin"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "PW4MedzVD5Y",
+    "lang": "en",
+    "title": "Self Massage for the Adductors",
+    "channel": "9th limb yoga",
+    "publisherType": "other",
+    "muscleIds": [
+      "adductors"
+    ],
+    "regionIds": [
+      "thigh-inner"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "DD5Yr9mwT8U",
+    "lang": "ko",
+    "title": "허벅지 안쪽 박근, 내전근 풀어야 하는 이유. 마사지건 사용법",
+    "channel": "하늘병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "adductors",
+      "gracilis"
+    ],
+    "regionIds": [
+      "thigh-inner"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "F1ZBlB76Syw",
+    "lang": "ko",
+    "title": "[혼자서 하는 스트레칭] 폼롤러 내전근 근막 스트레칭 동작",
+    "channel": "원앤원콘텐츠그룹(미사용)",
+    "publisherType": "other",
+    "muscleIds": [
+      "adductors"
+    ],
+    "regionIds": [
+      "thigh-inner"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "kJBFErmq3bs",
+    "lang": "ja",
+    "title": "うちだゆうじの骨膜ストレッチ【内転筋のマッサージ】下半身を使いやすくしよう！",
+    "channel": "セラピストPLUSチャンネル",
+    "publisherType": "other",
+    "muscleIds": [
+      "adductors"
+    ],
+    "regionIds": [
+      "thigh-inner"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "gFUzsNAtE7I",
+    "lang": "ja",
+    "title": "内転筋を整える簡単セルフケア｜椅子に座ってできる意外な調整法【操整体】",
+    "channel": "鍛える前に整える@操整体マスダ",
+    "publisherType": "other",
+    "muscleIds": [
+      "adductors"
+    ],
+    "regionIds": [
+      "thigh-inner"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
