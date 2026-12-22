@@ -25,7 +25,10 @@ export const Muscle = z.strictObject({
   id: Id,
   regionId: Id,
   layer: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-  /** Z-Anatomy object names without the `.l` / `.r` suffix. */
+  /**
+   * Z-Anatomy object names without the `.l` / `.r` suffix. The source has the ascending and
+   * descending trapezius labels swapped, so `trapezius-upper` lists "Ascending part" on purpose.
+   */
   meshes: z.array(z.string()).min(1),
 });
 
@@ -71,7 +74,8 @@ export const Technique = z.strictObject({
 /** Strings: `redflag.<id>.text`. */
 export const RedFlag = z.strictObject({
   id: Id,
-  level: z.enum(['emergency', 'doctor']),
+  /** `emergency` = call an ambulance, `urgent` = seen today, `doctor` = book a visit. */
+  level: z.enum(['emergency', 'urgent', 'doctor']),
   sourceIds: z.array(Id),
 });
 
