@@ -2022,5 +2022,111 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "IgkXAIXVetA",
+    "lang": "ko",
+    "title": "무릎 아플 땐 이거! 허벅지 앞 풀어주는 스트레칭. 대퇴사두근만 풀어도 무릎통증이 줄어들어요 #레그웰의원",
+    "channel": "이정표의 레그웰",
+    "publisherType": "other",
+    "muscleIds": [
+      "vastus-lateralis",
+      "vastus-medialis",
+      "rectus-femoris",
+      "vastus-intermedius"
+    ],
+    "regionIds": [
+      "thigh-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "iJjCLIjRHhk",
+    "lang": "ko",
+    "title": "고관절 강화! 전문가가 알려주는 대퇴사두근 스트레칭!",
+    "channel": "건강의학전문채널 하이닥",
+    "publisherType": "other",
+    "muscleIds": [
+      "rectus-femoris",
+      "vastus-lateralis",
+      "vastus-medialis",
+      "vastus-intermedius"
+    ],
+    "regionIds": [
+      "thigh-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "utTTwWDEOjs",
+    "lang": "ko",
+    "title": "[운동법] 튼튼한 다리를 위해! 대퇴사두근 스트레칭",
+    "channel": "고대병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "vastus-lateralis",
+      "vastus-medialis",
+      "rectus-femoris",
+      "vastus-intermedius"
+    ],
+    "regionIds": [
+      "thigh-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "01QRbaHbTZM",
+    "lang": "ko",
+    "title": "[집에서 쉽게하는 코로나 회복운동] 1분 앞쪽 허벅지 근육 스트레칭#shorts  #쇼츠",
+    "channel": "삼성서울병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "rectus-femoris",
+      "vastus-lateralis"
+    ],
+    "regionIds": [
+      "thigh-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "b6iJqAV57vI",
+    "lang": "ja",
+    "title": "【腰痛予防ストレッチ】05大腿四頭筋のストレッチ（立位Ver）",
+    "channel": "社会医療法人全仁会倉敷平成病院",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "rectus-femoris",
+      "vastus-lateralis",
+      "vastus-medialis",
+      "vastus-intermedius"
+    ],
+    "regionIds": [
+      "thigh-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "7q5WjlRwZj8",
+    "lang": "ja",
+    "title": "4. 大腿四頭筋（だいたいしとうきん）とハムストリングのストレッチ",
+    "channel": "マイトレTV",
+    "publisherType": "other",
+    "muscleIds": [
+      "rectus-femoris",
+      "vastus-lateralis",
+      "biceps-femoris"
+    ],
+    "regionIds": [
+      "thigh-front",
+      "thigh-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
