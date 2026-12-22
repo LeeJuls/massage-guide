@@ -1484,5 +1484,117 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "jU_UMuPM1oU",
+    "lang": "ko",
+    "title": "[🎾마사지볼]  골반 뻐근할 때 필수!  중둔근 이완 운동법 #골반통증 #마사지볼운동 #평촌서울나우병원",
+    "channel": "고쳐줘 NOW",
+    "publisherType": "other",
+    "muscleIds": [
+      "gluteus-medius"
+    ],
+    "regionIds": [
+      "hip-side"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "uwLLM1EqYe8",
+    "lang": "ko",
+    "title": "골반과 다리의 안정화에 중요한 스트레칭(중둔근)",
+    "channel": "HisDream",
+    "publisherType": "other",
+    "muscleIds": [
+      "gluteus-medius"
+    ],
+    "regionIds": [
+      "hip-side"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "2N0nNmgxvtU",
+    "lang": "ko",
+    "title": "허리, 고관절 통증엔 하루 1분  중둔근스트레칭",
+    "channel": "해운대 재활 밸랩필라테스",
+    "publisherType": "other",
+    "muscleIds": [
+      "gluteus-medius"
+    ],
+    "regionIds": [
+      "hip-side",
+      "low-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "NXAdTs_1pHM",
+    "lang": "ko",
+    "title": "[운동법] 원인 모를 통증! 고관절 스트레칭 - 장요근(엉덩허리근)",
+    "channel": "고대병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "psoas-major",
+      "iliacus"
+    ],
+    "regionIds": [
+      "hip-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "9MBstr6sJcc",
+    "lang": "ko",
+    "title": "6-2. 허리운동재활-스트레칭런지자세장요근(Regression)",
+    "channel": "김병곤박사 K헬스케어 운동연구소",
+    "publisherType": "other",
+    "muscleIds": [
+      "psoas-major",
+      "iliacus"
+    ],
+    "regionIds": [
+      "hip-front",
+      "low-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "LUB2oMXcfFQ",
+    "lang": "ko",
+    "title": "허리통증과 고관절통증에 도움이 되는 장요근스트레칭 #더나은병원 #허리스트레칭 #고관절스트레칭",
+    "channel": "더나은병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "psoas-major"
+    ],
+    "regionIds": [
+      "hip-front",
+      "low-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "7w-QQo3CU2M",
+    "lang": "ko",
+    "title": "고관절 소리,  누우면 허리 뜨는 이유 : 장요근 스트레칭, 허벅지 앞쪽 늘이기 운동",
+    "channel": "하늘병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "psoas-major",
+      "rectus-femoris"
+    ],
+    "regionIds": [
+      "hip-front",
+      "thigh-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
