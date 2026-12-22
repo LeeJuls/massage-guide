@@ -1352,5 +1352,137 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "TBfZwFHjyjs",
+    "lang": "ko",
+    "title": "우리 몸의 대들보 '허리'가 아프다면? 요통 완화 셀프운동법 7가지💪│일산백병원 근골격계재활치료실",
+    "channel": "인제대학교 일산백병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "lumbar-erectors",
+      "quadratus-lumborum"
+    ],
+    "regionIds": [
+      "low-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "Nw-C_mKTkfY",
+    "lang": "ko",
+    "title": "한의사가 추천하는 허리통증에 좋은 스트레칭 (요방형근스트레칭)",
+    "channel": "자생한방병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "quadratus-lumborum"
+    ],
+    "regionIds": [
+      "low-back",
+      "side-trunk"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "BH4jgt4cyRI",
+    "lang": "ko",
+    "title": "물리치료사가 알려주는 15분 일자허리 운동 루틴",
+    "channel": "리얼리햅",
+    "publisherType": "other",
+    "muscleIds": [
+      "lumbar-erectors",
+      "lumbar-multifidus"
+    ],
+    "regionIds": [
+      "low-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "jcpT6Zllvmk",
+    "lang": "ko",
+    "title": "엉덩이부터 다리까지 아프신 분들 꼭 보세요! 물리치료사가 알려주는 허리 스트레칭!",
+    "channel": "연세베스트병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "lumbar-erectors",
+      "gluteus-maximus"
+    ],
+    "regionIds": [
+      "low-back",
+      "buttock"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "oVeFX6PVs44",
+    "lang": "ko",
+    "title": "✅자세 불량 필수시청✅ 옆구리 통증과 허리 통증에 좋은 폼롤러 스트레칭 3탄",
+    "channel": "화인통증의학과",
+    "publisherType": "other",
+    "muscleIds": [
+      "quadratus-lumborum",
+      "lumbar-erectors"
+    ],
+    "regionIds": [
+      "low-back",
+      "side-trunk"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "QImRDNllYbI",
+    "lang": "ko",
+    "title": "승모근 풀어주는 운동 프로그램 (feat.견갑거근) / 견갑골 운동",
+    "channel": "데스런 윤현용의 기능성운동",
+    "publisherType": "other",
+    "muscleIds": [
+      "trapezius-upper",
+      "levator-scapulae",
+      "rhomboids"
+    ],
+    "regionIds": [
+      "upper-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "ntVzQm4wGgw",
+    "lang": "ko",
+    "title": "어깨뭉침이 심하다면 견갑거근 스트레칭과 마사지를 해주세요",
+    "channel": "물리치료사 pt종환",
+    "publisherType": "physio",
+    "muscleIds": [
+      "levator-scapulae",
+      "trapezius-upper"
+    ],
+    "regionIds": [
+      "upper-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "CUgN5tVIdYw",
+    "lang": "ko",
+    "title": "마사지볼을 이용한 어깨통증 재활운동",
+    "channel": "물리치료사 pt종환",
+    "publisherType": "physio",
+    "muscleIds": [
+      "infraspinatus",
+      "teres-minor",
+      "deltoid-posterior"
+    ],
+    "regionIds": [
+      "shoulder-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
