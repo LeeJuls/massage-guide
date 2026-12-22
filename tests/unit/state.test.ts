@@ -20,6 +20,22 @@ it('walks pick, pain, warning signs, plan, method and back', () => {
   expect(screenOf(run(pick, ache, clear, { type: 'open', muscleId: 'a' }, { type: 'close' }), guide)).toBe('plan');
 });
 
+describe('the standing stretches', () => {
+  const at = (n: 'list' | 'done' | number): Action => ({ type: 'routine', at: n });
+  it('go from the overview through the turns to the end, and home from anywhere', () => {
+    expect(screenOf(run(at('list')), undefined)).toBe('routine');
+    expect(screenOf(run(at('list'), at(0)), undefined)).toBe('turn');
+    expect(screenOf(run(at('done')), undefined)).toBe('finish');
+    for (const s of [run(at(3)), run(pick, ache, clear, { type: 'open', muscleId: 'a' })]) expect(reduce(s, { type: 'restart' })).toBe(initial);
+  });
+  it('forget the pause with the next move, and an answer about pain never leaks in or out', () => {
+    expect(run(at(1), { type: 'pause', paused: true }).routine).toEqual({ at: 1, paused: true });
+    expect(run(at(1), { type: 'pause', paused: true }, at(2)).routine).toEqual({ at: 2, paused: false });
+    expect(run(pick, ache, clear, at('list'))).toEqual({ ...initial, routine: { at: 'list', paused: false } });
+    expect(run(at(1), pick).routine).toBeNull();
+  });
+});
+
 describe('no area and no kind of pain reaches guidance without passing the check', () => {
   const read = <T>(name: string): T[] => ['upper', 'lower'].flatMap((part) => {
     const file = new URL(`../../data/content/${part}/${name}.json`, import.meta.url);

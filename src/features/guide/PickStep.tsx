@@ -1,15 +1,15 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { Pick } from '../../app/state';
-import { regions } from '../../domain/content';
+import { regions, routines } from '../../domain/content';
 import { search, type SearchItem } from '../../domain/search';
 import { useI18n } from '../../i18n/i18n';
-import { CloseIcon, SearchIcon } from '../../ui/icons';
+import { CloseIcon, NextIcon, SearchIcon, StandingIcon } from '../../ui/icons';
 import { musclePlain, regionName } from '../../ui/names';
 import { searchItems } from '../../ui/searchItems';
 
 const GROUPS = [...new Set(regions.map((r) => r.group))];
 
-export function PickStep({ hasBody, onPick }: { hasBody: boolean; onPick: (pick: Pick) => void }) {
+export function PickStep({ hasBody, onPick, onRoutine }: { hasBody: boolean; onPick: (pick: Pick) => void; onRoutine: () => void }) {
   const { t, has } = useI18n();
   const [query, setQuery] = useState('');
   const shown = useDeferredValue(query);
@@ -50,6 +50,14 @@ export function PickStep({ hasBody, onPick }: { hasBody: boolean; onPick: (pick:
           </ul>
         ) : <p className="empty">{t('pick.none', { query: shown.trim() })}</p>
       ) : (
+        <>
+        {routines.map((r) => (
+          <button key={r.id} type="button" className="routine-card" onClick={onRoutine}>
+            <StandingIcon />
+            <span><strong>{t(`routine.${r.id}.name`)}</strong><span>{t('routine.card')}</span></span>
+            <NextIcon />
+          </button>
+        ))}
         <nav className="areas" aria-label={t('pick.list')}>
           {GROUPS.map((g) => (
             <section key={g}>
@@ -62,6 +70,7 @@ export function PickStep({ hasBody, onPick }: { hasBody: boolean; onPick: (pick:
             </section>
           ))}
         </nav>
+        </>
       )}
     </>
   );

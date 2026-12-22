@@ -73,6 +73,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .app { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .top { display: flex; align-items: center; gap: 12px; padding: 8px 20px; }
 .brand { margin-inline-end: auto; font-size: 1.0625rem; font-weight: 650; }
+.home { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: var(--wash); font-weight: 600; white-space: nowrap; }
+.home:hover { background: var(--line); }
 .disclaimer { padding: 8px 20px; font-size: .875rem; line-height: 1.4; color: var(--ink-soft); text-align: center; }
 .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr); }
 .layout[data-video="true"] { grid-template-columns: minmax(0, 1fr) minmax(400px, 470px) minmax(280px, 340px); }
@@ -302,6 +304,30 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .method-nav .primary { margin-inline-start: auto; padding-inline-end: 14px; }
 .method-nav .quiet { padding-inline-start: 14px; }
 
+/* ---------- standing stretches ---------- */
+.routine-card { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 14px 10px 16px; border-radius: 20px; background: var(--wash); }
+.routine-card:hover { background: var(--line); }
+.routine-card > span { flex: 1; }
+.routine-card strong { display: block; font-size: 1.0625rem; font-weight: 650; line-height: 1.35; }
+.routine-card strong + span { display: block; font-size: .875rem; line-height: 1.4; color: var(--ink-soft); }
+.routine-card .icon:first-child { width: 30px; height: 30px; color: var(--mark-connected); }
+.routine > .primary { justify-self: start; min-width: 11em; }
+.moves li + li { border-top: 1px solid var(--line); }
+.moves button { display: flex; gap: 14px; width: 100%; padding: 12px 8px; }
+.moves button:hover { background: var(--wash); border-radius: 14px; }
+.moves strong { font-size: 1.0625rem; font-weight: 600; }
+.moves .evidence-mark { gap: 7px; font-size: .875rem; }
+.moves .evidence-bars { zoom: .6; }
+.move-number { flex: none; width: 1.4em; font-size: 1.25rem; line-height: 1.2; font-weight: 650; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.turn-place { font-size: .9375rem; color: var(--ink-soft); }
+.turn-side { margin-inline-start: 10px; font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; color: var(--mark-connected); white-space: nowrap; }
+.turn .timer { margin-top: 0; }
+.turn .timer [role="status"] { font-size: 1.0625rem; font-weight: 600; }
+.turn .timer[data-waiting="true"] .timer-time { color: var(--ink-soft); }
+.turn-controls { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; gap: 10px; }
+.turn-controls button { padding-inline: 8px; }
+.turn-controls button:disabled { opacity: .35; cursor: default; }
+
 /* ---------- video ---------- */
 .video { display: grid; gap: 10px; align-content: start; }
 .videos { display: grid; gap: 18px; }
@@ -340,17 +366,24 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
   .top { gap: 4px; padding: 4px 8px 4px 16px; }
   .brand { font-size: .9375rem; line-height: 1.25; text-wrap: balance; }
   .top .segmented { flex: none; }
+  /* The row is full: the way home takes the place of the name. */
+  .home { margin-inline: -8px auto; }
+  .home + .brand { display: none; }
+  .turn { gap: 10px; }
+  .turn .timer { gap: 10px; padding: 12px 16px; }
+  .turn .timer-time { font-size: 2.25rem; }
   .top .segmented span { padding-inline: 9px; font-size: .875rem; white-space: nowrap; }
   .layout, .layout[data-video="true"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46% minmax(0, 1fr); transition: grid-template-rows .25s; }
   /* Choosing a spot needs the body; everything after that needs the words. */
-  .app[data-screen="pick"] .layout { grid-template-rows: 58% minmax(0, 1fr); }
+  .app[data-screen="pick"] .layout { grid-template-rows: 56% minmax(0, 1fr); }
+  .app[data-screen="pick"] .guide-body { gap: 11px; }
   .app[data-tall="true"] .layout { grid-template-rows: 22% minmax(0, 1fr); }
   .stage { border-radius: 0; }
   .stage-view, [data-screen="pick"] .stage-view { --inset-top: 8; --inset-bottom: 78; }
   /* With numbers on it the body needs the height, so the controls stand at its side. */
-  .app:is([data-screen="plan"], [data-screen="method"]) .stage-view { --inset-top: 12; --inset-bottom: 34; }
-  .app:is([data-screen="plan"], [data-screen="method"]) .stage-tools { flex-direction: column; flex-wrap: nowrap; left: auto; right: 8px; top: 8px; bottom: auto; }
-  .app:is([data-screen="plan"], [data-screen="method"]) .stage-tools button { min-height: 44px; padding: 0 4px; font-size: .875rem; }
+  .app:is([data-screen="plan"], [data-screen="method"], [data-screen="turn"]) .stage-view { --inset-top: 12; --inset-bottom: 34; }
+  .app:is([data-screen="plan"], [data-screen="method"], [data-screen="turn"]) .stage-tools { flex-direction: column; flex-wrap: nowrap; left: auto; right: 8px; top: 8px; bottom: auto; }
+  .app:is([data-screen="plan"], [data-screen="method"], [data-screen="turn"]) .stage-tools button { min-height: 44px; padding: 0 4px; font-size: .875rem; }
   .app[data-tall="true"] .stage-view { --inset-top: 6; --inset-bottom: 26; }
   .panel { position: relative; z-index: 1; margin-top: -20px; border-radius: 22px 22px 0 0; background: var(--panel); }
   .guide, .video { padding: 4px 18px 24px; }
@@ -381,8 +414,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 
 /* On a low screen the column of view buttons would run under the text sheet. */
 @media (max-width: 760px) and (max-height: 720px) {
-  .app:is([data-screen="plan"], [data-screen="method"]) .stage-tools { top: 4px; }
-  .app:is([data-screen="plan"], [data-screen="method"]) .stage-tools button { min-height: 40px; height: 40px; }
+  .app:is([data-screen="plan"], [data-screen="method"], [data-screen="turn"]) .stage-tools { top: 4px; }
+  .app:is([data-screen="plan"], [data-screen="method"], [data-screen="turn"]) .stage-tools button { min-height: 40px; height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

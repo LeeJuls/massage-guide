@@ -2,7 +2,7 @@ import bonesJson from '../../data/bones.json';
 import musclesJson from '../../data/muscles.json';
 import regionsJson from '../../data/regions.json';
 import { boneId } from './ids';
-import type { Bone, Caution, Demo, Guide, Motion, Muscle, RedFlag, Region, Showing, Source, Technique, Video } from './schema';
+import type { Bone, Caution, Demo, Guide, Motion, Muscle, RedFlag, Region, Routine, Showing, Source, Technique, Video } from './schema';
 
 // The JSON is checked by `npm run validate` before every build, so it is not parsed again in the browser.
 export const regions = regionsJson as Region[];
@@ -33,6 +33,9 @@ export const demoFor = (content: Content, techniqueId: string, muscleId: string)
 export const byBody = (shown: Showing | null): shown is Motion => shown !== null && 'base' in shown;
 
 type Loader = () => Promise<unknown>;
+
+/** Part of the first screen, so it is there at once. Empty in `--mode fixture`. */
+export const routines: readonly Routine[] = Object.values(import.meta.glob('@content/routines.json', { import: 'default', eager: true }) as Record<string, Routine[]>).flat();
 
 /** `@content` is `data/`, or the fixture folder in `--mode fixture`. A glob tolerates files that do not exist yet. */
 const files = import.meta.glob('@content/content/*/*.json', { import: 'default' }) as Record<string, Loader>;

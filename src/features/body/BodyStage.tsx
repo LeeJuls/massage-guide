@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Pick, Screen } from '../../app/state';
-import type { DemoState } from '../../app/useDemo';
+import { still, type DemoState } from '../../app/useDemo';
 import { muscleById, muscles, regionById } from '../../domain/content';
 import type { PlanStep } from '../../domain/plan';
+import type { Turn } from '../../domain/routine';
 import { placeAt, type Place, type Spot } from '../../domain/spot';
 import { download } from '../../engine/download';
-import type { Depth, Lit, Viewer } from '../../engine/viewer';
+import type { Depth, Highlight, Lit, Viewer } from '../../engine/viewer';
 import { useI18n } from '../../i18n/i18n';
 import { LayersIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, WholeIcon } from '../../ui/icons';
 import { partName, regionName } from '../../ui/names';
@@ -20,6 +21,10 @@ interface Props {
   pick: Pick | null;
   plan: readonly PlanStep[];
   muscleId: string | null;
+  /** The standing stretch that runs now. */
+  turn: Turn | undefined;
+  /** Changes whenever the person asks for the very first view. */
+  fresh: number;
   demo: DemoState;
   /** Whether any step of the plan shows hands at work, or the body itself. */
   shows: { hands: boolean; joints: boolean };
@@ -32,7 +37,7 @@ const NONE: readonly PlanStep[] = [];
 const musclesOf = (regionId: string) => muscles.filter((m) => m.regionId === regionId).map((m) => m.id);
 const samePlace = (a: Place | null, b: Place | null) => a?.regionId === b?.regionId && a?.side === b?.side && a?.part?.id === b?.part?.id;
 
-export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, onOpen, onStatus }: Props) {
+export function BodyStage({ screen, pick, plan, muscleId, turn, fresh, demo, shows, onPick, onOpen, onStatus }: Props) {
   const { t } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -57,7 +62,7 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, o
   const pickRef = useRef<(spot: Spot) => void>(() => {});
   pickRef.current = (spot) => {
     const place = placeAt(spot);
-    if (!place) return;
+    if (!place || screen === 'turn') return;
     const next: Pick = { ...place, point: spot.point };
     if (!guiding) onPick(next);
     else if (spot.part && steps.some((s) => s.target.muscleId === spot.part!.id)) { setOther(null); onOpen(spot.part.id); }
@@ -121,11 +126,11 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, o
 
   const region = pick?.regionId;
   const viewOf = useCallback((id: string | null) => regionById.get((id && muscleById.get(id)?.regionId) || region || '')?.view ?? 'front', [region]);
-  const highlights = useMemo(() => highlightsFor(pick, screen, plan, muscles, viewOf), [pick, screen, plan, viewOf]);
+  const highlights = useMemo(() => (turn ? turn.technique.muscleIds.map((id): Highlight => ({ kind: 'muscle', id, side: turn.side, role: 'connected', view: viewOf(id) })) : highlightsFor(pick, screen, plan, muscles, viewOf)), [turn, pick, screen, plan, viewOf]);
 
   useEffect(() => {
-    viewer?.setScene({ depth, mode: guiding ? 'explain' : 'explore', spine: region ? spineAround(region) : null, area: pick && !pick.part && areaBones(pick.regionId).length ? { bones: areaBones(pick.regionId), side: pick.side } : null, highlights, focus: screen === 'method' && muscleId && pick ? { id: muscleId, side: pick.side, view: viewOf(muscleId) } : null });
-  }, [viewer, depth, guiding, region, highlights, screen, muscleId, pick, viewOf]);
+    viewer?.setScene({ depth, mode: guiding || turn ? 'explain' : 'explore', spine: region ? spineAround(region) : null, area: pick && !pick.part && areaBones(pick.regionId).length ? { bones: areaBones(pick.regionId), side: pick.side } : null, highlights, focus: screen === 'method' && muscleId && pick ? { id: muscleId, side: pick.side, view: viewOf(muscleId) } : null });
+  }, [viewer, depth, guiding, turn, region, highlights, screen, muscleId, pick, viewOf]);
 
   // Fetched while the plan is read, so that it is there when a method opens.
   const armWanted = guiding && shows.hands && viewer !== null;
@@ -141,14 +146,16 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, o
   }, [armWanted, viewer]);
 
   // So are the joints of the body.
-  const jointsWanted = guiding && shows.joints;
+  const jointsWanted = (guiding && shows.joints) || screen === 'routine' || screen === 'turn';
   useEffect(() => { if (jointsWanted) viewer?.prepareMotion(); }, [viewer, jointsWanted]);
 
   const { demo: shown, index, held, playing } = demo;
-  const shownSide = pick?.side ?? 'C';
+  const shownSide = turn?.side ?? pick?.side ?? 'C';
   useEffect(() => { viewer?.setDemo(shown, shownSide); }, [viewer, shown, shownSide]);
   useEffect(() => { viewer?.showClip(index, held); }, [viewer, shown, index, held]);
   useEffect(() => { viewer?.playDemo(playing && shown !== null); }, [viewer, playing, shown]);
+
+  useEffect(() => { setDepth(1); setLayers(false); }, [fresh]);
 
   // The camera moves when the question changes, never because of a language or theme switch.
   const pickSide = pick?.side;
@@ -157,6 +164,7 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, o
     setOther(null);
     if (!viewer) return;
     const view = viewOf(null);
+    if (turn && shown) { setSide(nearSide(turn.side)); viewer.frameDemo(shown.look, turn.side); return; }
     if (!region || !pickSide) { viewer.home(); return; }
     setSide(nearSide(pickSide));
     if (screen === 'method' && muscleId && shown) viewer.frameDemo(shown.look, pickSide);
@@ -165,7 +173,7 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, o
     } else if (screen === 'plan') {
       viewer.framePlan(view, plan.map((s) => viewOf(s.target.muscleId)), pickSide);
     } else viewer.framePlan(view, [], pickSide, 0.16);
-  }, [viewer, screen, region, pickSide, partId, muscleId, plan, viewOf, shown]);
+  }, [viewer, screen, region, pickSide, partId, muscleId, plan, viewOf, shown, turn, fresh]);
 
   const move = shown?.clips[index];
   const needsArm = move !== undefined && 'toward' in move;
@@ -196,7 +204,7 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, o
 
       {viewer && !failed && (
         <>
-          {!guiding && layers && (
+          {!guiding && !turn && layers && (
             <div className="depth" id="depth">
               <Segmented label={t('body.depth')} showLabel value={String(depth)} onChange={(v) => setDepth(Number(v) as Depth)} options={['1', '2', '3'].map((v) => ({ value: v, label: t(`body.depth.${v}`) }))} />
             </div>
@@ -208,7 +216,7 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, o
             <button type="button" className="icon-button" aria-label={t('body.reset')} title={t('body.reset')} onClick={() => viewer.home()}><WholeIcon /></button>
             <button type="button" className="icon-button" aria-label={t('body.zoomIn')} title={t('body.zoomIn')} onClick={() => viewer.zoom(1.3)}><PlusIcon /></button>
             <button type="button" className="icon-button" aria-label={t('body.zoomOut')} title={t('body.zoomOut')} onClick={() => viewer.zoom(1 / 1.3)}><MinusIcon /></button>
-            {!guiding && <button type="button" className="icon-button" aria-label={t('body.depth')} title={t('body.depth')} aria-expanded={layers} onClick={() => { setLayers(!layers); if (layers) setDepth(1); }}><LayersIcon /></button>}
+            {!guiding && !turn && <button type="button" className="icon-button" aria-label={t('body.depth')} title={t('body.depth')} aria-expanded={layers} onClick={() => { setLayers(!layers); if (layers) setDepth(1); }}><LayersIcon /></button>}
           </div>
           {guiding && (
             <ul className="legend" aria-label={t('body.legend')}>
@@ -217,7 +225,9 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, o
               {steps.some((s) => s.target.role === 'connected') && <li><i className="key key-connected" />{t('role.connected')}</li>}
             </ul>
           )}
-          {move && (
+          {turn && <ul className="legend" aria-label={t('body.legend')}><li><i className="key key-connected" />{t('routine.legend')}</li></ul>}
+          {/* A turn has its own pause button. Only who has switched motion off starts the body here. */}
+          {move && (!turn || still()) && (
             <div className="demo-bar" role="group" aria-label={t('demo.title')}>
               {needsArm && arm === 'failed' ? <p>{t('demo.failed')}</p> : (
                 <>

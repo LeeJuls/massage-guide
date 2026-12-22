@@ -164,6 +164,17 @@ export const Motion = z.strictObject({
 });
 
 /** Strings: `redflag.<id>.text`. */
+/** Moves that follow each other by themselves, for people who want to do something without anything hurting. */
+export const Routine = z.strictObject({
+  id: Id,
+  /** How sure it is that stretching of this kind helps. */
+  grade: Grade,
+  /** `sides`: first with the left, then with the right. */
+  moves: z.array(z.strictObject({ techniqueId: Id, sides: z.boolean() })).min(3),
+  sourceIds: z.array(Id).min(1),
+  cautionIds: z.array(Id).min(1),
+});
+
 export const RedFlag = z.strictObject({
   id: Id,
   /** `emergency` = call an ambulance, `urgent` = seen today, `doctor` = book a visit. */
@@ -214,6 +225,7 @@ export type Showing = Demo | Motion;
 export type Posture = z.infer<typeof Posture>;
 export type Reach = z.infer<typeof Reach>;
 export type Limb = z.infer<typeof Limb>;
+export type Routine = z.infer<typeof Routine>;
 export type RedFlag = z.infer<typeof RedFlag>;
 export type Caution = z.infer<typeof Caution>;
 export type Source = z.infer<typeof Source>;

@@ -22,6 +22,8 @@ export interface State {
   redFlagId: string | null;
   /** Muscle whose method is open. */
   muscleId: string | null;
+  /** The standing stretches: their overview, the turn that runs now, or the end. They ask nothing about pain. */
+  routine: { at: 'list' | 'done' | number; paused: boolean } | null;
 }
 
 export type Action =
@@ -34,9 +36,11 @@ export type Action =
   | { type: 'open'; muscleId: string }
   | { type: 'close' }
   | { type: 'changePain' }
+  | { type: 'routine'; at: 'list' | 'done' | number }
+  | { type: 'pause'; paused: boolean }
   | { type: 'restart' };
 
-export const initial: State = { pick: null, pain: null, safety: 'open', redFlagId: null, muscleId: null };
+export const initial: State = { pick: null, pain: null, safety: 'open', redFlagId: null, muscleId: null, routine: null };
 
 export function reduce(s: State, a: Action): State {
   switch (a.type) {
@@ -50,6 +54,8 @@ export function reduce(s: State, a: Action): State {
     case 'open': return { ...s, muscleId: a.muscleId };
     case 'close': return { ...s, muscleId: null };
     case 'changePain': return { ...s, pain: null, safety: kept(s), redFlagId: null, muscleId: null };
+    case 'routine': return { ...initial, routine: { at: a.at, paused: false } };
+    case 'pause': return s.routine ? { ...s, routine: { ...s.routine, paused: a.paused } } : s;
     case 'restart': return initial;
   }
 }
@@ -63,10 +69,11 @@ function withSide(pick: Pick, side: Side): Pick {
   return { ...rest, side };
 }
 
-export type Screen = 'pick' | 'pain' | 'missing' | 'safety' | 'stop' | 'plan' | 'method';
+export type Screen = 'pick' | 'pain' | 'missing' | 'safety' | 'stop' | 'plan' | 'method' | 'routine' | 'turn' | 'finish';
 
 /** The one screen that fits the answers so far. No kind of pain in any area reaches guidance past an unanswered or failed check. */
 export function screenOf(s: State, guide: Guide | undefined): Screen {
+  if (s.routine) return s.routine.at === 'list' ? 'routine' : s.routine.at === 'done' ? 'finish' : 'turn';
   if (!s.pick) return 'pick';
   if (!s.pain) return 'pain';
   if (!guide) return 'missing';

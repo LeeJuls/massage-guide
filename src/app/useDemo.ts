@@ -14,10 +14,10 @@ export interface DemoState {
   toggle: () => void;
 }
 
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** What is being demonstrated on the body. Shared by the body, which plays it, and the method, which names the step. */
-export function useDemo(demo: Showing | null, key: string): DemoState {
+export function useDemo(demo: Showing | null, key: string, paused = false): DemoState {
   const fresh = () => ({ key, index: 0, playing: !still(), held: false });
   const [kept, setState] = useState(fresh);
   // Another method starts from its first movement, in the same render.
@@ -26,6 +26,7 @@ export function useDemo(demo: Showing | null, key: string): DemoState {
   const choose = useCallback((index: number) => setState((s) => ({ ...s, index, held: true, playing: true })), []);
   const follow = useCallback((index: number) => setState((s) => ({ ...s, index })), []);
   const toggle = useCallback(() => setState((s) => ({ ...s, playing: !s.playing })), []);
-  const { index, playing, held } = state;
+  const { index, held } = state;
+  const playing = state.playing && !paused;
   return useMemo(() => ({ demo, index, playing, held, choose, follow, toggle }), [demo, index, playing, held, choose, follow, toggle]);
 }

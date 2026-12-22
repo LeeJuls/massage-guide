@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { byBody, demoFor, loadContent, type Content } from '../domain/content';
+import { byBody, demoFor, loadContent, routines, type Content } from '../domain/content';
 import { buildPlan, matchVideos, warningSigns, withholdsVideos } from '../domain/plan';
+import { turnsOf } from '../domain/routine';
 import type { Lang } from '../domain/schema';
 import { Credits } from '../features/about/Credits';
 import { BodyStage, type BodyStatus } from '../features/body/BodyStage';
@@ -8,9 +9,11 @@ import { MethodStep } from '../features/guide/MethodStep';
 import { PainStep } from '../features/guide/PainStep';
 import { PickStep } from '../features/guide/PickStep';
 import { PlanStep } from '../features/guide/PlanStep';
+import { RoutineEnd, RoutineOverview, RoutineTurn } from '../features/guide/RoutineStep';
 import { SafetyStep, StopStep } from '../features/guide/SafetyStep';
 import { VideoPanel } from '../features/video/VideoPanel';
 import { LANGUAGES, nativeName, useI18n } from '../i18n/i18n';
+import { HomeIcon } from '../ui/icons';
 import { muscleName, partName, regionName } from '../ui/names';
 import { Segmented } from '../ui/Segmented';
 import { initial, reduce, screenOf } from './state';
@@ -24,6 +27,7 @@ export function App() {
   const [body, setBody] = useState<BodyStatus['kind']>('loading');
   const [credits, setCredits] = useState(false);
   const [tall, setTall] = useState(false);
+  const [fresh, setFresh] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
   const guideBox = useRef<HTMLElement>(null);
 
@@ -35,7 +39,15 @@ export function App() {
   const plan = useMemo(() => (guide && pain && content ? buildPlan(guide, pain, content.techniques) : []), [guide, pain, content]);
   const flags = useMemo(() => (guide && content ? warningSigns(guide, content.redFlags) : []), [guide, content]);
   const step = plan.find((s) => s.target.muscleId === state.muscleId);
-  const demo = useDemo(content && screen === 'method' && step ? demoFor(content, step.technique.id, step.target.muscleId) : null, `${step?.technique.id}/${step?.target.muscleId}/${pick?.side}`);
+  const [routine] = routines;
+  const turns = useMemo(() => (routine && content ? turnsOf(routine, content.techniques) : []), [routine, content]);
+  const at = state.routine?.at;
+  const turn = typeof at === 'number' ? turns[at] : undefined;
+  const paused = state.routine?.paused ?? false;
+  const demo = useDemo(
+    !content ? null : turn ? demoFor(content, turn.technique.id, '') : screen === 'method' && step ? demoFor(content, step.technique.id, step.target.muscleId) : null,
+    turn ? `turn/${at}` : `${step?.technique.id}/${step?.target.muscleId}/${pick?.side}`, paused,
+  );
   // What the plan needs beyond the body: the file with the hands, or the joints of the body.
   const shows = useMemo(() => {
     const all = content ? plan.flatMap((s) => demoFor(content, s.technique.id, s.target.muscleId) ?? []) : [];
@@ -50,7 +62,7 @@ export function App() {
   );
 
   // A new screen starts at its heading, for the eye and for screen readers. The first screen does not steal focus.
-  const place = `${screen}/${state.muscleId ?? ''}`;
+  const place = `${screen}/${state.muscleId ?? at ?? ''}`;
   const lastPlace = useRef(place);
   useEffect(() => {
     if (lastPlace.current === place) return;
@@ -59,11 +71,19 @@ export function App() {
     guideBox.current?.querySelector<HTMLElement>('[data-heading]')?.focus({ preventScroll: true });
   }, [place]);
 
+  /** Back to the very first screen, with the body standing as it did there. */
+  const goHome = () => { dispatch({ type: 'restart' }); setTall(false); setFresh((n) => n + 1); };
+  const goTo = (next: number) => dispatch({ type: 'routine', at: next >= turns.length ? 'done' : Math.max(0, next) });
+  const unready = contentFailed ? (
+    <><h1 tabIndex={-1} data-heading>{t('app.contentFailed')}</h1><button type="button" className="primary" onClick={() => location.reload()}>{t('app.reload')}</button></>
+  ) : content ? null : <p role="status">{t('app.loading')}</p>;
+
   const onStatus = useCallback((s: BodyStatus['kind']) => setBody(s), []);
 
   return (
     <div className="app" data-screen={screen} data-tall={tall}>
       <header className="top">
+        {screen !== 'pick' && <button type="button" className="home" onClick={goHome}><HomeIcon />{t('app.home')}</button>}
         <p className="brand">{t('app.name')}</p>
         <button type="button" className="text-button" onClick={() => setCredits(true)}>{t('app.credits')}</button>
         <Segmented<Lang> label={t('app.language')} value={lang} onChange={setLang} options={LANGUAGES.map((l) => ({ value: l, label: nativeName(l), lang: l }))} />
@@ -71,7 +91,7 @@ export function App() {
 
       <main className="layout" data-video={guiding}>
         <BodyStage
-          screen={screen} pick={pick} plan={plan} muscleId={state.muscleId} demo={demo} shows={shows} onStatus={onStatus}
+          screen={screen} pick={pick} plan={plan} muscleId={state.muscleId} turn={turn} fresh={fresh} demo={demo} shows={shows} onStatus={onStatus}
           onPick={(p) => dispatch({ type: 'pick', pick: p })} onOpen={(muscleId) => dispatch({ type: 'open', muscleId })}
         />
         <div className="panel" ref={panel}>
@@ -92,13 +112,17 @@ export function App() {
               </ul>
             )}
             <div className="guide-body" key={place}>
-              {screen === 'pick' && <PickStep hasBody={body !== 'failed'} onPick={(p) => dispatch({ type: 'pick', pick: p })} />}
+              {screen === 'pick' && <PickStep hasBody={body !== 'failed'} onPick={(p) => dispatch({ type: 'pick', pick: p })} onRoutine={() => dispatch({ type: 'routine', at: 'list' })} />}
               {screen === 'pain' && pick && <PainStep pick={pick} onSide={(side) => dispatch({ type: 'side', side })} onPain={(p) => dispatch({ type: 'pain', pain: p })} />}
-              {screen === 'missing' && (contentFailed ? (
-                <><h1 tabIndex={-1} data-heading>{t('app.contentFailed')}</h1><button type="button" className="primary" onClick={() => location.reload()}>{t('app.reload')}</button></>
-              ) : content ? (
-                <><h1 tabIndex={-1} data-heading>{t('plan.missing.title')}</h1><p>{t('plan.missing.body')}</p></>
-              ) : <p role="status">{t('app.loading')}</p>)}
+              {screen === 'missing' && (unready ?? <><h1 tabIndex={-1} data-heading>{t('plan.missing.title')}</h1><p>{t('plan.missing.body')}</p></>)}
+              {screen === 'routine' && routine && (unready ?? <RoutineOverview routine={routine} turns={turns} content={content!} onStart={goTo} />)}
+              {turn && typeof at === 'number' && (
+                <RoutineTurn
+                  turn={turn} at={at} total={routine!.moves.length} next={turns[at + 1]} demo={demo} paused={paused}
+                  onPause={(p) => dispatch({ type: 'pause', paused: p })} onGo={goTo} onList={() => dispatch({ type: 'routine', at: 'list' })}
+                />
+              )}
+              {screen === 'finish' && routine && <RoutineEnd routine={routine} onAgain={() => goTo(0)} onHome={goHome} />}
               {screen === 'safety' && <SafetyStep flags={flags} onStop={(redFlagId) => dispatch({ type: 'stop', redFlagId })} onClear={() => dispatch({ type: 'clear' })} />}
               {screen === 'stop' && flag && <StopStep flag={flag} onUndo={() => dispatch({ type: 'undoStop' })} onRestart={() => dispatch({ type: 'restart' })} />}
               {screen === 'plan' && pick && (

@@ -43,8 +43,9 @@ function index<T>(name: string, items: T[], key: (t: T) => string): Map<string, 
 const regions = index('regions', load('data/regions.json', S.Region), (r) => r.id);
 const muscles = index('muscles', load('data/muscles.json', S.Muscle), (m) => m.id);
 const bones = load('data/bones.json', S.Bone);
-const parts = only ? [only] : ['upper', 'lower'];
-const both = <T extends z.ZodType>(f: string, s: T) => parts.flatMap((p) => load(`data/content/${p}/${f}.json`, s, draft));
+const parts = only ? [only] : ['upper', 'lower', 'work'];
+// The standing stretches for work belong to no area and need no pain, so they bring no guides and no red flags.
+const both = <T extends z.ZodType>(f: string, s: T) => parts.filter((p) => p !== 'work' || !['guides', 'redflags'].includes(f)).flatMap((p) => load(`data/content/${p}/${f}.json`, s, draft));
 const guides = index('guides', both('guides', S.Guide), (g) => g.regionId);
 const techniques = index('techniques', both('techniques', S.Technique), (t) => t.id);
 const redFlags = index('redflags', both('redflags', S.RedFlag), (r) => r.id);
@@ -52,6 +53,7 @@ const cautions = index('cautions', both('cautions', S.Caution), (c) => c.id);
 const sources = index('sources', both('sources', S.Source), (s) => s.id);
 const demos = only ? [] : load('data/demos.json', S.Demo);
 const motions = only ? [] : load('data/motions.json', S.Motion);
+const routines = only ? [] : load('data/routines.json', S.Routine);
 const videos = only ? [] : load('data/videos.json', S.Video, draft);
 
 const keys = new Set<string>();
@@ -86,6 +88,7 @@ for (const g of guides.values()) {
 }
 for (const t of techniques.values()) {
   const w = `technique ${t.id}`;
+  if (t.grade !== 'expert' && t.sourceIds.length === 0) errors.push(`${w}: grade "${t.grade}" needs a source`);
   for (const m of t.muscleIds) ref(w, m, muscles, 'muscle');
   for (const s of t.sourceIds) ref(w, s, sources, 'source');
   for (const c of t.cautionIds) ref(w, c, cautions, 'caution');
@@ -116,6 +119,20 @@ for (const m of motions) {
   const places = [m.base, ...m.clips.flatMap((c) => [c.from ?? {}, ...c.path])].flatMap((p) => [p.armL, p.armR, p.legL, p.legR]).flatMap((l) => (l && 'on' in l ? [l.on] : []));
   for (const b of [...places, ...(m.near ?? [])]) if (b !== 'floor' && !INDEX.has(b)) errors.push(`${w}: there is no bone "${b}"`);
 }
+for (const r of routines) {
+  const w = `routine ${r.id}`;
+  for (const s of r.sourceIds) ref(w, s, sources, 'source');
+  for (const c of r.cautionIds) ref(w, c, cautions, 'caution');
+  for (const f of ['name', 'lead', 'why', 'often']) need(`routine.${r.id}.${f}`);
+  for (const { techniqueId } of r.moves) {
+    ref(w, techniqueId, techniques, 'technique');
+    const tech = techniques.get(techniqueId);
+    if (tech && tech.posture !== 'standing') errors.push(`${w}: ${techniqueId} is not done standing`);
+    if (motions.filter((m) => m.techniqueId === techniqueId).length !== 1) errors.push(`${w}: the body does not show ${techniqueId}`);
+    // They are read once, on the overview, before the first move.
+    for (const c of tech?.cautionIds ?? []) if (!r.cautionIds.includes(c)) errors.push(`${w}: does not name the caution "${c}" of ${techniqueId}`);
+  }
+}
 for (const m of [...S.MOVES, ...S.ACTIONS]) need(`demo.move.${m}`);
 if (!only) for (const g of guides.values()) for (const t of g.targets) {
   const n = demos.filter((d) => d.techniqueId === t.techniqueId && (d.muscleIds?.includes(t.muscleId) ?? true)).length + motions.filter((m) => m.techniqueId === t.techniqueId).length;
@@ -129,11 +146,11 @@ for (const v of videos) {
 }
 
 // Strings: all three languages hold the same keys, the same placeholders and no blanks.
-const FILES = ['ui', 'anatomy', 'content-upper', 'content-lower'];
+const FILES = ['ui', 'anatomy', 'content-upper', 'content-lower', 'content-work'];
 const tables = Object.fromEntries(S.LANGS.map((lang) => {
   const all: Record<string, string> = {};
   for (const f of FILES) {
-    if (only && f === `content-${only === 'upper' ? 'lower' : 'upper'}`) continue;
+    if (only && f.startsWith('content-') && f !== `content-${only}`) continue;
     const url = new URL(`locales/${lang}/${f}.json`, root);
     if (!existsSync(url)) { (draft ? warnings : errors).push(`locales/${lang}/${f}.json: missing`); continue; }
     for (const [k, v] of Object.entries(JSON.parse(readFileSync(url, 'utf8')) as Record<string, unknown>)) {
@@ -170,5 +187,5 @@ for (const k of new Set([...keys, ...every])) {
 const show = (t: string, l: string[]) => { if (l.length) console.log(`\n${t} (${l.length})\n` + l.slice(0, 60).map((x) => '  ' + x).join('\n') + (l.length > 60 ? `\n  … ${l.length - 60} more` : '')); };
 show('WARNINGS', warnings);
 show('ERRORS', errors);
-console.log(`\nregions ${regions.size}, muscles ${muscles.size}, guides ${guides.size}, techniques ${techniques.size}, sources ${sources.size}, videos ${videos.length}, demos ${demos.length}, motions ${motions.length}, strings ${every.size}`);
+console.log(`\nregions ${regions.size}, muscles ${muscles.size}, guides ${guides.size}, techniques ${techniques.size}, sources ${sources.size}, videos ${videos.length}, demos ${demos.length}, motions ${motions.length}, routines ${routines.length}, strings ${every.size}`);
 process.exit(errors.length ? 1 : 0);
