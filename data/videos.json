@@ -5,8 +5,12 @@
     "title": "TMJ Massage With Face Rollers - Priya Mistry, DDS (the TMJ doc) #jawmassage #jawpain #faceroller",
     "channel": "Priya Mistry, DDS, D. ABDSM - the TMJ doc",
     "publisherType": "doctor",
-    "muscleIds": ["masseter"],
-    "regionIds": ["jaw"],
+    "muscleIds": [
+      "masseter"
+    ],
+    "regionIds": [
+      "jaw"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   },
@@ -16,8 +20,15 @@
     "title": "Masseter, Temporalis, & Lateral Pterygoid Massage! - Priya Mistry, DDS (the TMJ doc) #selfmassage",
     "channel": "Priya Mistry, DDS, D. ABDSM - the TMJ doc",
     "publisherType": "doctor",
-    "muscleIds": ["masseter", "temporalis", "pterygoids"],
-    "regionIds": ["jaw", "head"],
+    "muscleIds": [
+      "masseter",
+      "temporalis",
+      "pterygoids"
+    ],
+    "regionIds": [
+      "jaw",
+      "head"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   },
@@ -27,8 +38,12 @@
     "title": "Self Massage TMJ Masseter muscle",
     "channel": "Restorative Health and Wellness",
     "publisherType": "other",
-    "muscleIds": ["masseter"],
-    "regionIds": ["jaw"],
+    "muscleIds": [
+      "masseter"
+    ],
+    "regionIds": [
+      "jaw"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   },
@@ -38,8 +53,12 @@
     "title": "How to self massage tight and sore jaw muscles my Physio SA Adelaide Mt Barker",
     "channel": "myPhysioSA Adelaide",
     "publisherType": "physio",
-    "muscleIds": ["masseter"],
-    "regionIds": ["jaw"],
+    "muscleIds": [
+      "masseter"
+    ],
+    "regionIds": [
+      "jaw"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   },
@@ -49,8 +68,13 @@
     "title": "Temporalis Massage for jaw pain, jaw popping and clicking, headaches and neck pain",
     "channel": "Popper PT",
     "publisherType": "physio",
-    "muscleIds": ["temporalis"],
-    "regionIds": ["head", "jaw"],
+    "muscleIds": [
+      "temporalis"
+    ],
+    "regionIds": [
+      "head",
+      "jaw"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   },
@@ -60,8 +84,12 @@
     "title": "\"뒤통수가 당기고 목이 뻐근할 때\" 효과적인 셀프운동법 3가지💪│일산백병원 근골격계 재활치료실",
     "channel": "인제대학교 일산백병원",
     "publisherType": "hospital",
-    "muscleIds": ["suboccipitals"],
-    "regionIds": ["neck-back"],
+    "muscleIds": [
+      "suboccipitals"
+    ],
+    "regionIds": [
+      "neck-back"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   },
@@ -71,8 +99,12 @@
     "title": "시간 날 때마다 하면 좋은 후두하근 셀프 마사지",
     "channel": "힐디넥 Healdineck",
     "publisherType": "other",
-    "muscleIds": ["suboccipitals"],
-    "regionIds": ["neck-back"],
+    "muscleIds": [
+      "suboccipitals"
+    ],
+    "regionIds": [
+      "neck-back"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   },
@@ -82,8 +114,12 @@
     "title": "頭痛、知覚過敏、歯茎の痛みの原因かも?!側頭筋の緩め方、ストレッチ方法",
     "channel": "自分でできるボディワーク",
     "publisherType": "other",
-    "muscleIds": ["temporalis"],
-    "regionIds": ["head"],
+    "muscleIds": [
+      "temporalis"
+    ],
+    "regionIds": [
+      "head"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   },
@@ -93,8 +129,12 @@
     "title": "【たった3分】顎関節症をマッサージで改善！【歯ヨガ：咬筋マッサージ】",
     "channel": "【公式】歯ヨガチャンネル【補綴指導医が教える】",
     "publisherType": "doctor",
-    "muscleIds": ["masseter"],
-    "regionIds": ["jaw"],
+    "muscleIds": [
+      "masseter"
+    ],
+    "regionIds": [
+      "jaw"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   },
@@ -104,8 +144,419 @@
     "title": "【首コリ】デスクワークの合間でできる首マッサージのコツ「頭板状筋リリース」",
     "channel": "Miyoshi整体サロン",
     "publisherType": "other",
-    "muscleIds": ["splenius"],
-    "regionIds": ["neck-back"],
+    "muscleIds": [
+      "splenius"
+    ],
+    "regionIds": [
+      "neck-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "0RN-WfV3bhU",
+    "lang": "en",
+    "title": "Self Massage for Upper Back, Neck  & Shoulder Pain",
+    "channel": "Margaret Martin, Physical Therapist",
+    "publisherType": "physio",
+    "muscleIds": [
+      "trapezius-upper",
+      "trapezius-middle"
+    ],
+    "regionIds": [
+      "shoulder-top",
+      "upper-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "S-1PQmk7pE8",
+    "lang": "en",
+    "title": "Upper trapezius self massage with ball (self release)",
+    "channel": "ReShape Physical Therapy",
+    "publisherType": "physio",
+    "muscleIds": [
+      "trapezius-upper"
+    ],
+    "regionIds": [
+      "shoulder-top"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "DZD85_ZRIe4",
+    "lang": "en",
+    "title": "Upper Trap Self-Massage",
+    "channel": "Jonathan Ross (JonathanRossFit)",
+    "publisherType": "trainer",
+    "muscleIds": [
+      "trapezius-upper"
+    ],
+    "regionIds": [
+      "shoulder-top"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "ojMxJtfWaNw",
+    "lang": "en",
+    "title": "Self Myofascial Trigger Point Therapy - Pincer Grip",
+    "channel": "Ascension Performance Labs",
+    "publisherType": "other",
+    "muscleIds": [
+      "trapezius-upper",
+      "levator-scapulae"
+    ],
+    "regionIds": [
+      "shoulder-top"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "rU8-NZrElIo",
+    "lang": "en",
+    "title": "Infraspinatus/Teres minor release",
+    "channel": "React Physical Therapy",
+    "publisherType": "physio",
+    "muscleIds": [
+      "infraspinatus",
+      "teres-minor"
+    ],
+    "regionIds": [
+      "shoulder-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "PpWXXpRr2-o",
+    "lang": "en",
+    "title": "How to: Self Myofascial Release Teres Minor",
+    "channel": "Monta Vista Family Chiropractic",
+    "publisherType": "other",
+    "muscleIds": [
+      "teres-minor"
+    ],
+    "regionIds": [
+      "shoulder-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "n4ykrwZT71I",
+    "lang": "en",
+    "title": "Self-Massage for the Infraspinatus",
+    "channel": "Psoas Massage + Bodywork",
+    "publisherType": "other",
+    "muscleIds": [
+      "infraspinatus"
+    ],
+    "regionIds": [
+      "shoulder-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "SrMpBg7mW1E",
+    "lang": "en",
+    "title": "How To Self Massage Your Arms ( Myofascial Release For The Triceps & Biceps)",
+    "channel": "Train and Massage",
+    "publisherType": "other",
+    "muscleIds": [
+      "biceps-brachii",
+      "triceps-brachii"
+    ],
+    "regionIds": [
+      "upper-arm-front",
+      "upper-arm-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "-WZhHjQ8Fy4",
+    "lang": "en",
+    "title": "Tricep Pain: DIY Physical Therapy Home Treatment",
+    "channel": "The Bob & Brad Crew",
+    "publisherType": "other",
+    "muscleIds": [
+      "triceps-brachii"
+    ],
+    "regionIds": [
+      "upper-arm-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "ZxVuyMklMMs",
+    "lang": "en",
+    "title": "Tennis Elbow Self Massage Techniques (Lateral Epicondylitis)",
+    "channel": "Stronglife Physiotherapy",
+    "publisherType": "physio",
+    "muscleIds": [
+      "wrist-extensors",
+      "brachioradialis"
+    ],
+    "regionIds": [
+      "forearm-outer"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "ikzcfBWydm0",
+    "lang": "en",
+    "title": "Forearm Self-Massage for Pain Relief | Tendonitis, Tennis Elbow, Carpal Tunnel (RMT Guided)",
+    "channel": "Revamp Wellness",
+    "publisherType": "other",
+    "muscleIds": [
+      "wrist-extensors",
+      "finger-extensors"
+    ],
+    "regionIds": [
+      "forearm-outer"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "TJ0sWKist0w",
+    "lang": "en",
+    "title": "Self Massage Tutorial For Carpal Tunnel, RSI, Wrist, Forearm & Hand Pain.",
+    "channel": "James Chapman Yoga & Massage",
+    "publisherType": "other",
+    "muscleIds": [
+      "wrist-flexors",
+      "thenar"
+    ],
+    "regionIds": [
+      "forearm-inner",
+      "hand"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "9vGTc0RHT1Y",
+    "lang": "en",
+    "title": "Relieve shoulder pain and tension with deltoid self-massage",
+    "channel": "Rachel Richards Massage",
+    "publisherType": "other",
+    "muscleIds": [
+      "deltoid-anterior",
+      "deltoid-middle"
+    ],
+    "regionIds": [
+      "shoulder-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "iZI9UvepWfY",
+    "lang": "en",
+    "title": "Self massage Anterior deltoid and bicep",
+    "channel": "Dkfitness",
+    "publisherType": "other",
+    "muscleIds": [
+      "deltoid-anterior",
+      "biceps-brachii"
+    ],
+    "regionIds": [
+      "shoulder-front",
+      "upper-arm-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "jfOzMayErgM",
+    "lang": "ko",
+    "title": "[정형외과 의사]의 혼자서 치료하는 테니스엘보치료 셀프마사지법 ( 팔꿈치통증 )",
+    "channel": "뼈 관절과 대화하는 의사",
+    "publisherType": "doctor",
+    "muscleIds": [
+      "wrist-extensors",
+      "brachioradialis"
+    ],
+    "regionIds": [
+      "forearm-outer"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "2GhY-1_6puk",
+    "lang": "ko",
+    "title": "팔통증 테니스엘보 팔마사지방법을 알려드립니다",
+    "channel": "운동재활박사 최영한",
+    "publisherType": "other",
+    "muscleIds": [
+      "wrist-extensors"
+    ],
+    "regionIds": [
+      "forearm-outer"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "VxCILg6j8GY",
+    "lang": "ko",
+    "title": "뭉친 어깨, 승모근 스트레칭&마사지로 확 풀자 !새움병원 셀프케어 꿀팁",
+    "channel": "새움병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "trapezius-upper"
+    ],
+    "regionIds": [
+      "shoulder-top"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "_fAelnaa1NE",
+    "lang": "ko",
+    "title": "마사지건 사용법-뭉친어깨,승모근 확실하게 푸는방법",
+    "channel": "물리치료사 pt종환",
+    "publisherType": "physio",
+    "muscleIds": [
+      "trapezius-upper"
+    ],
+    "regionIds": [
+      "shoulder-top"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "h01PDf9c79w",
+    "lang": "ko",
+    "title": "승모근이 뭉친다면 봐야하는 영상. 권도수 x 덕재쌤 전문가 콜라보 / 승모근을 말랑말랑하게 만드는 셀프 마사지와 스트레칭! 거북목, 사무직 필수시청",
+    "channel": "권도수",
+    "publisherType": "trainer",
+    "muscleIds": [
+      "trapezius-upper"
+    ],
+    "regionIds": [
+      "shoulder-top"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "wjSNalFJJFI",
+    "lang": "ko",
+    "title": "아픈 어깨, 이렇게 풀어보세요!",
+    "channel": "은평성모병원 재활의학팀",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "deltoid-anterior",
+      "deltoid-middle"
+    ],
+    "regionIds": [
+      "shoulder-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "4KX0xETNhDQ",
+    "lang": "ko",
+    "title": "뻐근한 어깨통증 있는분들 주목! / 삼각근 관리법 / 근육통셀프관리",
+    "channel": "힐링무브 Healing move TV",
+    "publisherType": "other",
+    "muscleIds": [
+      "deltoid-anterior",
+      "deltoid-middle"
+    ],
+    "regionIds": [
+      "shoulder-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "1HnmmrO1BGE",
+    "lang": "ja",
+    "title": "【親指の腱鞘炎】セルフチェック＆ケア【作業療法士が伝授】",
+    "channel": "湘南鎌倉総合病院【公式】",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "thenar"
+    ],
+    "regionIds": [
+      "hand"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "TGr5sTLOoc4",
+    "lang": "ja",
+    "title": "テニス肘に効くマッサージを理学療法士が実演しながら説明します。セルフチェック方法もあります！手のひらがこっている方はぜひ！",
+    "channel": "痛みの専門医チャンネル",
+    "publisherType": "doctor",
+    "muscleIds": [
+      "wrist-extensors",
+      "brachioradialis"
+    ],
+    "regionIds": [
+      "forearm-outer"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "35KK4HN9cNQ",
+    "lang": "ja",
+    "title": "肩こりを解消する自分でできるセルフマッサージのコツ【理学療法士・整体師が教えるマッサージ】",
+    "channel": "Miyoshi整体サロン",
+    "publisherType": "other",
+    "muscleIds": [
+      "trapezius-upper"
+    ],
+    "regionIds": [
+      "shoulder-top"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "gGeiVUBT0Ds",
+    "lang": "ja",
+    "title": "「三角筋（後）のセルフ整体」後ろ手がしにくい、つり革を持つと肩が痛む〜筋肉がふわっと柔らかくなるミオンパシー|一緒にゆるめるセルフ整体LIVE",
+    "channel": "ゼロ化セルフ整体 辻村裕美子",
+    "publisherType": "other",
+    "muscleIds": [
+      "deltoid-posterior"
+    ],
+    "regionIds": [
+      "shoulder-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "aSCePfSzvnI",
+    "lang": "ja",
+    "title": "「三角筋（前）のセルフ整体」腕があがらない、巻き肩、抱っこ疲れ対策にも◎〜筋肉がふわっと柔らかくなるミオンパシー|一緒にゆるめるセルフ整体LIVE",
+    "channel": "ゼロ化セルフ整体 辻村裕美子",
+    "publisherType": "other",
+    "muscleIds": [
+      "deltoid-anterior"
+    ],
+    "regionIds": [
+      "shoulder-front"
+    ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
   }
