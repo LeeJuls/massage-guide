@@ -22,19 +22,21 @@ const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 
-type Part = { name: string; extras: NodeExtras; position: Float32Array; normal: Float32Array; indices: Uint32Array };
+type Geometry = { position: Float32Array; normal: Float32Array; indices: Uint32Array };
+/** `volume` is a mesh of its own; `skin` is this node's piece of the one outer surface. */
+type Part = { name: string; extras: NodeExtras; volume?: Geometry; skin?: Geometry };
 
 const source = await io.read(input);
 const expected = expectedNodes();
 const context = new Set([...CONTEXT_REQUIRED, ...CONTEXT_OPTIONAL]);
 const parts: Part[] = [];
 
+const skins = new Map<string, Geometry>();
+const volumes = new Map<string, Geometry>();
 for (const node of source.getRoot().listNodes()) {
   const mesh = node.getMesh();
   if (!mesh) continue;
   const name = node.getName();
-  const extras = expected.get(name) ?? (context.has(name) ? contextExtras(name) : undefined);
-  if (!extras) throw new Error(`unexpected node ${name}`);
   const primitives = mesh.listPrimitives();
   const primitive = primitives[0];
   if (primitives.length !== 1 || !primitive) throw new Error(`${name}: expected one primitive`);
@@ -42,36 +44,101 @@ for (const node of source.getRoot().listNodes()) {
   const normal = primitive.getAttribute('NORMAL')?.getArray();
   const indices = primitive.getIndices()?.getArray();
   if (!position || !normal || !indices) throw new Error(`${name}: missing geometry`);
-  parts.push({
-    name, extras,
-    position: new Float32Array(position), normal: new Float32Array(normal), indices: new Uint32Array(indices),
-  });
+  const geometry = { position: new Float32Array(position), normal: new Float32Array(normal), indices: new Uint32Array(indices) };
+  if (name.startsWith('top__')) skins.set(name.slice('top__'.length), geometry);
+  else if (name === 'context__mannequin') skins.set(name, geometry);
+  else volumes.set(name, geometry);
 }
+for (const name of new Set([...volumes.keys(), ...skins.keys()])) {
+  const extras = expected.get(name) ?? (context.has(name) ? contextExtras(name) : undefined);
+  if (!extras) throw new Error(`unexpected node ${name}`);
+  parts.push({ name, extras, volume: volumes.get(name), skin: skins.get(name) });
+}
+
+/** How far the simplified outer surface may stray from the sculpted one (m). */
+const SURFACE_ERROR = 0.00022;
 
 /** Allowed surface error in metres and the triangle floor, by what the mesh is. */
 function budget(part: Part): { error: number; floor: number } {
-  // The head and hands must stay round, so the shell gets a fixed share: the floor decides, not the bound.
-  if (part.name === 'context__mannequin') return { error: 0.0015, floor: 60_000 };
-  if (part.extras.kind === 'muscle') return { error: 0.0004, floor: 320 };
+  // Muscle volumes lie under the outer surface, so they can be coarse.
+  if (part.extras.kind === 'muscle') return { error: 0.0008, floor: 160 };
   if (part.name === 'context__soft') return { error: 0.0014, floor: 2_000 };
   if (part.name === 'context__bones') return { error: 0.0022, floor: 9_000 };
   return { error: 0.0012, floor: 120 };
 }
 
-function simplify(part: Part, scale: number): Part {
-  const { error, floor } = budget(part);
-  const target = Math.min(part.indices.length, floor * 3);
-  const shell = part.name === 'context__mannequin';
-  // Even triangles keep the big smooth shell from looking faceted; on muscles they would cost too many.
-  const [indices] = MeshoptSimplifier.simplify(part.indices, part.position, 3, target, shell ? error : error * scale,
-    shell ? ['ErrorAbsolute', 'Regularize'] : ['ErrorAbsolute']);
+function reduce(source: Geometry, indices: Uint32Array, keepNormals: boolean): Geometry {
   const [remap, count] = MeshoptSimplifier.compactMesh(indices);
   const position = new Float32Array(count * 3);
+  const normal = new Float32Array(count * 3);
   for (let old = 0; old < remap.length; old++) {
     const next = remap[old]!;
-    if (next !== 0xffffffff) position.set(part.position.subarray(old * 3, old * 3 + 3), next * 3);
+    if (next === 0xffffffff) continue;
+    position.set(source.position.subarray(old * 3, old * 3 + 3), next * 3);
+    normal.set(source.normal.subarray(old * 3, old * 3 + 3), next * 3);
   }
-  return { ...part, indices, position, normal: normals(position, indices) };
+  return { indices, position, normal: keepNormals ? normal : normals(position, indices) };
+}
+
+function simplifyVolume(part: Part, source: Geometry, scale: number): Geometry {
+  const { error, floor } = budget(part);
+  const target = Math.min(source.indices.length, floor * 3);
+  const [indices] = MeshoptSimplifier.simplify(source.indices, source.position, 3, target, error * scale, ['ErrorAbsolute']);
+  return reduce(source, indices, false);
+}
+
+/**
+ * The pieces of the outer surface are simplified together, as the one surface they
+ * are: their shared borders hold the same points twice, which the simplifier
+ * treats as a seam and thins on both sides alike, so no gap can open and the
+ * triangles stay even up to the border. Each piece keeps the surface's normals.
+ */
+function simplifySkins(pieces: { name: string; skin: Geometry }[], error: number): Map<string, Geometry> {
+  const vertices = pieces.reduce((n, p) => n + p.skin.position.length / 3, 0);
+  const position = new Float32Array(vertices * 3);
+  const normal = new Float32Array(vertices * 3);
+  const owner = new Uint16Array(vertices);
+  const start: number[] = [];
+  const indices = new Uint32Array(pieces.reduce((n, p) => n + p.skin.indices.length, 0));
+  let v = 0;
+  let k = 0;
+  pieces.forEach(({ skin }, piece) => {
+    start.push(v);
+    position.set(skin.position, v * 3);
+    normal.set(skin.normal, v * 3);
+    owner.fill(piece, v, v + skin.position.length / 3);
+    for (const i of skin.indices) indices[k++] = i + v;
+    v += skin.position.length / 3;
+  });
+  const [out] = MeshoptSimplifier.simplifyWithAttributes(
+    indices, position, 3, normal, 3, [0.3, 0.3, 0.3], null, 0, error, ['ErrorAbsolute']);
+  const faces: number[][] = pieces.map(() => []);
+  for (let f = 0; f < out.length; f += 3) {
+    const piece = owner[out[f]!]!;
+    if (owner[out[f + 1]!] !== piece || owner[out[f + 2]!] !== piece) throw new Error('a triangle crossed two surface pieces');
+    for (let c = 0; c < 3; c++) faces[piece]!.push(out[f + c]! - start[piece]!);
+  }
+  return new Map(pieces.map(({ name, skin }, piece) => [name, reduce(skin, new Uint32Array(faces[piece]!), true)]));
+}
+
+function join(a: Geometry, b: Geometry): Geometry {
+  const shift = a.position.length / 3;
+  const concat = (x: Float32Array, y: Float32Array) => {
+    const out = new Float32Array(x.length + y.length);
+    out.set(x);
+    out.set(y, x.length);
+    return out;
+  };
+  const indices = new Uint32Array(a.indices.length + b.indices.length);
+  indices.set(a.indices);
+  indices.set(b.indices.map((i) => i + shift), a.indices.length);
+  return { position: concat(a.position, b.position), normal: concat(a.normal, b.normal), indices };
+}
+
+function simplify(part: Part, scale: number, skin: Geometry | undefined): Geometry & { name: string; extras: NodeExtras } {
+  const volume = part.volume && simplifyVolume(part, part.volume, scale);
+  const geometry = volume && skin ? join(skin, volume) : (skin ?? volume)!;
+  return { name: part.name, extras: part.extras, ...geometry };
 }
 
 /** Area-weighted vertex normals of the simplified surface; the dense ones no longer fit it. */
@@ -93,13 +160,21 @@ function normals(position: Float32Array, indices: Uint32Array): Float32Array {
 }
 
 // Loosen every error bound together until the whole model fits the triangle budget.
+const pieces = parts.flatMap((p) => (p.skin ? [{ name: p.name, skin: p.skin }] : []));
+let surface = new Map<string, Geometry>();
+const build = (scale: number) => {
+  // the outer surface is what is seen: its bound loosens much less than the hidden volumes'
+  surface = simplifySkins(pieces, SURFACE_ERROR * Math.min(scale, 1.6));
+  return parts.map((p) => simplify(p, scale, surface.get(p.name)));
+};
 let scale = 1;
-let simplified = parts.map((p) => simplify(p, scale));
+let simplified = build(scale);
 const triangles = () => simplified.reduce((sum, p) => sum + p.indices.length / 3, 0);
 while (triangles() > MAX_TRIANGLES * 0.98 && scale < 8) {
   scale *= 1.12;
-  simplified = parts.map((p) => simplify(p, scale));
+  simplified = build(scale);
 }
+console.log(`PACK outer surface ${[...surface.values()].reduce((sum, g) => sum + g.indices.length / 3, 0)} triangles`);
 
 const document = new Document();
 const buffer = document.createBuffer();
@@ -126,7 +201,7 @@ for (const part of simplified) {
 document.getRoot().getAsset().copyright =
   'Adapted from Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (c) DBCLS (CC BY 4.0). This model: CC BY-SA 4.0.';
 
-await document.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 10 }));
+await document.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 10, quantizationVolume: 'scene' }));
 
 mkdirSync(new URL('public/models/', root), { recursive: true });
 await io.write(fileURLToPath(GLB_URL), document);

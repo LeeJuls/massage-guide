@@ -1,12 +1,16 @@
 /**
  * Renders the packed GLB with three.js in headless Chromium, the way the app will load it.
  *
- *   node tools/model/preview.ts <out.png> [--views front,back,...] [--mode grey|map|anatomy|sides] [--highlight ID] [--width 1600]
+ *   node tools/model/preview.ts <out.png> [--views front,back,...] [--mode grey|map|anatomy|sides|light|dark|ghost]
+ *        [--highlight ID] [--height 900] [--glb other.glb] [--spot x,y,z,size,dirx,dirz]
  *
  * grey    what a visitor sees: mannequin + muscles, one matte grey
  * map     every muscle id in its own colour, to see what can be picked where
  * anatomy muscles and bones without the mannequin
  * sides   the body's left muscles blue, right muscles orange
+ * light   the app's own lighting, material and contact shading, light theme
+ * dark    the same in the dark theme
+ * ghost   the app's see-through body, dark theme
  */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -14,6 +18,7 @@ import { dirname, resolve } from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { transformWithOxc } from 'vite';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const [out, ...rest] = process.argv.slice(2);
@@ -26,14 +31,17 @@ const views = option('views', 'front,back,side,three').split(',');
 const mode = option('mode', 'grey');
 const highlight = option('highlight', '');
 const height = Number(option('height', '900'));
+const spot = option('spot', '').split(',').filter(Boolean).map(Number);
+const glb = resolve(option('glb', fileURLToPath(new URL('../../public/models/body.glb', import.meta.url))));
 
 const page = `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#2b2d31}</style>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
-<canvas id="c"></canvas>
+<canvas id="c" hidden></canvas><canvas id="sheet"></canvas>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { ContactShading } from '/src/engine/shading.ts';
 
 // name -> [direction the camera sits in, target, view height, width/height]
 const VIEWS = {
@@ -50,16 +58,48 @@ const VIEWS = {
   neck: [[0.35,0.05,0.93], [0,1.46,0], 0.34, 1.0], axilla: [[0.3,-0.1,0.95], [0.14,1.27,0], 0.4, 0.9],
   below: [[0,-0.75,0.66], [0,0.84,0], 0.34, 1.0], belowback: [[0,-0.75,-0.66], [0,0.84,0], 0.34, 1.0],
   knee: [[0.25,0.05,0.97], [0.09,0.50,0], 0.30, 0.9], kneeback: [[0.1,0.05,-1], [0.09,0.50,0], 0.30, 0.9],
+  waist: [[0,0.1,-1], [0,1.04,0], 0.34, 1.1], waistside: [[-0.7,0.1,-0.7], [-0.05,1.02,0], 0.34, 0.9],
+  buttocks: [[0,0,-1], [0,0.90,0], 0.34, 1.1], buttocksthree: [[0.55,0,-0.85], [0.03,0.90,0], 0.34, 0.9],
+  elbowback: [[0.15,0,-1], [0.27,1.09,0], 0.30, 0.8], elbowfront: [[0.1,0,1], [0.27,1.09,0], 0.30, 0.8],
+  forearm: [[0.25,0,1], [0.29,0.98,0], 0.36, 0.7], forearmback: [[-0.25,0,-1], [0.29,0.98,0], 0.36, 0.7],
+  collar: [[0,0.1,1], [0,1.40,0], 0.30, 1.2],
 };
-const q = ${JSON.stringify({ views, mode, highlight, height })};
-const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+const q = ${JSON.stringify({ views, mode, highlight, height, spot })};
+// "spot" is a view of any place: target, size and the side it is seen from
+if (q.spot.length) VIEWS.spot = [[q.spot[4], 0.05, q.spot[5]], q.spot.slice(0, 3), q.spot[3], 1];
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true, alpha: true });
 const widths = q.views.map((v) => Math.round(q.height * VIEWS[v][3]));
-renderer.setSize(widths.reduce((a, b) => a + b, 0), q.height);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x2b2d31);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x555560, 1.6));
+const app = ['light', 'dark', 'ghost'].includes(q.mode);
+// The theme colours of the app (src/app/styles.css).
+const theme = q.mode === 'light'
+  ? { body: '#d9d8d5', ground: '#8e969b', light: '#ffffff', stage: '#dfe3e4', low: '#b9c1c4' }
+  : { body: '#c3c4c3', ground: '#4d565c', light: '#f7f9fa', stage: '#4a5256', low: '#1f2528' };
+if (!app) {
+  scene.background = new THREE.Color(0x2b2d31);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x555560, 1.6));
+} else {
+  renderer.setClearAlpha(0);
+  scene.add(new THREE.HemisphereLight(theme.light, theme.ground, 1.75), new THREE.AmbientLight(theme.light, 0.42));
+}
+// One matte material as in the app: surfaces that turn away darken softly.
+const clay = (colour, ghost) => {
+  const m = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.92, metalness: 0 });
+  if (ghost) Object.assign(m, { transparent: true, opacity: 0.34, depthWrite: false });
+  m.onBeforeCompile = (s) => {
+    // (no backticks here: this script sits inside a template string)
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', [
+      'float turned = 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) );',
+      'outgoingLight *= 1.0 - 0.3 * pow( turned, 2.0 );',
+      ghost ? 'diffuseColor.a = mix( diffuseColor.a, 0.82, pow( turned, 1.8 ) );' : '',
+      '#include <opaque_fragment>',
+    ].join('\\n'));
+  };
+  m.customProgramCacheKey = () => (ghost ? 'shell' : 'clay');
+  return m;
+};
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const gltf = await loader.loadAsync('/public/models/body.glb');
+const gltf = await loader.loadAsync('/model.glb');
 const colours = new Map();
 const colourOf = (id) => {
   if (!colours.has(id)) colours.set(id, new THREE.Color().setHSL((colours.size * 0.618) % 1, 0.65, colours.size % 2 ? 0.42 : 0.6));
@@ -74,30 +114,53 @@ gltf.scene.traverse((o) => {
   if (q.mode === 'map' && kind === 'muscle') colour = colourOf(id);
   if (q.mode === 'sides' && kind === 'muscle') colour = new THREE.Color({ L: 0x3f7fe0, R: 0xe08a3f, C: 0x55aa55 }[o.userData.side]);
   if (q.highlight && id === q.highlight) colour = new THREE.Color(0x3f7fe0);
-  o.material = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.78, metalness: 0 });
+  if (!app) o.material = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.78, metalness: 0 });
+  else if (q.mode !== 'ghost') o.material = clay(q.highlight && id === q.highlight ? colour : new THREE.Color(theme.body), false);
+  else {
+    // As the app does it: first claim the nearest surface, then colour only that one.
+    const shell = clay(new THREE.Color(theme.body), true);
+    o.geometry.clearGroups();
+    o.geometry.addGroup(0, Infinity, 0);
+    o.geometry.addGroup(0, Infinity, 1);
+    o.material = [new THREE.MeshBasicMaterial({ colorWrite: false }), shell];
+    o.renderOrder = 1;
+  }
 });
 scene.add(gltf.scene);
-const key = new THREE.DirectionalLight(0xffffff, 1.5);
-const rim = new THREE.DirectionalLight(0xffffff, 0.5);
-scene.add(key, rim, key.target, rim.target);
-renderer.setScissorTest(true);
+const key = new THREE.DirectionalLight(app ? theme.light : 0xffffff, app ? 1.15 : 1.5);
+const fill = new THREE.DirectionalLight(app ? theme.light : 0xffffff, app ? 0.3 : 0.5);
+scene.add(key, fill, key.target, fill.target);
+const shading = app && q.mode !== 'ghost' ? new ContactShading(renderer) : null;
+// Every view is drawn on its own and copied next to the others.
+const sheet = document.getElementById('sheet');
+sheet.width = widths.reduce((a, b) => a + b, 0);
+sheet.height = q.height;
+const paper = sheet.getContext('2d');
 let x = 0;
 q.views.forEach((name, i) => {
   const [dir, target, h, aspect] = VIEWS[name];
   const d = new THREE.Vector3(...dir).normalize();
   const t = new THREE.Vector3(...target);
-  const half = h / 2;
-  const camera = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.05, 20);
-  camera.position.copy(t).addScaledVector(d, 4);
+  const fov = 26;
+  const distance = h / 2 / Math.tan((fov * Math.PI) / 360);
+  const camera = new THREE.PerspectiveCamera(fov, widths[i] / q.height, 0.05, 30);
+  camera.position.copy(t).addScaledVector(d, distance);
   if (name === 'sole') camera.up.set(0, 0, 1);
   camera.lookAt(t);
   camera.updateMatrixWorld();
   const local = (a, b, c) => new THREE.Vector3(a, b, c).applyQuaternion(camera.quaternion);
-  key.position.copy(t).add(local(-1.5, 1.6, 2)); key.target.position.copy(t);
-  rim.position.copy(t).add(local(2, 0.4, 0.3)); rim.target.position.copy(t);
-  renderer.setViewport(x, 0, widths[i], q.height);
-  renderer.setScissor(x, 0, widths[i], q.height);
+  // the app's two lights travel with the camera
+  key.position.copy(t).add(app ? local(-1.9, 2.8, 2.6) : local(-1.5, 1.6, 2)); key.target.position.copy(t);
+  fill.position.copy(t).add(app ? local(2.6, 0.4, 1.6) : local(2, 0.4, 0.3)); fill.target.position.copy(t);
+  renderer.setSize(widths[i], q.height, false);
   renderer.render(scene, camera);
+  if (shading) { shading.resize(); shading.over(scene, camera, null); }
+  if (app) {
+    const g = paper.createRadialGradient(x + widths[i] / 2, q.height * 0.42, 0, x + widths[i] / 2, q.height * 0.42, q.height * 0.7);
+    g.addColorStop(0, theme.stage); g.addColorStop(1, theme.low);
+    paper.fillStyle = g; paper.fillRect(x, 0, widths[i], q.height);
+  }
+  paper.drawImage(renderer.domElement, x, 0);
   x += widths[i];
 });
 window.done = { width: x, height: q.height, meshes: gltf.scene.children.length };
@@ -109,14 +172,16 @@ const server = createServer(async (request, response) => {
     response.writeHead(200, { 'content-type': 'text/html' }).end(page);
     return;
   }
-  const file = resolve(root, `.${path}`);
-  if (!file.startsWith(resolve(root))) {
+  const file = path === '/model.glb' ? glb : resolve(root, `.${path}`);
+  if (file !== glb && !file.startsWith(resolve(root))) {
     response.writeHead(403).end();
     return;
   }
   try {
-    const type = file.endsWith('.js') ? 'text/javascript' : 'application/octet-stream';
-    const body = await readFile(file);
+    const type = /\.(js|ts)$/.test(file) ? 'text/javascript' : 'application/octet-stream';
+    let body: Buffer | string = await readFile(file);
+    // The app's contact shading is used as it is.
+    if (file.endsWith('.ts')) body = (await transformWithOxc(body.toString('utf8'), file)).code;
     response.writeHead(200, { 'content-type': type }).end(body);
   } catch {
     response.writeHead(404).end();
@@ -143,7 +208,7 @@ try {
   const done = (await handle.jsonValue()) as { width: number; height: number };
   mkdirSync(dirname(resolve(out)), { recursive: true });
   await tab.setViewportSize({ width: done.width, height: done.height });
-  await tab.locator('#c').screenshot({ path: resolve(out) });
+  await tab.locator('#sheet').screenshot({ path: resolve(out) });
   console.log(`preview: ${out} (${done.width}x${done.height})`);
   if (errors.length) console.error(errors.join('\n'));
 } finally {
