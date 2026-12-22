@@ -1,0 +1,112 @@
+[
+  {
+    "youtubeId": "yoQSraDiLjM",
+    "lang": "en",
+    "title": "TMJ Massage With Face Rollers - Priya Mistry, DDS (the TMJ doc) #jawmassage #jawpain #faceroller",
+    "channel": "Priya Mistry, DDS, D. ABDSM - the TMJ doc",
+    "publisherType": "doctor",
+    "muscleIds": ["masseter"],
+    "regionIds": ["jaw"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "ZHY6BvOANjM",
+    "lang": "en",
+    "title": "Masseter, Temporalis, & Lateral Pterygoid Massage! - Priya Mistry, DDS (the TMJ doc) #selfmassage",
+    "channel": "Priya Mistry, DDS, D. ABDSM - the TMJ doc",
+    "publisherType": "doctor",
+    "muscleIds": ["masseter", "temporalis", "pterygoids"],
+    "regionIds": ["jaw", "head"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "zKMUrWBiGDI",
+    "lang": "en",
+    "title": "Self Massage TMJ Masseter muscle",
+    "channel": "Restorative Health and Wellness",
+    "publisherType": "other",
+    "muscleIds": ["masseter"],
+    "regionIds": ["jaw"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "PedbSROD6wE",
+    "lang": "en",
+    "title": "How to self massage tight and sore jaw muscles my Physio SA Adelaide Mt Barker",
+    "channel": "myPhysioSA Adelaide",
+    "publisherType": "physio",
+    "muscleIds": ["masseter"],
+    "regionIds": ["jaw"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "DPt4LlR-Bv8",
+    "lang": "en",
+    "title": "Temporalis Massage for jaw pain, jaw popping and clicking, headaches and neck pain",
+    "channel": "Popper PT",
+    "publisherType": "physio",
+    "muscleIds": ["temporalis"],
+    "regionIds": ["head", "jaw"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "u-5bYbsbAV8",
+    "lang": "ko",
+    "title": "\"뒤통수가 당기고 목이 뻐근할 때\" 효과적인 셀프운동법 3가지💪│일산백병원 근골격계 재활치료실",
+    "channel": "인제대학교 일산백병원",
+    "publisherType": "hospital",
+    "muscleIds": ["suboccipitals"],
+    "regionIds": ["neck-back"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "6bwv5MKb5QI",
+    "lang": "ko",
+    "title": "시간 날 때마다 하면 좋은 후두하근 셀프 마사지",
+    "channel": "힐디넥 Healdineck",
+    "publisherType": "other",
+    "muscleIds": ["suboccipitals"],
+    "regionIds": ["neck-back"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "Ye_OI0cB3-o",
+    "lang": "ja",
+    "title": "頭痛、知覚過敏、歯茎の痛みの原因かも?!側頭筋の緩め方、ストレッチ方法",
+    "channel": "自分でできるボディワーク",
+    "publisherType": "other",
+    "muscleIds": ["temporalis"],
+    "regionIds": ["head"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "3Z8kvMfwhtM",
+    "lang": "ja",
+    "title": "【たった3分】顎関節症をマッサージで改善！【歯ヨガ：咬筋マッサージ】",
+    "channel": "【公式】歯ヨガチャンネル【補綴指導医が教える】",
+    "publisherType": "doctor",
+    "muscleIds": ["masseter"],
+    "regionIds": ["jaw"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "Zb2SB-JNCQE",
+    "lang": "ja",
+    "title": "【首コリ】デスクワークの合間でできる首マッサージのコツ「頭板状筋リリース」",
+    "channel": "Miyoshi整体サロン",
+    "publisherType": "other",
+    "muscleIds": ["splenius"],
+    "regionIds": ["neck-back"],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  }
+]
