@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Pick, Screen } from '../../app/state';
-import { boneById, muscleById, muscles, regionById } from '../../domain/content';
+import { muscleById, muscles, regionById } from '../../domain/content';
 import type { PlanStep } from '../../domain/plan';
 import { placeAt, type Place, type Spot } from '../../domain/spot';
 import { download } from '../../engine/download';
-import type { Depth, Viewer } from '../../engine/viewer';
+import type { Depth, Lit, Viewer } from '../../engine/viewer';
 import { useI18n } from '../../i18n/i18n';
 import { LayersIcon, MinusIcon, PlusIcon, WholeIcon } from '../../ui/icons';
-import { musclePlain, partName, regionName } from '../../ui/names';
+import { partName, regionName } from '../../ui/names';
 import { Segmented } from '../../ui/Segmented';
-import { highlightsFor, nearSide } from './highlights';
+import { areaBones, highlightsFor, nearSide, spineAround } from './highlights';
 import { Overlay, type OverlayHandle } from './Overlay';
 
 export type BodyStatus = { kind: 'loading'; ratio: number } | { kind: 'ready' } | { kind: 'failed'; why: 'webgl' | 'model' };
@@ -25,8 +25,7 @@ interface Props {
 }
 
 const NONE: readonly PlanStep[] = [];
-/** Areas that lie along the spine. Only there may a pale spine show through. */
-const SPINAL = new Set([...boneById].filter(([id]) => id.startsWith('vertebra-')).map(([, b]) => b.regionId));
+const musclesOf = (regionId: string) => muscles.filter((m) => m.regionId === regionId).map((m) => m.id);
 const samePlace = (a: Place | null, b: Place | null) => a?.regionId === b?.regionId && a?.side === b?.side && a?.part?.id === b?.part?.id;
 
 export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStatus }: Props) {
@@ -79,7 +78,7 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
               const place = spot && placeAt(spot);
               setHover((old) => (samePlace(old, place) ? old : place));
               if (tip.current) tip.current.style.transform = `translate(${at.x}px, ${at.y}px)`;
-              return place?.part !== undefined && place.part.id === spot?.part?.id;
+              return place && ({ muscles: musclesOf(place.regionId), bones: areaBones(place.regionId), side: place.side } satisfies Lit);
             },
             pick: (spot) => pickRef.current(spot),
             frame: () => overlay.current?.layout(),
@@ -114,7 +113,7 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
   const highlights = useMemo(() => highlightsFor(pick, screen, plan, muscles, viewOf), [pick, screen, plan, viewOf]);
 
   useEffect(() => {
-    viewer?.setScene({ depth, mode: guiding ? 'explain' : 'explore', spine: region !== undefined && SPINAL.has(region), highlights, focus: screen === 'method' && muscleId && pick ? { id: muscleId, side: pick.side, view: viewOf(muscleId) } : null });
+    viewer?.setScene({ depth, mode: guiding ? 'explain' : 'explore', spine: region ? spineAround(region) : null, area: pick && !pick.part && areaBones(pick.regionId).length ? { bones: areaBones(pick.regionId), side: pick.side } : null, highlights, focus: screen === 'method' && muscleId && pick ? { id: muscleId, side: pick.side, view: viewOf(muscleId) } : null });
   }, [viewer, depth, guiding, region, highlights, screen, muscleId, pick, viewOf]);
 
   // The camera moves when the question changes, never because of a language or theme switch.
@@ -140,9 +139,7 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
         <canvas ref={canvas} key={attempt} tabIndex={status.kind === 'ready' ? 0 : -1} role="application" aria-label={t('body.canvas')} hidden={failed} />
         {viewer && pick && !failed && <Overlay ref={overlay} viewer={viewer} pick={pick} steps={steps} activeId={screen === 'method' ? muscleId : null} onOpen={onOpen} />}
         <div className="tip" ref={tip} data-on={hover !== null && status.kind === 'ready'} aria-hidden="true">
-          {hover && (hover.part
-            ? <div><strong>{partName(t, hover.part)}</strong><span>{hover.part.kind === 'muscle' ? musclePlain(t, hover.part.id) : regionName(t, hover.regionId)}</span></div>
-            : <div><strong>{regionName(t, hover.regionId)}</strong></div>)}
+          {hover && <div><strong>{regionName(t, hover.regionId)}</strong>{hover.part && <span>{partName(t, hover.part)}</span>}</div>}
         </div>
       </div>
 

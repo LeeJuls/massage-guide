@@ -8,7 +8,7 @@ test('a click on the body selects the muscle, its side and its area', async ({ p
   await open(page);
   // The camera is behind the body, so the body's left is on the left of the screen.
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1300);
   const box = (await page.locator('.stage canvas').boundingBox())!;
   // Walk outwards from the spine at lower-back height until something is under the pointer.
   let tip = '';
@@ -17,7 +17,7 @@ test('a click on the body selects the muscle, its side and its area', async ({ p
     at = { x: box.x + box.width / 2 - dx, y: box.y + box.height * 0.43 };
     await page.mouse.move(at.x, at.y);
     await page.waitForTimeout(60);
-    tip = (await page.locator('.tip[data-on=true] strong').textContent({ timeout: 100 }).catch(() => '')) ?? '';
+    tip = (await page.locator('.tip[data-on=true] span').textContent({ timeout: 100 }).catch(() => '')) ?? '';
   }
   expect(tip).not.toBe('');
   await page.mouse.click(at.x, at.y);
@@ -151,6 +151,19 @@ test('a video is loaded only after play, from the no-cookie address', async ({ p
   await expect(page.locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/en-fixture1\?/);
   // A video that may not be embedded is a link even here.
   await expect(page.locator('.videos a.video-face').first()).toHaveAttribute('href', /youtube\.com\/watch/);
+});
+
+test('says so before it shows videos in other languages only', async ({ page }) => {
+  await open(page);
+  await page.locator(area('Lower back')).click();
+  await page.locator('[data-pain=ache]').click();
+  await expect(page.locator('.videos')).toBeVisible();
+  await expect(page.locator('.video')).not.toContainText('in other languages');
+  // The fixture has one calf video, in Korean.
+  await page.locator('.trail button').first().click();
+  await page.locator(area('Calf')).click();
+  await page.locator('[data-pain=ache]').click();
+  await expect(page.locator('.video')).toContainText('There is no video in English here yet.');
 });
 
 test('without the model the list still leads to the guidance', async ({ page }) => {

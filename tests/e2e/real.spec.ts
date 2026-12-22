@@ -16,7 +16,7 @@ test.describe('pointing at the closed body', () => {
   test('the lower back is found at L3 and L4 height although no bone is visible', async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: s('en', 'body.view.back'), exact: true }).click();
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1300);
     const box = (await page.locator('.stage canvas').boundingBox())!;
     const x = box.x + box.width / 2;
     const tip = async (px: number, py: number) => { await page.mouse.move(px, py); await page.waitForTimeout(90); return (await page.locator('.tip[data-on=true]').textContent({ timeout: 200 }).catch(() => '')) ?? ''; };
@@ -28,6 +28,33 @@ test.describe('pointing at the closed body', () => {
     await page.mouse.click(x, seen.L4!);
     await expect(page.locator('.trail')).toContainText(s('en', 'region.low-back.name'));
     await expect(page.locator('.trail small')).toContainText('L4');
+  });
+});
+
+for (const [size, viewport] of Object.entries(SIZES)) test.describe(`numbers on the body, ${size}`, () => {
+  test.use({ locale: LOCALE.en, viewport, contextOptions: { reducedMotion: 'reduce' } });
+  test('never overlap each other or the controls, for any area', async ({ page }) => {
+    test.setTimeout(90_000);
+    await open(page);
+    const areas = page.locator('.areas button');
+    const bad: string[] = [];
+    for (let i = 0, n = await areas.count(); i < n; i++) {
+      await areas.nth(i).click();
+      await page.locator('[data-pain=ache]').click();
+      await expect(page.locator('.guide h1')).toBeFocused();
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+      bad.push(...await page.evaluate(() => {
+        const name = document.querySelector('.trail span')!.textContent;
+        const c = document.querySelector('.stage-tools')!.getBoundingClientRect();
+        const m = [...document.querySelectorAll('.body-mark:not([hidden]) .mark')].map((e) => e.getBoundingClientRect());
+        return m.flatMap((a, k) => [
+          ...(a.right > c.left && a.left < c.right && a.bottom > c.top && a.top < c.bottom ? [`${name}: under the controls`] : []),
+          ...m.slice(k + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < a.width).map(() => `${name}: overlap`),
+        ]);
+      }));
+      await page.locator('.trail button').first().click();
+    }
+    expect(bad).toEqual([]);
   });
 });
 

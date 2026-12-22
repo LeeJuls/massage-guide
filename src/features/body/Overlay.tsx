@@ -2,7 +2,7 @@ import { useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import type { Pick } from '../../app/state';
 import { boneById, muscleById, muscles, regionById } from '../../domain/content';
 import type { PlanStep } from '../../domain/plan';
-import { placeNames, spreadLabels } from '../../engine/framing';
+import { curve, placeNames, spreadLabels } from '../../engine/framing';
 import type { Viewer } from '../../engine/viewer';
 import { useI18n } from '../../i18n/i18n';
 import { muscleName, regionName } from '../../ui/names';
@@ -21,7 +21,7 @@ interface Props {
 }
 
 /** The one moving moment: once the body has turned, a line sets off to each muscle in the order to massage it, and its number appears on arrival. */
-const PATH = { wait: 550, step: 320, travel: 460 };
+const PATH = { wait: 1000, step: 300, travel: 480 };
 
 type Point = NonNullable<ReturnType<Viewer['anchor']>>;
 
@@ -48,7 +48,7 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
     const marks = steps.map((s) => {
       const regionId = muscleById.get(s.target.muscleId)?.regionId ?? pick.regionId;
       const at = of('muscle', s.target.muscleId, regionById.get(regionId)?.view);
-      return { step: s, regionId, at, line: s.target.role === 'connected' && at && pain ? viewer.arc(pain, at) : null };
+      return { step: s, regionId, at, linked: s.target.role === 'connected' && at !== null && pain !== null };
     });
     return { pain, marks };
   }, [viewer, pick, steps]);
@@ -57,7 +57,12 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
     layout() {
       const el = root.current;
       if (!el) return;
-      const { w, h } = viewer.viewport;
+      const { w, h: full } = viewer.viewport;
+      const phone = matchMedia('(max-width: 760px)').matches;
+      // On a phone the sheet covers the lowest strip of the picture.
+      const h = full - (phone ? 20 : 0);
+      const blocked = [...(el.closest('.stage')?.querySelectorAll<HTMLElement>('.stage-tools, .legend') ?? [])]
+        .map((c) => ({ x0: c.offsetLeft, y0: c.offsetTop, x1: c.offsetLeft + c.offsetWidth, y1: c.offsetTop + c.offsetHeight }));
       const place = (node: HTMLElement | null, x: number, y: number) => { if (node) node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
       const node = <T extends Element>(name: string) => el.querySelector<T>(`[data-at="${name}"]`);
 
@@ -78,19 +83,22 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
       for (const m of all) { const label = node<HTMLElement>(m.step.target.muscleId); if (label) label.hidden = !inView(m.a); node(`lead-${m.step.target.muscleId}`)?.removeAttribute('d'); }
       const seen = all.filter((m) => inView(m.a));
       // The pain mark stays where the pain is; numbers make room for it.
-      const spots = spreadLabels(seen.map((m) => m.a), w < 500 ? 36 : 42, { w, h, pad: 24 }, painAt ? [painAt] : []);
+      const spots = spreadLabels(seen.map((m) => m.a), phone ? 38 : 44, { w, h, pad: 24 }, painAt && inView(painAt) ? [painAt] : [], blocked);
       const names = placeNames(
         seen.map((m, i) => { const width = node<HTMLElement>(m.step.target.muscleId)?.querySelector<HTMLElement>('.body-mark-name')?.offsetWidth; return width ? { ...spots[i]!, width } : null; }),
-        spots, w,
+        spots, w, blocked,
       );
-      all.forEach((m) => {
+      const middle = viewer.project(viewer.anchorAt([0, points.pain?.y ?? 1, 0])).x;
+      for (const m of all) {
+        const id = m.step.target.muscleId;
         const k = arrived(m.step.number - 1);
-        node(m.step.target.muscleId)?.toggleAttribute('data-coming', k < 1);
-        if (!m.line) return;
-        const ease = 1 - (1 - k) ** 2;
-        const d = m.line.slice(0, k ? Math.ceil(ease * (m.line.length - 1)) + 1 : 0).map((p, k) => { const q = viewer.project(p); return `${k ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('');
-        for (const kind of ['halo', 'line']) node<SVGElement>(`${kind}-${m.step.target.muscleId}`)?.setAttribute('d', d);
-      });
+        node(id)?.toggleAttribute('data-coming', k < 1);
+        if (!m.linked || !painAt) continue;
+        // The line ends at the number, wherever that had to move.
+        const path = curve(painAt, spots[seen.indexOf(m)] ?? m.a, middle);
+        const d = path.slice(0, k ? Math.ceil((1 - (1 - k) ** 2) * (path.length - 1)) + 1 : 0).map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('');
+        for (const kind of ['halo', 'line']) node<SVGElement>(`${kind}-${id}`)?.setAttribute('d', d);
+      }
       seen.forEach((m, i) => {
         const id = m.step.target.muscleId;
         const { a } = m, s = spots[i]!;
@@ -106,10 +114,10 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
   return (
     <div className="overlay" ref={root}>
       <svg aria-hidden="true">
-        {points.marks.map(({ step: { target }, line }) => (
+        {points.marks.map(({ step: { target }, linked }) => (
           <g key={target.muscleId} data-dim={activeId !== null && activeId !== target.muscleId}>
             <path data-at={`lead-${target.muscleId}`} className={`lead-line lead-${target.role}`} />
-            {line && <><path data-at={`halo-${target.muscleId}`} className="link-halo" /><path data-at={`line-${target.muscleId}`} className="link-line" /></>}
+            {linked && <><path data-at={`halo-${target.muscleId}`} className="link-halo" /><path data-at={`line-${target.muscleId}`} className="link-line" /></>}
           </g>
         ))}
       </svg>

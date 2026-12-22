@@ -91,6 +91,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 /* ---------- body ---------- */
 .stage { position: relative; overflow: hidden; border-radius: 0 28px 28px 0; background: radial-gradient(75% 65% at 50% 42%, var(--stage), var(--stage-low)); }
 .stage-view { position: absolute; inset: 0; --inset-top: 16; --inset-bottom: 72; }
+/* The whole body is slim: it may stand beside the controls instead of above them. */
+[data-screen="pick"] .stage-view { --inset-bottom: 18; }
 .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .stage canvas:focus-visible { outline-offset: -5px; border-radius: 24px; }
 .stage-message { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; }
@@ -103,13 +105,13 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .stage[data-status="ready"] canvas { opacity: 1; transition: opacity .5s; }
 
 .stage-tools { position: absolute; bottom: 14px; left: 14px; display: flex; flex-wrap: wrap; max-width: calc(100% - 28px); border-radius: 22px; background: var(--panel); }
-.stage-tools button { min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 22px; text-align: center; font-size: .9375rem; }
+.stage-tools button { min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 22px; text-align: center; font-size: .9375rem; }
 .stage-tools .icon-button { padding: 0; }
 .stage-tools [aria-expanded="true"] { background: var(--ink); color: var(--on-ink); }
 .depth { position: absolute; left: 14px; bottom: 68px; }
 .depth .segmented-row { background: var(--panel); }
 .depth legend { padding: 2px 12px; border-radius: 12px; background: var(--panel); font-size: .875rem; }
-.legend { position: absolute; top: 16px; left: 22px; right: 22px; display: grid; gap: 4px; font-size: .875rem; pointer-events: none; }
+.legend { position: absolute; top: 16px; left: 22px; display: grid; gap: 4px; font-size: .875rem; pointer-events: none; }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .key { width: 14px; height: 14px; flex: none; }
 .key-pain { border: 4px solid var(--mark-pain); border-radius: 50%; }
@@ -121,6 +123,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .tip[data-on="true"] { opacity: 1; }
 .tip > div { position: absolute; bottom: 14px; left: 0; translate: -50% 0; width: max-content; max-width: 260px; padding: 8px 14px; border-radius: 12px; background: var(--ink); color: var(--on-ink); font-size: .875rem; line-height: 1.4; }
 .tip strong, .tip span { display: block; }
+.tip strong { font-size: 1.0625rem; }
 
 .overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .overlay svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -326,7 +329,11 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
   .app[data-screen="pick"] .layout { grid-template-rows: 58% minmax(0, 1fr); }
   .app[data-tall="true"] .layout { grid-template-rows: 22% minmax(0, 1fr); }
   .stage { border-radius: 0; }
-  .stage-view { --inset-top: 8; --inset-bottom: 80; }
+  .stage-view, [data-screen="pick"] .stage-view { --inset-top: 8; --inset-bottom: 78; }
+  /* With numbers on it the body needs the height, so the controls stand at its side. */
+  .app:is([data-screen="plan"], [data-screen="method"]) .stage-view { --inset-top: 12; --inset-bottom: 34; }
+  .app:is([data-screen="plan"], [data-screen="method"]) .stage-tools { flex-direction: column; flex-wrap: nowrap; left: auto; right: 8px; top: 8px; bottom: auto; }
+  .app:is([data-screen="plan"], [data-screen="method"]) .stage-tools button { min-height: 44px; padding: 0 4px; font-size: .875rem; }
   .app[data-tall="true"] .stage-view { --inset-top: 6; --inset-bottom: 26; }
   .panel { position: relative; z-index: 1; margin-top: -20px; border-radius: 22px 22px 0 0; background: var(--panel); }
   .guide, .video { padding: 4px 18px 24px; }
@@ -337,7 +344,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
   .stage-tools button { padding: 0 11px; }
   .depth { left: 8px; bottom: 78px; }
   .depth legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .legend { top: 8px; left: 12px; right: 12px; gap: 0; font-size: .8125rem; }
+  .legend { top: 8px; left: 12px; gap: 0; font-size: .8125rem; }
   .legend li { gap: 5px; }
   .guide-body { font-size: 1.0625rem; }
   .steps li { font-size: 1.125rem; }

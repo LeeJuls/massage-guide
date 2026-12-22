@@ -1,6 +1,6 @@
 import {
-  AmbientLight, Box3, BufferAttribute, CanvasTexture, CatmullRomCurve3, Color, DirectionalLight, FrontSide, HemisphereLight, Mesh,
-  MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, Spherical, Vector2, Vector3,
+  AddEquation, AmbientLight, Box3, BufferAttribute, CanvasTexture, Color, CustomBlending, DirectionalLight, FrontSide, HemisphereLight, Mesh,
+  MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, Spherical, SrcAlphaFactor, Vector2, Vector3, Vector4,
   WebGLRenderer, type Intersection, type Material, type Object3D,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -12,6 +12,7 @@ import { fitDistance, planDirection, viewDirection, type P2, type V3, type ViewN
 import { parseNodeName, type PartKind } from './naming';
 import { readPalette, type Palette } from './palette';
 import { coveringParts } from './peel';
+import { ContactShading } from './shading';
 
 export type Role = 'pain' | 'local' | 'connected';
 export type Depth = 1 | 2 | 3;
@@ -26,16 +27,21 @@ export interface SceneSpec {
   depth: Depth;
   /** `explore`: the layers above `depth` are translucent and the rest can be picked. `explain`: coloured parts are picked first, also through the body. */
   mode: 'explore' | 'explain';
-  /** Shows a pale spine for orientation once the body is translucent. */
-  spine: boolean;
+  /** Vertebrae shown for orientation once the body is translucent: the painful area's own (`core`), and neighbours over which they fade out. */
+  spine: { core: string[]; ends: string[] } | null;
+  /** A painful area that no surface muscle stands for. The skin around these bones is tinted instead. */
+  area: { bones: string[]; side: Side } | null;
   highlights: Highlight[];
   /** Muscle whose method is open: everything else steps back. */
   focus: { id: string; side: Side; view: ViewName } | null;
 }
 
+/** The whole area under the pointer: its muscles, or the skin around these bones where the muscles run on into other areas. */
+export interface Lit { muscles: string[]; bones: string[]; side: Side }
+
 export interface ViewerEvents {
-  /** Returns whether the part under the pointer should light up. */
-  hover: (spot: Spot | null, at: P2) => boolean;
+  /** Returns what should light up under the pointer. */
+  hover: (spot: Spot | null, at: P2) => Lit | null;
   pick: (spot: Spot) => void;
   frame: () => void;
   lost: () => void;
@@ -45,11 +51,11 @@ interface Part extends PartRef { key: string; layer: number; meshes: Mesh[]; box
 interface Pose { target: Vector3; dir: Spherical; dist: number }
 
 const FOV = 26;
-/** The bones that may be seen: a pale row of vertebrae, never a skeleton. */
-const SPINE = /^(atlas-c1|axis-c2|vertebra-[ctl]\d+)$/;
 type Clay = Role | `${Role}-aside` | 'body' | 'spine' | 'hover';
 /** How long a colour takes to rise, and how long the connected muscles wait for the line to set off. */
-const GLOW = { ms: 600, wait: { pain: 0, local: 350, connected: 700 } } as const;
+const GLOW = { ms: 700, wait: { pain: 0, local: 500, connected: 1000, hover: 0 } } as const;
+/** An unhurried turn of the camera. */
+const TURN = 1100;
 const partKey = (kind: PartKind, id: string, side: Side) => `${kind}:${id}:${side}`;
 const v3 = (v: Vector3): V3 => [v.x, v.y, v.z];
 
@@ -71,10 +77,17 @@ export class Viewer {
   private readonly abort = new AbortController();
   private palette: Palette;
   private floor: Mesh | null = null;
-  private spec: SceneSpec = { depth: 1, mode: 'explore', spine: false, highlights: [], focus: null };
-  private readonly glow = new Map<Role, { start: number; level: number }>();
+  private spec: SceneSpec = { depth: 1, mode: 'explore', spine: null, area: null, highlights: [], focus: null };
+  private readonly glow = new Map<Role | 'hover', { start: number; level: number; ms: number }>();
+  /** Shared by every material: soft patches of colour on the skin. 0 is the area under the pointer, 1 and 2 the painful area, once for each side. */
+  private readonly patch = { centre: { value: [0, 1, 2].map(() => new Vector3()) }, half: { value: [0, 1, 2].map(() => new Vector3(1, 1, 1)) }, tint: { value: [0, 1, 2].map(() => new Color()) }, amount: { value: [0, 0, 0] }, spine: { value: new Vector4() }, on: [false, false, false] };
+  private readonly shading: ContactShading;
+  /** Switched off for good where a frame takes too long. */
+  private shaded = true;
+  private slow = 0;
+  private last = 0;
   private inside = false;
-  private hovered: Part | null = null;
+  private lit: Lit | null = null;
   private pointer: { x: number; y: number; moved: boolean; id: number } | null = null;
   private pendingHover: P2 | null = null;
   private tween: { from: Pose; to: Pose; start: number; ms: number } | null = null;
@@ -89,10 +102,11 @@ export class Viewer {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setClearAlpha(0);
     this.palette = readPalette(host);
+    this.shading = new ContactShading(this.renderer);
     const { sky, key, fill, base } = this.lights;
     // Key and fill travel with the camera: the side being looked at is always readable.
-    key.position.set(-1.6, 2.2, 3);
-    fill.position.set(2.4, 0.2, 1.2);
+    key.position.set(-1.9, 2.8, 2.6);
+    fill.position.set(2.6, 0.4, 1.6);
     this.camera.add(key, fill);
     this.scene.add(this.camera, sky, base);
     this.applyPaletteToLights();
@@ -187,10 +201,10 @@ export class Viewer {
     const { sky, key, fill, base } = this.lights;
     const { light, ground } = this.palette;
     // One large soft light from above, a weaker one from the side: the relief shows in the shading, not in shine.
-    sky.color.copy(light); sky.groundColor.copy(ground); sky.intensity = 1.5;
-    base.color.copy(light); base.intensity = 0.25;
-    key.color.copy(light); key.intensity = 1.45;
-    fill.color.copy(light); fill.intensity = 0.35;
+    sky.color.copy(light); sky.groundColor.copy(ground); sky.intensity = 1.75;
+    base.color.copy(light); base.intensity = 0.42;
+    key.color.copy(light); key.intensity = 1.15;
+    fill.color.copy(light); fill.intensity = 0.3;
   }
 
   /** The two sides of a paired muscle, or the single midline part, that a reference stands for. */
@@ -210,13 +224,18 @@ export class Viewer {
       for (const h of spec.highlights) if (h.role === role) for (const p of this.resolve(h.kind, h.id, h.side)) { roles.set(p.key, role); if (!spec.focus) show([p], h.view); }
     const focused = spec.focus ? this.resolve('muscle', spec.focus.id, spec.focus.side) : [];
     if (spec.focus) show(focused, spec.focus.view);
+    if (spec.area) roles.set('area', 'pain');
     this.warm(new Set(roles.values()));
 
     // As soon as something lies under the surface, the whole body becomes a translucent shell around it. Nothing is taken away.
     const covering = coveringParts([...this.parts.values()].map((p) => ({ key: p.key, layer: p.kind === 'bone' ? 9 : p.layer, min: v3(p.box.min), max: v3(p.box.max) })), shown);
     const deeper = spec.mode === 'explore' && spec.depth > 1;
     this.inside = deeper || covering.size > 0;
-    const spine = this.inside && (spec.spine || (deeper && spec.depth === 3));
+    const spine = new Set(this.inside && spec.spine ? [...spec.spine.core, ...spec.spine.ends] : []);
+    this.fadeSpine();
+    this.placePatch(1, spec.area?.bones ?? [], spec.area?.side === 'R' ? 'R' : 'L');
+    this.placePatch(2, spec.area?.side === 'C' ? spec.area.bones : [], 'R');
+    const lit = new Set(this.lit && !this.lit.bones.length ? this.lit.muscles.flatMap((id) => this.resolve('muscle', id, this.lit!.side)) : []);
     // Seen from below, the rest of the body would loom behind the feet.
     this.renderer.clippingPlanes = spec.focus?.view === 'bottom' ? [new Plane(new Vector3(0, -1, 0), 0.42)] : [];
 
@@ -225,14 +244,44 @@ export class Viewer {
       const aside = spec.focus !== null && !focused.includes(p);
       const solid = deeper && p.layer >= spec.depth;
       let name: string | null;
-      if (p.kind === 'bone') name = role ?? (spine && SPINE.test(p.id) ? 'spine' : null);
+      if (p.kind === 'bone') name = role ?? (spine.has(p.id) ? 'spine' : null);
       else if (role) name = `${role}${aside ? '-aside' : ''}${this.inside && (aside || covering.has(p.key)) ? '-shell' : ''}`;
-      else name = `${p === this.hovered ? 'hover' : 'body'}${this.inside && !solid ? '-shell' : ''}`;
+      else name = `${lit.has(p) ? 'hover' : 'body'}${this.inside && !solid ? '-shell' : ''}`;
       for (const m of p.meshes) this.dress(m, name);
     }
     // The bones and soft parts without a name stay hidden: this is a mannequin, not a dissection.
     for (const { id, mesh } of this.context) this.dress(mesh, id === 'mannequin' ? (this.inside ? 'body-shell' : 'body') : null);
     this.request();
+  }
+
+  /** Lays a soft patch over the skin around the given bones. */
+  private placePatch(i: 0 | 1 | 2, bones: readonly string[], side: Side): void {
+    const box = this.areaBox(bones, side);
+    this.patch.on[i] = !box.isEmpty();
+    this.tint(i ? 'pain' : 'hover');
+    if (box.isEmpty()) return;
+    box.getCenter(this.patch.centre.value[i]!);
+    box.getSize(this.patch.half.value[i]!).multiplyScalar(0.5);
+  }
+
+  private areaBox(bones: readonly string[], side: Side): Box3 {
+    const box = this.boxOf(bones.map((id) => ({ kind: 'bone', id, side })));
+    if (box.isEmpty()) return box;
+    // Along the spine the area is as wide as the back; a single bone, such as the kneecap, only has a rim.
+    if (bones[0]!.startsWith('vertebra-') || bones.length > 1) { box.min.x = -0.12; box.max.x = 0.12; box.min.y -= 0.02; box.max.y += 0.02; box.min.z -= 0.12; box.max.z = (box.min.z + 0.12 + box.max.z) / 2 + 0.02; }
+    else box.expandByScalar(0.035);
+    return box;
+  }
+
+  private fadeSpine(): void {
+    const { spine } = this.spec;
+    const range = (ids: readonly string[]) => this.boxOf(ids.map((id) => ({ kind: 'bone', id, side: 'C' })));
+    const core = range(spine?.core ?? []);
+    if (core.isEmpty()) return;
+    const all = core.clone().union(range(spine!.ends));
+    // Where the row has no neighbour to fade over, it fades within its own last bone.
+    const step = 0.03;
+    this.patch.spine.value.set(all.min.y, Math.max(core.min.y, all.min.y + step), Math.min(core.max.y, all.max.y - step), all.max.y);
   }
 
   private dress(mesh: Mesh, name: string | null): void {
@@ -258,23 +307,40 @@ export class Viewer {
   private clay(name: string): MeshStandardMaterial {
     const shell = name.endsWith('-shell');
     const base = name.replace('-shell', '') as Clay;
+    const spine = base === 'spine';
     const m = new MeshStandardMaterial({ color: this.colour(base), roughness: 0.92, metalness: 0, side: FrontSide });
     if (shell) Object.assign(m, { transparent: true, opacity: base === 'body' ? 0.34 : 0.55, depthWrite: false });
+    // Drawn before the shell although it is translucent, so it must blend without counting as transparent.
+    if (spine) Object.assign(m, { blending: CustomBlending, blendEquation: AddEquation, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor });
     // Surfaces that turn away darken softly, which draws the grooves between muscles. On the shell they also become denser, like frosted glass.
     m.onBeforeCompile = (s) => {
-      s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
-        float turned = 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) );
-        outgoingLight *= 1.0 - 0.38 * pow( turned, 2.0 );
-        ${shell ? 'diffuseColor.a = mix( diffuseColor.a, 0.82, pow( turned, 1.8 ) );' : ''}
-        #include <opaque_fragment>`);
+      const { centre, half, tint, amount, spine: row } = this.patch;
+      Object.assign(s.uniforms, { patchCentre: centre, patchHalf: half, patchTint: tint, patchAmount: amount, spineRow: row });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWorld; uniform vec3 patchCentre[3], patchHalf[3], patchTint[3]; uniform float patchAmount[3]; uniform vec4 spineRow;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          float patched = 0.0;
+          for ( int i = 0; i < 3; i ++ ) {
+            vec3 q = abs( vWorld - patchCentre[ i ] ) / patchHalf[ i ];
+            float k = patchAmount[ i ] * ( 1.0 - smoothstep( 0.45, 1.05, pow( q.x * q.x * q.x + q.y * q.y * q.y + q.z * q.z * q.z, 0.3333 ) ) );
+            ${spine ? '' : 'diffuseColor.rgb = mix( diffuseColor.rgb, patchTint[ i ], k ); patched = max( patched, k );'}
+          }`)
+        .replace('#include <opaque_fragment>', `
+          float turned = 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) );
+          outgoingLight *= 1.0 - ${spine ? '0.15' : '0.3'} * pow( turned, 2.0 );
+          ${shell ? 'diffuseColor.a = max( mix( diffuseColor.a, 0.82, pow( turned, 1.8 ) ), 0.6 * patched );' : ''}
+          ${spine ? 'diffuseColor.a = 0.62 * smoothstep( spineRow.x, spineRow.y, vWorld.y ) * ( 1.0 - smoothstep( spineRow.z, spineRow.w, vWorld.y ) );' : ''}
+          #include <opaque_fragment>`);
     };
-    m.customProgramCacheKey = () => (shell ? 'shell' : 'clay');
+    m.customProgramCacheKey = () => (shell ? 'shell' : spine ? 'spine' : 'clay');
     return m;
   }
 
   private colour(base: Clay): Color {
     const { palette } = this;
-    if (base === 'hover') return palette.body.clone().lerp(palette.pain, 0.45);
+    if (base === 'hover') return palette.body.clone().lerp(palette.pain, 0.42 * (this.glow.get('hover')?.level ?? 1));
     if (base === 'body' || base === 'spine') return palette[base].clone();
     const role = base.replace('-aside', '') as Role;
     return palette.body.clone().lerp(palette[role], (this.glow.get(role)?.level ?? 1) * (base === role ? 1 : 0.4));
@@ -282,30 +348,39 @@ export class Viewer {
 
   /** Colours that were not there before rise slowly out of the grey. */
   private warm(roles: ReadonlySet<Role>): void {
-    for (const role of [...this.glow.keys()]) if (!roles.has(role)) this.glow.delete(role);
-    const wait = this.spec.mode === 'explain' ? GLOW.wait : { pain: 0, local: 0, connected: 0 };
-    for (const role of roles) if (!this.glow.has(role)) { this.glow.set(role, { start: performance.now() + wait[role], level: this.reduceMotion.matches ? 1 : 0 }); this.tint(role); }
+    for (const role of [...this.glow.keys()]) if (role !== 'hover' && !roles.has(role)) this.glow.delete(role);
+    for (const role of roles) if (!this.glow.has(role)) this.rise(role, GLOW.ms, this.spec.mode === 'explain' ? GLOW.wait[role] : 0);
   }
 
-  private tint(role: Role): void {
-    for (const base of [role, `${role}-aside`] as const) for (const end of ['', '-shell'])
+  private rise(what: Role | 'hover', ms: number, wait = 0): void {
+    this.glow.set(what, { start: performance.now() + wait, level: this.reduceMotion.matches ? 1 : 0, ms });
+    this.tint(what);
+  }
+
+  private tint(role: Role | 'hover'): void {
+    const level = this.glow.get(role)?.level ?? 0;
+    for (const i of role === 'hover' ? [0] : role === 'pain' ? [1, 2] : []) {
+      this.patch.tint.value[i]!.copy(this.palette.pain);
+      this.patch.amount.value[i] = this.patch.on[i] ? (i ? 0.8 : 0.42) * level : 0;
+    }
+    for (const base of role === 'hover' ? ([role] as const) : ([role, `${role}-aside`] as const)) for (const end of ['', '-shell'])
       (this.materials.get(base + end) as MeshStandardMaterial | undefined)?.color.copy(this.colour(base));
   }
 
   // ---------- camera ----------
 
   view(name: ViewName, side: Side = 'L'): void {
-    this.go(() => this.frameBox(this.body, viewDirection(name, side), 1.08));
+    this.go(() => this.frameBox(this.body, viewDirection(name, side), 1.02));
   }
 
   home(animate = true): void {
-    this.go(() => this.frameBox(this.body, [0.22, 0.02, 1], 1.08), animate);
+    this.go(() => this.frameBox(this.body, [0.22, 0.02, 1], 1.02), animate);
   }
 
   /** Shows the painful spot together with all its targets. */
   framePlan(pain: ViewName, targets: readonly ViewName[], side: Side, around = 0.06): void {
     this.go(() => {
-      const box = this.boxOf(this.spec.highlights);
+      const box = this.boxOf(this.spec.highlights).union(this.areaBox(this.spec.area?.bones ?? [], this.spec.area?.side ?? 'C'));
       if (box.isEmpty()) return null;
       box.expandByScalar(around);
       return this.frameBox(box, planDirection(pain, targets, side), 1.12);
@@ -358,7 +433,7 @@ export class Viewer {
     const from: Pose = { target: this.controls.target.clone(), dist: offset.length(), dir: new Spherical().setFromVector3(offset) };
     // Turn the short way round.
     from.dir.theta = to.dir.theta + ((((from.dir.theta - to.dir.theta) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
-    this.tween = { from, to, start: performance.now(), ms: 650 };
+    this.tween = { from, to, start: performance.now(), ms: TURN };
     this.request();
   }
 
@@ -403,16 +478,6 @@ export class Viewer {
   }
 
   anchorAt(p: V3): Vector3 { return new Vector3(...p); }
-
-  /** An arc from `a` to `b` that swings clear of the body, as points in space. */
-  arc(a: Vector3, b: Vector3, segments = 28): Vector3[] {
-    const mid = a.clone().add(b).multiplyScalar(0.5);
-    const axis = new Vector3(this.body.getCenter(new Vector3()).x, mid.y, 0);
-    const out = mid.clone().sub(axis).setY(0);
-    if (out.length() < 0.03) out.copy(this.camera.position).sub(mid).setY(0);
-    mid.add(out.normalize().multiplyScalar(0.07 + a.distanceTo(b) * 0.3));
-    return new CatmullRomCurve3([a, mid, b], false, 'centripetal').getPoints(segments);
-  }
 
   /** Canvas position of a point, in CSS pixels, and whether it faces the viewer. */
   project(p: Vector3): P2 & { facing: boolean } {
@@ -490,9 +555,13 @@ export class Viewer {
 
   private setHover(hit: { part: Part | null; spot: Spot } | null, at: P2): void {
     const lit = this.on.hover(hit?.spot ?? null, at);
-    const part = lit ? (hit?.part ?? null) : null;
-    this.canvas.style.cursor = hit ? 'pointer' : '';
-    if (part !== this.hovered) { this.hovered = part; this.paint(); }
+    this.canvas.style.cursor = lit ? 'pointer' : '';
+    if (JSON.stringify(lit) === JSON.stringify(this.lit)) return;
+    this.lit = lit;
+    this.glow.delete('hover');
+    this.placePatch(0, lit?.bones ?? [], lit?.side ?? 'C');
+    if (lit) this.rise('hover', 260);
+    this.paint();
   }
 
   // ---------- frames ----------
@@ -507,13 +576,13 @@ export class Viewer {
     if (this.tween) {
       const { from, to, start, ms } = this.tween;
       const k = Math.min(1, Math.max(0, (now - start) / ms));
-      const e = 1 - (1 - k) ** 3;
+      const e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
       const mix = (a: number, b: number) => a + (b - a) * e;
       this.apply({ target: from.target.clone().lerp(to.target, e), dist: mix(from.dist, to.dist), dir: new Spherical(1, mix(from.dir.phi, to.dir.phi), mix(from.dir.theta, to.dir.theta)) });
       if (k >= 1) this.tween = null;
     }
     for (const [role, g] of this.glow) if (g.level < 1) {
-      const k = Math.min(1, Math.max(0, (now - g.start) / GLOW.ms));
+      const k = Math.min(1, Math.max(0, (now - g.start) / g.ms));
       g.level = k * k * (3 - 2 * k);
       this.tint(role);
       this.request();
@@ -521,8 +590,19 @@ export class Viewer {
     if (this.controls.update()) this.request();
     if (this.pendingHover) { const at = this.pendingHover; this.pendingHover = null; this.camera.updateMatrixWorld(); this.setHover(this.hit(at), at); }
     this.renderer.render(this.scene, this.camera);
+    if (this.shaded && this.parts.size) this.shading.over(this.scene, this.camera, this.floor);
+    this.watchPace(now);
     this.on.frame();
   };
+
+  /** Contact shading is a finish, not a need: a machine that cannot keep up during a camera move does without it. */
+  private watchPace(now: number): void {
+    const gap = now - this.last;
+    this.last = now;
+    if (!this.tween || !this.shaded) return;
+    this.slow = gap > 45 && gap < 1000 ? this.slow + 1 : Math.max(0, this.slow - 1);
+    if (this.slow >= 6) this.shaded = false;
+  }
 
   private resize(): void {
     const w = Math.max(1, this.host.clientWidth);
@@ -530,6 +610,7 @@ export class Viewer {
     this.size = { w, h };
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h, false);
+    this.shading.resize();
     this.camera.aspect = w / h;
     this.readInset();
     this.tween = null;
@@ -553,6 +634,7 @@ export class Viewer {
     this.controls.dispose();
     this.scene.traverse((o) => { if ((o as Mesh).isMesh) (o as Mesh).geometry.dispose(); });
     for (const m of this.materials.values()) m.dispose();
+    this.shading.dispose();
     this.renderer.dispose();
   }
 }
