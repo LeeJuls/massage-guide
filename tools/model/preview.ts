@@ -1,11 +1,12 @@
 /**
  * Renders the packed GLB with three.js in headless Chromium, the way the app will load it.
  *
- *   node tools/model/preview.ts <out.png> [--views front,back,...] [--mode grey|map|anatomy] [--highlight ID] [--width 1600]
+ *   node tools/model/preview.ts <out.png> [--views front,back,...] [--mode grey|map|anatomy|sides] [--highlight ID] [--width 1600]
  *
  * grey    what a visitor sees: mannequin + muscles, one matte grey
  * map     every muscle id in its own colour, to see what can be picked where
  * anatomy muscles and bones without the mannequin
+ * sides   the body's left muscles blue, right muscles orange
  */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -47,6 +48,8 @@ const VIEWS = {
   hand: [[0.25,0,1], [0.33,0.84,0], 0.28, 0.80], handback: [[-0.25,0,-1], [0.33,0.84,0], 0.28, 0.80],
   foot: [[0.55,0.45,0.7], [0.1,0.07,0.02], 0.36, 1.1], sole: [[0,-1,0], [0,0.04,0.02], 0.36, 1.0],
   neck: [[0.35,0.05,0.93], [0,1.46,0], 0.34, 1.0], axilla: [[0.3,-0.1,0.95], [0.14,1.27,0], 0.4, 0.9],
+  below: [[0,-0.75,0.66], [0,0.84,0], 0.34, 1.0], belowback: [[0,-0.75,-0.66], [0,0.84,0], 0.34, 1.0],
+  knee: [[0.25,0.05,0.97], [0.09,0.50,0], 0.30, 0.9], kneeback: [[0.1,0.05,-1], [0.09,0.50,0], 0.30, 0.9],
 };
 const q = ${JSON.stringify({ views, mode, highlight, height })};
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
@@ -69,6 +72,7 @@ gltf.scene.traverse((o) => {
   o.visible = q.mode === 'anatomy' ? !mannequin && o.name !== 'context__soft' : kind === 'muscle' || mannequin;
   let colour = new THREE.Color(0xb9babd);
   if (q.mode === 'map' && kind === 'muscle') colour = colourOf(id);
+  if (q.mode === 'sides' && kind === 'muscle') colour = new THREE.Color({ L: 0x3f7fe0, R: 0xe08a3f, C: 0x55aa55 }[o.userData.side]);
   if (q.highlight && id === q.highlight) colour = new THREE.Color(0x3f7fe0);
   o.material = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.78, metalness: 0 });
 });

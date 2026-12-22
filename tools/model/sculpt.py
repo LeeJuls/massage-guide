@@ -139,23 +139,29 @@ PUBIS_C = sum((b[0] + b[1]) / 2 for b in PUBIS) / len(PUBIS)
 
 
 def cover(p):
-    """1 where the shell must stay a closed skin surface, 0 where muscles show."""
+    """Three weights per point: `skin` (head, hands, feet: the shell stays at skin
+    level), `joint` (knees, elbows: a smooth cap just under the skin, muscles go under
+    it) and `plain` (pelvis: the shell is carried evenly across from the
+    surroundings, muscles go under it).
+    Elsewhere the muscles show."""
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
     # Head: the face starts at the jaw line, the back of the head at the skull base.
     z0 = CHIN_Z - 0.004 + smoothstep(-0.035, 0.035, y) * 0.070
     w = smoothstep(z0 - 0.012, z0 + 0.016, z)
     w = np.maximum(w, 1 - smoothstep(0.012, 0.040, box_distance(p, HAND)))
     w = np.maximum(w, 1 - smoothstep(0.018, 0.050, box_distance(p, FOOT)))
+    skin_w, w = w, np.zeros(len(p))
     for b in PATELLA:
-        c = (b[0] + b[1]) / 2 + np.array([0, 0.020, -0.008])
-        w = np.maximum(w, 1 - smoothstep(0.040, 0.068, np.linalg.norm(p - c, axis=1)))
+        c = (b[0] + b[1]) / 2 + np.array([0, -0.004, -0.010])
+        w = np.maximum(w, 1 - smoothstep(0.042, 0.075, np.linalg.norm((p - c) * np.array([1.0, 0.8, 0.8]), axis=1)))
     for lo, hi in ULNA:
         c = np.array([(lo[0] + hi[0]) / 2, hi[1] - 0.012, hi[2] - 0.020])
         w = np.maximum(w, 1 - smoothstep(0.030, 0.056, np.linalg.norm(p - c, axis=1)))
+    joint_w = w
     # Plain mannequin pelvis (front and underneath only; buttocks stay muscle).
     d = np.linalg.norm((p - (PUBIS_C + np.array([0, -0.02, -0.025]))) * np.array([0.85, 1.0, 1.0]), axis=1)
-    w = np.maximum(w, (1 - smoothstep(0.060, 0.105, d)) * (1 - smoothstep(PUBIS_C[1] + 0.02, PUBIS_C[1] + 0.07, y)))
-    return w
+    plain_w = (1 - smoothstep(0.050, 0.090, d)) * (1 - smoothstep(PUBIS_C[1] + 0.02, PUBIS_C[1] + 0.07, y))
+    return skin_w, joint_w, plain_w
 
 
 # --- objects ---------------------------------------------------------------------
@@ -188,8 +194,8 @@ def egg_hull():
     zs = np.linspace(CHIN_Z + 0.012, 1.63, 9)
     t = (zs - zs[0]) / (zs[-1] - zs[0])
     # a gentle bulge where the face was, so the head is an egg, not a slab
-    ys = chin_front + (top_front - chin_front) * t - 0.009 * np.sin(math.pi * t)
-    bulge = [(x, y + abs(x) * 0.25, z) for x in (-0.022, 0.0, 0.022) for y, z in zip(ys, zs)]
+    ys = chin_front + (top_front - chin_front) * t - 0.014 * np.sin(math.pi * t) ** 0.7
+    bulge = [(x, y + (x * x) * 9.0, z) for x in (-0.034, -0.018, 0.0, 0.018, 0.034) for y, z in zip(ys, zs)]
     bm = bmesh.new()
     for p in pts.tolist() + bulge:
         bm.verts.new(p)
@@ -279,17 +285,20 @@ se = edges_of(st)
 sv = smooth(sv, se, 8)
 head = smoothstep(CHIN_Z - 0.03, CHIN_Z + 0.02, sv[:, 2])
 sv = smooth(sv, se, 40, weight=head)
-sv = smooth(sv, se, 160, lam=0.6, mu=-0.56, weight=smoothstep(CHIN_Z - 0.005, CHIN_Z + 0.035, sv[:, 2]))
+sv = smooth(sv, se, 320, lam=0.6, mu=-0.57, weight=smoothstep(CHIN_Z - 0.005, CHIN_Z + 0.035, sv[:, 2]))
 for c in nipple_points():
     mask = 1 - smoothstep(0.018, 0.034, np.linalg.norm(sv - c, axis=1))
     sv = smooth(sv, se, 250, lam=0.6, mu=0, weight=mask)
 mask = 1 - smoothstep(0.012, 0.030, np.linalg.norm(sv - NAVEL, axis=1))
 sv = smooth(sv, se, 150, lam=0.6, mu=0, weight=mask)
-groin = 1 - smoothstep(0.045, 0.085, np.linalg.norm(sv - (PUBIS_C + np.array([0, -0.035, -0.045])), axis=1))
-sv = smooth(sv, se, 120, lam=0.55, mu=-0.2, weight=groin)
+groin = 1 - smoothstep(0.075, 0.120, np.linalg.norm(sv - (PUBIS_C + np.array([0, -0.040, -0.025])), axis=1))
+sv = smooth(sv, se, 260, lam=0.6, mu=-0.58, weight=groin)
+for x in (-0.163, 0.163):
+    armpit = 1 - smoothstep(0.040, 0.070, np.linalg.norm((sv - np.array([x, 0.010, 1.235])) * np.array([1.4, 0.8, 1.0]), axis=1))
+    sv = smooth(sv, se, 90, lam=0.6, mu=-0.2, weight=armpit)
 sn = vertex_normals(sv, st)
 surface = bvh_of(sv, st)
-sw = cover(sv)
+sw, jw, pw = cover(sv)
 skin_tree = KDTree(len(sv))
 for i, p in enumerate(sv):
     skin_tree.insert(p, i)
@@ -359,7 +368,7 @@ shape = {}
 for name, o in sorted(muscles.items()):
     v, t = arrays(o)
     e = edges_of(t)
-    v = smooth(v, e, 14)
+    v = smooth(v, e, 18)
     shape[name] = (v + vertex_normals(v, t) * 0.0009, t)
 
 # The source has a fat layer under the skin, thick over the buttocks and belly.
@@ -384,58 +393,42 @@ for name, (v, t) in shape.items():
 
 hit = depth_below_skin(bvh_of(*join([shape[n] for n in shape if muscle_id(n) != 'platysma'])), 0.030)
 fill, have = spread(hit, 14)
+# a ray that fell through a gap and found something deep would dent the shell there
+hit[hit > blur(fill, 60) + 0.006] = np.nan
+fill, have = spread(hit, 20)
 # a gap between two muscles is filled shallowly instead of dropping to whatever lies deep below
 need = np.where(have > 0, np.minimum(fill, blur(fill, 40) + 0.0035), 0.0) + 0.0016
-need = np.clip(need, 0, 0.022)
+need = np.clip(need + 0.0006, 0, 0.022)
 # a smooth envelope that stays under every muscle
 delta = need
 for iterations in (24, 10, 4):
     delta = np.maximum(blur(delta, iterations), need)
-delta = np.maximum(blur(delta, 3), need - 0.0006)
-delta = delta * (1 - sw)
+delta = np.maximum(blur(delta, 3), need - 0.0003)
+# joints and pelvis: carried evenly across from the rim of each patch
+level = delta.copy()
+inside = (pw > 0.35) & (sw < 0.5)
+for _ in range(600):
+    level[inside] = neighbour_mean(level, se, count)[inside]
+level = blur(level, 6)
+level = level * (1 - jw) + np.minimum(level, 0.0009) * jw
+delta = level * (1 - sw)
 
-# over the closed parts the muscles go back under the shell
+# over the covered parts the muscles go back under the shell
 for name, (v, t) in shape.items():
-    shape[name] = (keep_inside(v, 0.0006 + 0.0010 * cover(v)), t)
+    skin_w, joint_w, plain_w = cover(v)
+    under = np.array([delta[skin_tree.find(p)[1]] for p in v])
+    tucked = np.maximum(plain_w, smoothstep(0.05, 0.75, joint_w)) * (under + 0.0020)
+    shape[name] = (keep_inside(v, np.maximum(0.0006 + 0.0010 * skin_w, tucked)), t)
 
 
-# --- 4. platysma lies on the shell, under every other muscle ---------------------------
-
-for name in [n for n in shape if muscle_id(n) == 'platysma']:
-    v, t = shape[name]
-    for i, p in enumerate(v):
-        loc, nor, _, _ = surface.find_nearest(p)
-        j = skin_tree.find(loc)[1]
-        v[i] = np.array(loc - nor * (delta[j] - 0.0006))
-    shape[name] = (v, t)
-
-
-# --- 5. footprints of the muscles under closed parts --------------------------------------
+# --- 4. footprints ----------------------------------------------------------------------
 
 muscle_obj_layer = {n: json.loads(o['extras'])['layer'] for n, o in muscles.items()}
 face_centre = sv[st].mean(axis=1)
 face_normal = np.cross(sv[st[:, 1]] - sv[st[:, 0]], sv[st[:, 2]] - sv[st[:, 0]])
 face_normal /= np.maximum(np.linalg.norm(face_normal, axis=1, keepdims=True), 1e-12)
 face_cover = sw[st].mean(axis=1)
-best_key = np.full(len(st), np.inf)
-label = np.full(len(st), -1)
-flush_names = sorted((n for n in shape if muscle_id(n) in FLUSH), key=str)
-for index, name in enumerate(flush_names):
-    v, t = shape[name]
-    tree = bvh_of(v, t)
-    reach = FLUSH[muscle_id(name)]
-    lo, hi = v.min(axis=0) - reach, v.max(axis=0) + reach
-    near = np.all((face_centre > lo) & (face_centre < hi), axis=1) & (face_cover > 0.5)
-    for f in np.flatnonzero(near):
-        n = Vector(face_normal[f])
-        loc, _, _, dist = tree.ray_cast(Vector(face_centre[f]) + n * 0.004, -n, reach + 0.004)
-        if loc is not None:
-            key = muscle_obj_layer[name] + dist  # surface layers win, then the nearer one
-            if key < best_key[f]:
-                best_key[f] = key
-                label[f] = index
 
-# tidy the outlines: every face takes the majority label of the faces around it
 pair = {}
 for f, tri in enumerate(st.tolist()):
     for a, b in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
@@ -445,36 +438,75 @@ for faces in pair.values():
     if len(faces) == 2:
         around[faces[0]].append(faces[1])
         around[faces[1]].append(faces[0])
-for _ in range(3):
-    new = label.copy()
-    for f, adj in enumerate(around):
-        votes = [label[g] for g in adj]
-        for candidate in set(votes):
-            if candidate != label[f] and votes.count(candidate) >= 2 and face_cover[f] > 0.5:
-                new[f] = candidate
-    label = new
 
-for index, name in enumerate(flush_names):
-    faces = st[label == index]
-    if not len(faces):
-        print('SCULPT no footprint for', name)
-        continue
+
+def footprints(names, reach_of, allowed):
+    """Label each allowed surface face with the muscle found under it (-1: none)."""
+    best = np.full(len(st), np.inf)
+    label = np.full(len(st), -1)
+    for index, name in enumerate(names):
+        v, t = shape[name]
+        tree = bvh_of(v, t)
+        reach = reach_of(name)
+        lo, hi = v.min(axis=0) - reach, v.max(axis=0) + reach
+        near = np.all((face_centre > lo) & (face_centre < hi), axis=1) & allowed
+        for f in np.flatnonzero(near):
+            n = Vector(face_normal[f])
+            loc, _, _, dist = tree.ray_cast(Vector(face_centre[f]) + n * 0.004, -n, reach + 0.004)
+            if loc is not None:
+                key = muscle_obj_layer[name] + dist  # surface layers win, then the nearer one
+                if key < best[f]:
+                    best[f] = key
+                    label[f] = index
+    # tidy the outlines: every face takes the majority label of the faces around it
+    for _ in range(4):
+        new = label.copy()
+        for f, adj in enumerate(around):
+            votes = [label[g] for g in adj]
+            for candidate in set(votes):
+                if candidate != label[f] and votes.count(candidate) >= 2 and allowed[f]:
+                    new[f] = candidate
+        label = new
+    return label
+
+
+def patch(faces, positions):
+    """The given faces as their own mesh, with a smoothed outline."""
     used, local = np.unique(faces, return_inverse=True)
-    patch_t = local.reshape(-1, 3)
-    patch_v = sv[used] + sn[used] * 0.0006
-    # smooth the outline
-    directed = np.concatenate([patch_t[:, [0, 1]], patch_t[:, [1, 2]], patch_t[:, [2, 0]]])
+    t = local.reshape(-1, 3)
+    v = positions[used].copy()
+    directed = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
     directed.sort(axis=1)
     uniq, n = np.unique(directed, axis=0, return_counts=True)
     border = uniq[n == 1]
     if len(border):
-        on_border = np.zeros(len(patch_v), dtype=bool)
+        on_border = np.zeros(len(v), dtype=bool)
         on_border[border.ravel()] = True
-        c = degree(border, len(patch_v))
-        for _ in range(6):
-            mean = neighbour_mean(patch_v, border, c)
-            patch_v[on_border] += 0.5 * (mean[on_border] - patch_v[on_border])
-    shape[name] = join([shape[name], (patch_v, patch_t)])
+        c = degree(border, len(v))
+        for _ in range(8):
+            mean = neighbour_mean(v, border, c)
+            v[on_border] += 0.5 * (mean[on_border] - v[on_border])
+    return v, t
+
+
+flush_names = sorted(n for n in shape if muscle_id(n) in FLUSH)
+label = footprints(flush_names, lambda n: FLUSH[muscle_id(n)], face_cover > 0.5)
+for index, name in enumerate(flush_names):
+    faces = st[label == index]
+    if len(faces):
+        shape[name] = join([shape[name], patch(faces, sv + sn * 0.0006)])
+    else:
+        print('SCULPT no footprint for', name)
+
+# The platysma is a paper-thin sheet over the other neck muscles: it becomes a
+# patch just above the shell, so it shows only where nothing else covers the neck.
+platysma = sorted(n for n in shape if muscle_id(n) == 'platysma')
+label = footprints(platysma, lambda n: 0.030, (face_cover < 0.5) & (face_centre[:, 2] < CHIN_Z))
+for index, name in enumerate(platysma):
+    faces = st[label == index]
+    assert len(faces), name
+    shape[name] = patch(faces, sv - sn * (delta - 0.0005)[:, None])
+
 
 # --- 6. write -----------------------------------------------------------------------------
 

@@ -50,7 +50,8 @@ for (const node of source.getRoot().listNodes()) {
 
 /** Allowed surface error in metres and the triangle floor, by what the mesh is. */
 function budget(part: Part): { error: number; floor: number } {
-  if (part.name === 'context__mannequin') return { error: 0.00045, floor: 40_000 };
+  // The head and hands must stay round, so the shell gets a fixed share: the floor decides, not the bound.
+  if (part.name === 'context__mannequin') return { error: 0.0015, floor: 60_000 };
   if (part.extras.kind === 'muscle') return { error: 0.0004, floor: 320 };
   if (part.name === 'context__soft') return { error: 0.0014, floor: 2_000 };
   if (part.name === 'context__bones') return { error: 0.0022, floor: 9_000 };
@@ -60,17 +61,35 @@ function budget(part: Part): { error: number; floor: number } {
 function simplify(part: Part, scale: number): Part {
   const { error, floor } = budget(part);
   const target = Math.min(part.indices.length, floor * 3);
-  const [indices] = MeshoptSimplifier.simplify(part.indices, part.position, 3, target, error * scale, ['ErrorAbsolute']);
+  const shell = part.name === 'context__mannequin';
+  // Even triangles keep the big smooth shell from looking faceted; on muscles they would cost too many.
+  const [indices] = MeshoptSimplifier.simplify(part.indices, part.position, 3, target, shell ? error : error * scale,
+    shell ? ['ErrorAbsolute', 'Regularize'] : ['ErrorAbsolute']);
   const [remap, count] = MeshoptSimplifier.compactMesh(indices);
   const position = new Float32Array(count * 3);
-  const normal = new Float32Array(count * 3);
   for (let old = 0; old < remap.length; old++) {
     const next = remap[old]!;
-    if (next === 0xffffffff) continue;
-    position.set(part.position.subarray(old * 3, old * 3 + 3), next * 3);
-    normal.set(part.normal.subarray(old * 3, old * 3 + 3), next * 3);
+    if (next !== 0xffffffff) position.set(part.position.subarray(old * 3, old * 3 + 3), next * 3);
   }
-  return { ...part, indices, position, normal };
+  return { ...part, indices, position, normal: normals(position, indices) };
+}
+
+/** Area-weighted vertex normals of the simplified surface; the dense ones no longer fit it. */
+function normals(position: Float32Array, indices: Uint32Array): Float32Array {
+  const out = new Float32Array(position.length);
+  const at = (i: number) => position[i]!;
+  for (let f = 0; f < indices.length; f += 3) {
+    const [a, b, c] = [indices[f]! * 3, indices[f + 1]! * 3, indices[f + 2]! * 3];
+    const [ux, uy, uz] = [at(b) - at(a), at(b + 1) - at(a + 1), at(b + 2) - at(a + 2)];
+    const [vx, vy, vz] = [at(c) - at(a), at(c + 1) - at(a + 1), at(c + 2) - at(a + 2)];
+    const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    for (const corner of [a, b, c]) for (let k = 0; k < 3; k++) out[corner + k]! += n[k]!;
+  }
+  for (let v = 0; v < out.length; v += 3) {
+    const length = Math.hypot(out[v]!, out[v + 1]!, out[v + 2]!) || 1;
+    for (let k = 0; k < 3; k++) out[v + k]! /= length;
+  }
+  return out;
 }
 
 // Loosen every error bound together until the whole model fits the triangle budget.
