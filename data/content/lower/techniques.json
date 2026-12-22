@@ -458,8 +458,8 @@
     ],
     "tool": "hand",
     "posture": "sitting",
-    "stepCount": 4,
-    "durationSec": 120,
+    "stepCount": 6,
+    "durationSec": 180,
     "sets": 1,
     "timesPerDay": 1,
     "pressure": [
@@ -477,7 +477,7 @@
       "blood-thinners",
       "varicose-veins",
       "skin-problem",
-      "recent-surgery",
+      "recent-surgery", "osteoporosis",
       "numbness",
       "pregnancy"
     ]
