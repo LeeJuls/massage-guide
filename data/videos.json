@@ -2364,5 +2364,53 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "VVqsavn-1WM",
+    "lang": "ja",
+    "title": "[理学療法士が教える]　脇腹の機能チェック！ 脇腹の機能って？脇腹が固いとテニス肘や膝の痛みの原因に？",
+    "channel": "痛みの専門医チャンネル",
+    "publisherType": "doctor",
+    "muscleIds": [
+      "external-oblique",
+      "internal-oblique"
+    ],
+    "regionIds": [
+      "side-trunk"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "cXsLIiUaNsI",
+    "lang": "ja",
+    "title": "運動習慣のすすめ「からだをほぐすストレッチ～脇腹～」",
+    "channel": "【佐野市公式】SANO-PR-TV",
+    "publisherType": "other",
+    "muscleIds": [
+      "external-oblique",
+      "internal-oblique"
+    ],
+    "regionIds": [
+      "side-trunk"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "jK3n7kZ4FAU",
+    "lang": "ja",
+    "title": "脇腹 をグーッと伸ばして気持ちいい！“ｒ”のストレッチ ｜ kufura  [ クフラ ]",
+    "channel": "kufura",
+    "publisherType": "other",
+    "muscleIds": [
+      "external-oblique",
+      "internal-oblique"
+    ],
+    "regionIds": [
+      "side-trunk"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
