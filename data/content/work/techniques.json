@@ -1,0 +1,213 @@
+[
+  {
+    "id": "w-side-neck",
+    "kind": "stretch",
+    "muscleIds": [
+      "scalenes",
+      "trapezius-upper"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 3,
+    "durationSec": 20,
+    "sets": 1,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      0
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-25780258"
+    ],
+    "cautionIds": [
+      "u-dizzy",
+      "u-neck-vessels",
+      "u-neck-unstable"
+    ]
+  },
+  {
+    "id": "w-blade-squeeze",
+    "kind": "movement",
+    "muscleIds": [
+      "trapezius-middle",
+      "rhomboids"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 3,
+    "durationSec": 30,
+    "sets": 1,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      0
+    ],
+    "grade": "moderate",
+    "sourceIds": [
+      "pmid-23832167",
+      "pmid-39768882"
+    ],
+    "cautionIds": [
+      "w-surgery"
+    ]
+  },
+  {
+    "id": "w-chest-open",
+    "kind": "stretch",
+    "muscleIds": [
+      "pectoralis-major",
+      "deltoid-anterior"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 3,
+    "durationSec": 20,
+    "sets": 1,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      0
+    ],
+    "grade": "expert",
+    "sourceIds": [],
+    "cautionIds": [
+      "u-loose-shoulder",
+      "w-surgery"
+    ]
+  },
+  {
+    "id": "w-back-extension",
+    "kind": "movement",
+    "muscleIds": [
+      "lumbar-erectors",
+      "lumbar-multifidus"
+    ],
+    "tool": "hand",
+    "posture": "standing",
+    "stepCount": 3,
+    "durationSec": 20,
+    "sets": 1,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      0
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-26917938",
+      "pmid-27053155"
+    ],
+    "cautionIds": [
+      "osteoporosis",
+      "pregnancy",
+      "l-balance"
+    ]
+  },
+  {
+    "id": "w-side-bend",
+    "kind": "stretch",
+    "muscleIds": [
+      "quadratus-lumborum",
+      "external-oblique"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 3,
+    "durationSec": 20,
+    "sets": 1,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      0
+    ],
+    "grade": "expert",
+    "sourceIds": [],
+    "cautionIds": [
+      "osteoporosis",
+      "w-surgery",
+      "l-balance"
+    ]
+  },
+  {
+    "id": "w-wrist",
+    "kind": "stretch",
+    "muscleIds": [
+      "wrist-extensors",
+      "wrist-flexors"
+    ],
+    "tool": "hand",
+    "posture": "standing",
+    "stepCount": 4,
+    "durationSec": 30,
+    "sets": 1,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      0
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-16271688",
+      "pmid-32881712"
+    ],
+    "cautionIds": [
+      "w-numb-hand",
+      "w-surgery"
+    ]
+  },
+  {
+    "id": "w-hip-flexor",
+    "kind": "stretch",
+    "muscleIds": [
+      "psoas-major",
+      "rectus-femoris"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 3,
+    "durationSec": 20,
+    "sets": 1,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      0
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-15330693",
+      "pmid-31232167"
+    ],
+    "cautionIds": [
+      "l-balance",
+      "w-surgery"
+    ]
+  },
+  {
+    "id": "w-knee-bend",
+    "kind": "movement",
+    "muscleIds": [
+      "vastus-lateralis",
+      "vastus-medialis",
+      "rectus-femoris"
+    ],
+    "tool": "none",
+    "posture": "standing",
+    "stepCount": 3,
+    "durationSec": 30,
+    "sets": 1,
+    "timesPerDay": 2,
+    "pressure": [
+      0,
+      0
+    ],
+    "grade": "limited",
+    "sourceIds": [
+      "pmid-9009499"
+    ],
+    "cautionIds": [
+      "l-balance",
+      "w-surgery"
+    ]
+  }
+]

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "work-standing",
+    "grade": "moderate",
+    "moves": [
+      {
+        "techniqueId": "w-side-neck",
+        "sides": true
+      },
+      {
+        "techniqueId": "w-blade-squeeze",
+        "sides": false
+      },
+      {
+        "techniqueId": "w-chest-open",
+        "sides": false
+      },
+      {
+        "techniqueId": "w-back-extension",
+        "sides": false
+      },
+      {
+        "techniqueId": "w-side-bend",
+        "sides": true
+      },
+      {
+        "techniqueId": "w-wrist",
+        "sides": true
+      },
+      {
+        "techniqueId": "w-hip-flexor",
+        "sides": true
+      },
+      {
+        "techniqueId": "w-knee-bend",
+        "sides": false
+      }
+    ],
+    "sourceIds": [
+      "pmid-28939263",
+      "pmid-25780258",
+      "pmid-33906239",
+      "pmid-18461255"
+    ],
+    "cautionIds": [
+      "w-surgery",
+      "osteoporosis",
+      "pregnancy",
+      "l-balance",
+      "u-dizzy",
+      "u-neck-vessels",
+      "u-neck-unstable",
+      "u-loose-shoulder",
+      "w-numb-hand"
+    ]
+  }
+]

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "pmid-28939263",
+    "type": "rct",
+    "title": "Effects of stretching exercise training and ergonomic modifications on musculoskeletal discomforts of office workers: a randomized controlled trial",
+    "authors": "Shariat A, Cleland JA, Danaee M et al.",
+    "year": 2018,
+    "venue": "Braz J Phys Ther",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28939263/",
+    "finding": "142 office workers with neck, shoulder and low back pain, 6 months. Stretching lowered pain scores in all three places compared with no treatment; adding ergonomic changes gave no clear extra benefit. The summary does not list the stretches.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "pmid-26917938",
+    "type": "observational",
+    "title": "Can standing back extension exercise improve or prevent low back pain in Japanese care workers?",
+    "authors": "Matsudaira K, Hiroe M, Kikkawa M et al.",
+    "year": 2015,
+    "venue": "J Man Manip Ther",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26917938/",
+    "finding": "Controlled but not randomized, 136 care workers, 1 year. More people who were taught a standing back extension and encouraged as a group improved or prevented low back pain than people who only got a leaflet. The groups also differed in encouragement.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "pmid-27053155",
+    "type": "observational",
+    "title": "A population approach to analyze the effectiveness of a back extension exercise \"One Stretch\" in patients with low back pain: A replication study",
+    "authors": "Tonosu J, Matsudaira K, Oka H et al.",
+    "year": 2016,
+    "venue": "J Orthop Sci",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/27053155/",
+    "finding": "Controlled but not randomized, 167 care workers, 1 year. Repeats the earlier result: with standing back extension and group encouragement, more improved or prevented low back pain and fewer had disabling pain.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "pmid-33906239",
+    "type": "rct",
+    "title": "Effects of an active break and postural shift intervention on preventing neck and low-back pain among high-risk office workers: a 3-arm cluster-randomized controlled trial",
+    "authors": "Waongenngarm P, van der Beek AJ, Akkarakittichoke N et al.",
+    "year": 2021,
+    "venue": "Scand J Work Environ Health",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33906239/",
+    "finding": "193 healthy office workers at high risk, 6 months. New neck pain in 17% with active breaks and 44% of controls; new low back pain in 9% and 33%. Breaks from sitting were tested, not stretches.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "pmid-18461255",
+    "type": "systematic-review",
+    "title": "Stretching to reduce work-related musculoskeletal disorders: a systematic review",
+    "authors": "da Costa BR, Vieira ER",
+    "year": 2008,
+    "venue": "J Rehabil Med",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/18461255/",
+    "finding": "7 studies of stretching to prevent work-related disorders. Mixed findings with some benefit; study quality was low. Warns that stretching alone may hide the cause of a problem and that poorly done stretches can injure.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "pmid-9009499",
+    "type": "mechanistic",
+    "title": "Swell-preventing effect of intermittent exercise on lower leg during standing work",
+    "authors": "Uda S, Seo A, Yoshinaga F",
+    "year": 1997,
+    "venue": "Ind Health",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/9009499/",
+    "finding": "13 healthy men standing for one hour with one minute of exercise every ten minutes. The lower leg swelled in all conditions, least with knee bends and most with heel raises, which also brought the most complaints. No comparison without exercise in the summary.",
+    "checkedOn": "2026-12-23"
+  }
+]
