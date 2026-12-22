@@ -1,24 +1,60 @@
-import { expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
 import { initial, reduce, screenOf, type Action, type State } from '../../src/app/state';
-import type { Guide } from '../../src/domain/schema';
+import { warningSigns } from '../../src/domain/plan';
+import { PAIN_TYPES, type Guide, type RedFlag } from '../../src/domain/schema';
 
 const guide = { regionId: 'low-back', targets: [], redFlagIds: [] } as unknown as Guide;
 const run = (...actions: Action[]): State => actions.reduce(reduce, initial);
 const pick: Action = { type: 'pick', pick: { regionId: 'low-back', side: 'L', part: { kind: 'bone', id: 'vertebra-l3' }, point: [0, 1, 0] } };
 const sharp: Action = { type: 'pain', pain: 'sharp' };
+const ache: Action = { type: 'pain', pain: 'ache' };
+const clear: Action = { type: 'clear' };
 
-it('walks pick, pain, plan, method and back', () => {
+it('walks pick, pain, warning signs, plan, method and back', () => {
   expect(screenOf(initial, undefined)).toBe('pick');
   expect(screenOf(run(pick), guide)).toBe('pain');
-  expect(screenOf(run(pick, { type: 'pain', pain: 'ache' }), guide)).toBe('plan');
-  expect(screenOf(run(pick, { type: 'pain', pain: 'ache' }, { type: 'open', muscleId: 'a' }), guide)).toBe('method');
-  expect(screenOf(run(pick, { type: 'pain', pain: 'ache' }, { type: 'open', muscleId: 'a' }, { type: 'close' }), guide)).toBe('plan');
+  expect(screenOf(run(pick, ache), guide)).toBe('safety');
+  expect(screenOf(run(pick, ache, clear), guide)).toBe('plan');
+  expect(screenOf(run(pick, ache, clear, { type: 'open', muscleId: 'a' }), guide)).toBe('method');
+  expect(screenOf(run(pick, ache, clear, { type: 'open', muscleId: 'a' }, { type: 'close' }), guide)).toBe('plan');
 });
 
-it('never reaches guidance for sharp or radiating pain before the check is passed', () => {
-  expect(screenOf(run(pick, sharp), guide)).toBe('safety');
-  expect(screenOf(run(pick, sharp, { type: 'open', muscleId: 'a' }), guide)).toBe('safety');
-  expect(screenOf(run(pick, sharp, { type: 'clear' }), guide)).toBe('plan');
+describe('no area and no kind of pain reaches guidance without passing the check', () => {
+  const read = <T>(name: string): T[] => ['upper', 'lower'].flatMap((part) => {
+    const file = new URL(`../../data/content/${part}/${name}.json`, import.meta.url);
+    return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as T[]) : [];
+  });
+  const guides = read<Guide>('guides');
+  const flags = new Map(read<RedFlag>('redflags').map((f) => [f.id, f]));
+  const guidance = (s: State, g: Guide) => ['plan', 'method'].includes(screenOf(s, g));
+
+  it('covers every area', () => {
+    const regions = JSON.parse(readFileSync(new URL('../../data/regions.json', import.meta.url), 'utf8')) as { id: string }[];
+    expect(guides.map((g) => g.regionId).sort()).toEqual(regions.map((r) => r.id).sort());
+  });
+  it.each(guides.map((g) => [g.regionId, g] as const))('%s', (regionId, g) => {
+    expect(warningSigns(g, flags)).toHaveLength(g.redFlagIds.length);
+    for (const pain of PAIN_TYPES) {
+      const asked = run({ type: 'pick', pick: { regionId, side: 'C' } }, { type: 'pain', pain });
+      expect(screenOf(asked, g)).toBe('safety');
+      expect(screenOf(reduce(asked, clear), g)).toBe('plan');
+    }
+  });
+  it('whatever else is done, in any order', () => {
+    const others: Action[] = [pick, { type: 'side', side: 'R' }, ...PAIN_TYPES.map((pain): Action => ({ type: 'pain', pain })), { type: 'stop', redFlagId: 'x' }, { type: 'undoStop' }, { type: 'open', muscleId: 'a' }, { type: 'close' }, { type: 'changePain' }, { type: 'restart' }];
+    // Every state reachable without "none of these", also after an earlier area was cleared and left.
+    const seen = new Map<string, State>();
+    const queue = [initial, reduce(run(pick, ache, clear), pick), reduce(run(pick, ache, clear), { type: 'side', side: 'R' }), reduce(run(pick, ache, clear), { type: 'stop', redFlagId: 'x' })];
+    for (let s = queue.pop(); s; s = queue.pop()) {
+      const key = JSON.stringify(s);
+      if (seen.has(key)) continue;
+      seen.set(key, s);
+      queue.push(...others.map((a) => reduce(s!, a)));
+    }
+    expect(seen.size).toBeGreaterThan(20);
+    expect([...seen.values()].filter((s) => guidance(s, guide))).toEqual([]);
+  });
 });
 
 it('replaces guidance as soon as one warning sign is chosen, also from the plan', () => {
@@ -29,10 +65,17 @@ it('replaces guidance as soon as one warning sign is chosen, also from the plan'
   }
 });
 
-it('asks the warning signs again after the side, the pain or the place changes', () => {
-  const cleared = run(pick, sharp, { type: 'clear' });
-  for (const a of [{ type: 'side', side: 'R' }, sharp, pick] as Action[]) expect(reduce(cleared, a).safety).toBe('open');
+it('asks again after the side or the place changes, but not after only the pain changes', () => {
+  const cleared = run(pick, sharp, clear);
+  for (const a of [{ type: 'side', side: 'R' }, pick] as Action[]) expect(reduce(cleared, a).safety).toBe('open');
+  expect(screenOf(reduce(cleared, ache), guide)).toBe('plan');
+  expect(screenOf([{ type: 'changePain' } as Action, ache].reduce(reduce, cleared), guide)).toBe('plan');
   expect(reduce(cleared, { type: 'restart' })).toEqual(initial);
+});
+
+it('does not let a change of pain undo a warning sign', () => {
+  const stopped = run(pick, sharp, clear, { type: 'stop', redFlagId: 'x' });
+  expect(screenOf([{ type: 'changePain' } as Action, ache].reduce(reduce, stopped), guide)).toBe('safety');
 });
 
 it('drops the touched point when the side changes, but keeps the part', () => {

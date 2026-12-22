@@ -2,7 +2,7 @@ import type { Content } from '../../domain/content';
 import { muscleById } from '../../domain/content';
 import type { PlanStep as Step } from '../../domain/plan';
 import { GRADES_BY_STRENGTH } from '../../domain/plan';
-import type { Grade } from '../../domain/schema';
+import type { Grade, Technique } from '../../domain/schema';
 import { useI18n } from '../../i18n/i18n';
 import { BackIcon, NextIcon } from '../../ui/icons';
 import { muscleName, musclePlain, regionName } from '../../ui/names';
@@ -38,6 +38,13 @@ export function MethodStep({ regionId, plan, step, content, onOpen, onClose }: P
         <div><dt>{t('method.often')}</dt><dd>{t('method.oftenValue', { count: tech.timesPerDay })}</dd></div>
       </dl>
 
+      {tech.cautionIds.length > 0 && (
+        <section className="ask-first">
+          <h2>{t('method.cautions')}</h2>
+          <ul className="cautions">{tech.cautionIds.map((id) => <li key={id}>{t(`caution.${id}.text`)}</li>)}</ul>
+        </section>
+      )}
+
       <h2>{t('method.steps')}</h2>
       <p>{key('setup')}</p>
       <ol className="steps">
@@ -45,19 +52,13 @@ export function MethodStep({ regionId, plan, step, content, onOpen, onClose }: P
       </ol>
 
       <Timer key={tech.id + target.muscleId} seconds={tech.durationSec} sets={tech.sets} />
-      <Pressure range={tech.pressure} />
+      <Pressure range={tech.pressure} kind={tech.kind} />
 
       <h2>{t('method.feel')}</h2>
       <p>{key('feel')}</p>
       <h2>{t('method.avoid')}</h2>
       <p>{key('avoid')}</p>
       <p className="stop-line">{t('method.stop')}</p>
-      {tech.cautionIds.length > 0 && (
-        <>
-          <h2>{t('method.cautions')}</h2>
-          <ul className="cautions">{tech.cautionIds.map((id) => <li key={id}>{t(`caution.${id}.text`)}</li>)}</ul>
-        </>
-      )}
 
       <section className="why">
         <h2>{t('why.title')}</h2>
@@ -82,19 +83,17 @@ export function MethodStep({ regionId, plan, step, content, onOpen, onClose }: P
   );
 }
 
-function Pressure({ range: [from, to] }: { range: readonly [number, number] }) {
+function Pressure({ range: [from, to], kind }: { range: readonly [number, number]; kind: Technique['kind'] }) {
   const { t } = useI18n();
-  const value = to === 0 ? t('method.pressureNone') : from === to ? t('method.pressureOne', { to }) : t('method.pressureValue', { from, to });
+  // Nothing is pressed, so there is nothing to rate.
+  if (to === 0) return <p className="pressure-value">{kind === 'massage' ? t('method.pressureNone') : t('method.pressurePull')}</p>;
+  const value = from === to ? t('method.pressureOne', { to }) : t('method.pressureValue', { from, to });
   return (
     <section className="pressure">
       <h2>{t('method.pressure')}</h2>
       <p className="pressure-value">{value}</p>
-      {to > 0 && (
-        <>
-          <ol aria-hidden="true">{Array.from({ length: 11 }, (_, i) => <li key={i} data-on={i >= from && i <= to}>{i}</li>)}</ol>
-          <p className="small">{t('method.pressureHint')}</p>
-        </>
-      )}
+      <ol aria-hidden="true">{Array.from({ length: 11 }, (_, i) => <li key={i} data-on={i >= from && i <= to}>{i}</li>)}</ol>
+      <p className="small">{t('method.pressureHint')}</p>
     </section>
   );
 }

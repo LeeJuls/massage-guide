@@ -6,8 +6,8 @@ export type Target = Guide['targets'][number];
 /** Order in which the four choices are shown: mildest first. */
 export const PAIN_ORDER = ['stiff', 'ache', 'sharp', 'radiating'] as const satisfies readonly PainType[];
 
-/** Pain that must pass the warning-sign check before any guidance is shown. */
-export const needsGate = (pain: PainType): boolean => pain === 'sharp' || pain === 'radiating';
+/** Pain for which no video is shown: videos are tagged by muscle, not by how hard they press. */
+export const withholdsVideos = (pain: PainType): boolean => pain === 'sharp' || pain === 'radiating';
 
 export interface PlanStep {
   /** Position in the plan, 1-based. This is the number shown on the body and in the list. */

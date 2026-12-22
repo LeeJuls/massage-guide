@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { loadContent, type Content } from '../domain/content';
-import { buildPlan, matchVideos, needsGate, warningSigns } from '../domain/plan';
+import { buildPlan, matchVideos, warningSigns, withholdsVideos } from '../domain/plan';
 import type { Lang } from '../domain/schema';
 import { Credits } from '../features/about/Credits';
 import { BodyStage, type BodyStatus } from '../features/body/BodyStage';
@@ -36,8 +36,7 @@ export function App() {
   const step = plan.find((s) => s.target.muscleId === state.muscleId);
   const flag = state.redFlagId ? content?.redFlags.get(state.redFlagId) : undefined;
   const guiding = (screen === 'plan' || screen === 'method') && plan.length > 0;
-  // Videos are tagged by muscle, not by how hard they press. For sharp or spreading pain none can be trusted to be gentle enough.
-  const withholdVideos = pain !== null && needsGate(pain);
+  const withholdVideos = pain !== null && withholdsVideos(pain);
   const videos = useMemo(
     () => (guiding && !withholdVideos && content && pick ? matchVideos(content.videos, { lang, regionId: pick.regionId, muscleId: step?.target.muscleId, planMuscleIds: plan.map((s) => s.target.muscleId), localMuscleIds: plan.filter((s) => s.target.role === 'local').map((s) => s.target.muscleId) }) : []),
     [guiding, withholdVideos, content, pick, lang, step, plan],
@@ -97,8 +96,8 @@ export function App() {
               {screen === 'stop' && flag && <StopStep flag={flag} onUndo={() => dispatch({ type: 'undoStop' })} onRestart={() => dispatch({ type: 'restart' })} />}
               {screen === 'plan' && pick && (
                 <PlanStep
-                  regionId={pick.regionId} plan={plan} flags={flags} cleared={state.safety === 'clear'}
-                  onOpen={(muscleId) => dispatch({ type: 'open', muscleId })} onStop={(redFlagId) => dispatch({ type: 'stop', redFlagId })} onClear={() => dispatch({ type: 'clear' })}
+                  regionId={pick.regionId} plan={plan} flags={flags}
+                  onOpen={(muscleId) => dispatch({ type: 'open', muscleId })} onStop={(redFlagId) => dispatch({ type: 'stop', redFlagId })}
                 />
               )}
               {screen === 'method' && pick && step && content && (

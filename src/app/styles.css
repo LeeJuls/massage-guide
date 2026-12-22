@@ -210,16 +210,13 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .stop-body { font-size: 1.125rem; }
 .stop .row { margin-top: 8px; }
 
-.notice { border-radius: 18px; background: var(--alert-wash); }
-.notice summary { display: block; padding: 12px 18px; cursor: pointer; line-height: 1.5; }
+.notice { border-radius: 18px; }
+.notice summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 44px; cursor: pointer; color: var(--ink-soft); }
 .notice summary::-webkit-details-marker { display: none; }
-.notice summary span { display: block; }
-.notice summary b { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.notice[open] { padding-bottom: 18px; }
-.notice > :not(summary) { margin-inline: 18px; }
+.notice summary b { font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.notice[open] { padding: 8px 18px 18px; background: var(--alert-wash); }
 .notice > .flags { margin-block: 12px 16px; background: var(--panel); }
 .notice > .flags + .flags { margin-top: 0; }
-.cleared { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); }
 
 .plan li + li { border-top: 1px solid var(--line); }
 .plan button { display: flex; gap: 16px; width: 100%; padding: 18px 8px; }
@@ -264,6 +261,9 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .pressure li:last-child { border-radius: 0 16px 16px 0; }
 .pressure li[data-on="true"] { background: var(--ink); color: var(--on-ink); font-weight: 700; }
 .stop-line { padding: 12px 18px; border-radius: 16px; background: var(--alert-wash); font-weight: 600; }
+/* Read before the first step, so it stands apart from the running text. */
+.ask-first { margin-top: 18px; padding: 14px 18px 16px; border-radius: 16px; background: var(--alert-wash); }
+.ask-first h2 { margin-top: 0; }
 .cautions { display: grid; gap: 6px; }
 .cautions li { padding-inline-start: 18px; position: relative; }
 .cautions li::before { content: ""; position: absolute; left: 2px; top: .68em; width: 7px; height: 7px; border-radius: 50%; background: var(--alert); }

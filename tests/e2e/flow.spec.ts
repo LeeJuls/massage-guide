@@ -22,6 +22,10 @@ for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) 
       await expectNoOverflow(page);
 
       await page.locator('[data-pain=ache]').click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(s(lang, 'safety.title'));
+      await expect(page.locator('.plan, .video, .body-mark')).toHaveCount(0);
+      await expectNoOverflow(page);
+      await page.getByRole('button', { name: s(lang, 'safety.none') }).click();
       const steps = page.locator('.plan > li');
       await expect(steps).toHaveCount(4);
       const thigh = steps.nth(2);

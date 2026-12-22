@@ -1,4 +1,4 @@
-import { needsGate, type Side } from '../domain/plan';
+import type { Side } from '../domain/plan';
 import type { Guide, PainType } from '../domain/schema';
 
 export interface Pick {
@@ -14,7 +14,10 @@ export interface Pick {
 export interface State {
   pick: Pick | null;
   pain: PainType | null;
-  /** `open`: not answered yet. `clear`: "none of these". `stop`: a warning sign was chosen. */
+  /**
+   * The warning signs of this area. `open`: not answered yet. `clear`: "none of these". `stop`: one was chosen.
+   * They do not depend on the kind of pain, so an answer of "none" outlives a change of pain, and nothing else.
+   */
   safety: 'open' | 'clear' | 'stop';
   redFlagId: string | null;
   /** Muscle whose method is open. */
@@ -40,16 +43,18 @@ export function reduce(s: State, a: Action): State {
     case 'pick': return { ...initial, pick: a.pick };
     // Another side is another body part: the warning signs are asked again.
     case 'side': return s.pick ? { ...s, pick: withSide(s.pick, a.side), safety: 'open', redFlagId: null } : s;
-    case 'pain': return { ...s, pain: a.pain, safety: 'open', redFlagId: null, muscleId: null };
+    case 'pain': return { ...s, pain: a.pain, safety: kept(s), redFlagId: null, muscleId: null };
     case 'clear': return { ...s, safety: 'clear', redFlagId: null };
     case 'stop': return { ...s, safety: 'stop', redFlagId: a.redFlagId, muscleId: null };
     case 'undoStop': return { ...s, safety: 'open', redFlagId: null };
     case 'open': return { ...s, muscleId: a.muscleId };
     case 'close': return { ...s, muscleId: null };
-    case 'changePain': return { ...s, pain: null, safety: 'open', redFlagId: null, muscleId: null };
+    case 'changePain': return { ...s, pain: null, safety: kept(s), redFlagId: null, muscleId: null };
     case 'restart': return initial;
   }
 }
+
+const kept = (s: State): State['safety'] => (s.safety === 'clear' ? 'clear' : 'open');
 
 function withSide(pick: Pick, side: Side): Pick {
   if (side === pick.side) return pick;
@@ -60,12 +65,12 @@ function withSide(pick: Pick, side: Side): Pick {
 
 export type Screen = 'pick' | 'pain' | 'missing' | 'safety' | 'stop' | 'plan' | 'method';
 
-/** The one screen that fits the answers so far. Guidance is never reachable past an unanswered or failed check. */
+/** The one screen that fits the answers so far. No kind of pain in any area reaches guidance past an unanswered or failed check. */
 export function screenOf(s: State, guide: Guide | undefined): Screen {
   if (!s.pick) return 'pick';
   if (!s.pain) return 'pain';
   if (!guide) return 'missing';
   if (s.safety === 'stop') return 'stop';
-  if (needsGate(s.pain) && s.safety !== 'clear') return 'safety';
+  if (s.safety !== 'clear') return 'safety';
   return s.muscleId ? 'method' : 'plan';
 }

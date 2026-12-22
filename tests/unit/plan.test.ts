@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlan, matchVideos, needsGate, warningSigns } from '../../src/domain/plan';
+import { buildPlan, matchVideos, warningSigns, withholdsVideos } from '../../src/domain/plan';
 import type { Guide, RedFlag, Technique, Video } from '../../src/domain/schema';
 
 const target = (muscleId: string, priority: number, painTypes: Guide['targets'][number]['painTypes'], techniqueId = 't'): Guide['targets'][number] => ({
@@ -22,8 +22,8 @@ describe('buildPlan', () => {
   });
 });
 
-it('gates sharp and radiating pain only', () => {
-  expect((['stiff', 'ache', 'sharp', 'radiating'] as const).filter(needsGate)).toEqual(['sharp', 'radiating']);
+it('shows no videos for sharp and radiating pain only', () => {
+  expect((['stiff', 'ache', 'sharp', 'radiating'] as const).filter(withholdsVideos)).toEqual(['sharp', 'radiating']);
 });
 
 it('lists the most pressing warning signs first, drops none, and skips unknown ones', () => {

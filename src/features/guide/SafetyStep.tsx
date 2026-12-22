@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n/i18n';
 import { WarnIcon } from '../../ui/icons';
 
 /** The warning signs, one block per urgency, each headed by what to do. One click on any sign replaces the guidance. */
-export function WarningList({ flags, onStop, onClear }: { flags: readonly RedFlag[]; onStop: (id: string) => void; onClear: () => void }) {
+export function WarningList({ flags, onStop }: { flags: readonly RedFlag[]; onStop: (id: string) => void }) {
   const { t } = useI18n();
   return (
     <>
@@ -18,17 +18,18 @@ export function WarningList({ flags, onStop, onClear }: { flags: readonly RedFla
           </section>
         );
       })}
-      <button type="button" className="primary" onClick={onClear}>{t('safety.none')}</button>
     </>
   );
 }
 
-export function SafetyStep(props: { flags: readonly RedFlag[]; onStop: (id: string) => void; onClear: () => void }) {
+/** Asked once for every area, before any guidance and whatever the pain feels like. */
+export function SafetyStep({ flags, onStop, onClear }: { flags: readonly RedFlag[]; onStop: (id: string) => void; onClear: () => void }) {
   const { t } = useI18n();
   return (
     <>
       <h1 tabIndex={-1} data-heading>{t('safety.title')}</h1>
-      <WarningList {...props} />
+      <WarningList flags={flags} onStop={onStop} />
+      <button type="button" className="primary" onClick={onClear}>{t('safety.none')}</button>
     </>
   );
 }

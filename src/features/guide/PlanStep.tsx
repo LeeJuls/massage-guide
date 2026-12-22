@@ -7,23 +7,24 @@ import { minutes, muscleName, musclePlain, regionName } from '../../ui/names';
 import { StepMark } from '../../ui/StepMark';
 import { WarningList } from './SafetyStep';
 
+/** Areas where new pain can come from the heart or the belly: never advise waiting there. */
+const DOCTOR_SOON = new Set(['chest', 'abdomen']);
+
 interface Props {
   regionId: string;
   plan: readonly Step[];
   flags: readonly RedFlag[];
-  cleared: boolean;
   onOpen: (muscleId: string) => void;
   onStop: (id: string) => void;
-  onClear: () => void;
 }
 
-export function PlanStep({ regionId, plan, flags, cleared, onOpen, onStop, onClear }: Props) {
+export function PlanStep({ regionId, plan, flags, onOpen, onStop }: Props) {
   const { t } = useI18n();
   if (!plan.length) {
     return (
       <>
         <h1 tabIndex={-1} data-heading>{t('plan.none.title')}</h1>
-        <p>{t('plan.none.body')}</p>
+        <p>{DOCTOR_SOON.has(regionId) ? t('plan.none.soon') : t('plan.none.body')}</p>
       </>
     );
   }
@@ -32,12 +33,10 @@ export function PlanStep({ regionId, plan, flags, cleared, onOpen, onStop, onCle
       <h1 tabIndex={-1} data-heading>{t('plan.title')}</h1>
       <p className="lead">{t(`guide.${regionId}.summary`)}</p>
 
-      {cleared ? <p className="cleared"><CheckIcon />{t('safety.cleared')}</p> : flags.length > 0 && (
-        <details className="notice">
-          <summary><span>{t('safety.notice')}</span><b>{t('safety.open')}</b></summary>
-          <WarningList flags={flags} onStop={onStop} onClear={onClear} />
-        </details>
-      )}
+      <details className="notice">
+        <summary><CheckIcon /><span>{t('safety.cleared')}</span> <b>{t('safety.open')}</b></summary>
+        <WarningList flags={flags} onStop={onStop} />
+      </details>
 
       <ol className="plan">
         {plan.map(({ number, target, technique }) => (

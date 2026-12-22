@@ -20,6 +20,12 @@ export async function open(page: Page): Promise<string[]> {
   return errors;
 }
 
+/** Says how it hurts and answers that no warning sign fits. Every kind of pain is asked. */
+export async function feel(page: Page, pain: string): Promise<void> {
+  await page.locator(`[data-pain=${pain}]`).click();
+  await page.locator('[data-screen=safety] .guide .primary').click();
+}
+
 /** Nothing may stick out sideways, and nothing may be cut off inside its own box. */
 export async function expectNoOverflow(page: Page): Promise<void> {
   const bad = await page.evaluate(() => {

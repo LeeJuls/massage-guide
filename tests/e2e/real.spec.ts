@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Guide } from '../../src/domain/schema';
-import { expectNoOverflow, LANGS, LOCALE, open, s, SIZES } from './helpers';
+import { expectNoOverflow, feel, LANGS, LOCALE, open, s, SIZES } from './helpers';
 
 /** The user's own example with the real model, guidance and videos. Skipped, not passed, while those files are missing. */
 const root = new URL('../../', import.meta.url);
@@ -31,6 +31,20 @@ test.describe('pointing at the closed body', () => {
   });
 });
 
+test.describe('no method fits', () => {
+  test.use({ locale: LOCALE.en, viewport: SIZES.desktop });
+  test('chest and belly pain is sent to a doctor soon, never told to wait', async ({ page }) => {
+    await open(page);
+    for (const region of ['chest', 'abdomen']) {
+      await page.locator(`.areas button:text-is("${s('en', `region.${region}.name`)}")`).click();
+      await feel(page, 'sharp');
+      await expect(page.locator('.guide-body')).toContainText(s('en', 'plan.none.soon'));
+      await expect(page.locator('.guide-body')).not.toContainText('few days');
+      await page.locator('.trail button').first().click();
+    }
+  });
+});
+
 for (const [size, viewport] of Object.entries(SIZES)) test.describe(`numbers on the body, ${size}`, () => {
   test.use({ locale: LOCALE.en, viewport, contextOptions: { reducedMotion: 'reduce' } });
   test('never overlap each other or the controls, for any area', async ({ page }) => {
@@ -40,7 +54,7 @@ for (const [size, viewport] of Object.entries(SIZES)) test.describe(`numbers on 
     const bad: string[] = [];
     for (let i = 0, n = await areas.count(); i < n; i++) {
       await areas.nth(i).click();
-      await page.locator('[data-pain=ache]').click();
+      await feel(page, 'ache');
       await expect(page.locator('.guide h1')).toBeFocused();
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
       bad.push(...await page.evaluate(() => {
@@ -65,7 +79,7 @@ for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) 
       const errors = await open(page);
       await page.getByLabel(s(lang, 'pick.search')).fill('L4');
       await page.keyboard.press('Enter');
-      await page.locator('[data-pain=ache]').click();
+      await feel(page, 'ache');
       const plan = guide!.targets.filter((t) => t.painTypes.includes('ache'));
       await expect(page.locator('.plan > li')).toHaveCount(plan.length);
       await expect(page.locator('.body-mark')).toHaveCount(plan.length);
