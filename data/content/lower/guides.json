@@ -77,6 +77,7 @@
       }
     ],
     "redFlagIds": [
+      "l-cauda-equina",
       "l-chest-pain",
       "l-aortic",
       "l-serious-accident",
@@ -97,7 +98,7 @@
         "role": "local",
         "priority": 1,
         "mechanism": "local",
-        "grade": "strong",
+        "grade": "moderate",
         "sourceIds": [
           "pmid-34719942",
           "pmid-32675390",
@@ -213,6 +214,8 @@
       "l-spine-infection",
       "l-cancer-signs",
       "l-kidney",
+      "l-leg-clot",
+      "l-leg-clot-lung",
       "l-not-improving"
     ]
   },
@@ -288,6 +291,8 @@
     ],
     "redFlagIds": [
       "l-acute-belly",
+      "l-testicle-pain",
+      "l-early-pregnancy",
       "l-aortic",
       "l-chest-pain",
       "l-painful-hernia",
@@ -403,7 +408,7 @@
         "role": "connected",
         "priority": 2,
         "mechanism": "synergist",
-        "grade": "moderate",
+        "grade": "limited",
         "sourceIds": [
           "pmid-9989713",
           "pmid-23740671"
@@ -548,6 +553,8 @@
       "l-spine-infection",
       "l-cancer-signs",
       "l-spine-fracture",
+      "l-hip-stress",
+      "l-walking-cramp",
       "l-not-improving"
     ]
   },
@@ -683,6 +690,8 @@
       }
     ],
     "redFlagIds": [
+      "l-cold-leg",
+      "l-hip-fracture",
       "l-leg-clot",
       "l-leg-clot-lung",
       "l-compartment",
@@ -755,6 +764,8 @@
       }
     ],
     "redFlagIds": [
+      "l-cauda-equina",
+      "l-cold-leg",
       "l-leg-clot",
       "l-leg-clot-lung",
       "l-testicle-pain",
@@ -832,12 +843,14 @@
       }
     ],
     "redFlagIds": [
+      "l-cold-leg",
       "l-leg-clot",
       "l-leg-clot-lung",
       "l-hip-fracture",
       "l-hip-stress",
       "l-leg-weakness",
       "l-muscle-tear",
+      "l-cancer-signs",
       "l-not-improving"
     ]
   },
@@ -910,12 +923,14 @@
       }
     ],
     "redFlagIds": [
+      "l-cauda-equina",
+      "l-cold-leg",
       "l-leg-clot",
       "l-leg-clot-lung",
-      "l-cauda-equina",
       "l-muscle-tear",
       "l-leg-weakness",
       "l-cancer-signs",
+      "l-walking-cramp",
       "l-not-improving"
     ]
   },
@@ -1021,12 +1036,15 @@
       }
     ],
     "redFlagIds": [
+      "l-cold-leg",
       "l-hot-joint",
       "l-broken-limb",
       "l-knee-injury",
       "l-leg-clot",
       "l-leg-clot-lung",
       "l-stress-fracture",
+      "l-muscle-tear",
+      "l-cancer-signs",
       "l-not-improving"
     ]
   },
@@ -1105,11 +1123,13 @@
       }
     ],
     "redFlagIds": [
+      "l-cold-leg",
       "l-compartment",
       "l-leg-clot",
       "l-leg-clot-lung",
       "l-stress-fracture",
       "l-foot-drop",
+      "l-cancer-signs",
       "l-not-improving"
     ]
   },
@@ -1173,6 +1193,7 @@
       }
     ],
     "redFlagIds": [
+      "l-cold-leg",
       "l-compartment",
       "l-leg-clot",
       "l-leg-clot-lung",
@@ -1180,6 +1201,7 @@
       "l-ankle-injury",
       "l-foot-drop",
       "l-stress-fracture",
+      "l-cancer-signs",
       "l-not-improving"
     ]
   },
@@ -1262,12 +1284,15 @@
       }
     ],
     "redFlagIds": [
+      "l-cold-leg",
       "l-leg-clot",
       "l-leg-clot-lung",
       "l-compartment",
       "l-muscle-tear",
       "l-stress-fracture",
       "l-leg-cramp-signs",
+      "l-walking-cramp",
+      "l-cancer-signs",
       "l-not-improving"
     ]
   },
@@ -1370,6 +1395,7 @@
       }
     ],
     "redFlagIds": [
+      "l-cold-leg",
       "l-broken-limb",
       "l-ankle-injury",
       "l-diabetic-foot",
@@ -1378,6 +1404,9 @@
       "l-leg-clot",
       "l-leg-clot-lung",
       "l-foot-drop",
+      "l-muscle-tear",
+      "l-walking-cramp",
+      "l-cancer-signs",
       "l-not-improving"
     ]
   }

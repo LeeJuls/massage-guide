@@ -1,5 +1,27 @@
 [
   {
+    "id": "book-msd-acute-limb-ischemia",
+    "type": "textbook",
+    "title": "Acute Limb Ischemia",
+    "authors": "MSD Manual Professional Edition",
+    "year": 2026,
+    "venue": "MSD Manual (year is the year it was read)",
+    "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/peripheral-artery-disorders/acute-limb-ischemia",
+    "finding": "Sudden severe pain, pale skin, coldness, altered or lost feeling and no pulse in a limb. Pain can be stronger than the examination suggests. Outcome is best when it is found early.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "guideline-aaos-achilles-tear",
+    "type": "guideline",
+    "title": "Achilles Tendon Rupture (Tear)",
+    "authors": "American Academy of Orthopaedic Surgeons",
+    "year": 2026,
+    "venue": "AAOS OrthoInfo (page shows no date; year is the year it was read)",
+    "url": "https://www.orthoinfo.org/bodypart/foot-ankle/achilles-tendon-rupture-tear/",
+    "finding": "A popping noise, severe pain and swelling near the heel, trouble walking and being unable to rise onto the toes suggest a torn Achilles tendon.",
+    "checkedOn": "2026-12-23"
+  },
+  {
     "id": "guideline-aaos-cauda-equina",
     "type": "guideline",
     "title": "Cauda Equina Syndrome",
@@ -7,7 +29,7 @@
     "year": 2026,
     "venue": "AAOS OrthoInfo (page shows no date; year is the year it was read)",
     "url": "https://www.orthoinfo.org/bodypart/back/cauda-equina-syndrome/",
-    "finding": "Saddle-area numbness, bladder or bowel trouble and leg weakness need emergency surgery assessment.",
+    "finding": "Saddle-area numbness, bladder or bowel trouble, loss of sexual sensation and leg weakness need emergency surgery assessment.",
     "checkedOn": "2026-12-23"
   },
   {
@@ -19,6 +41,17 @@
     "venue": "AAOS OrthoInfo (page shows no date; year is the year it was read)",
     "url": "https://www.orthoinfo.org/bodypart/kneelower-leg/compartment-syndrome/",
     "finding": "Severe leg pain out of proportion to an injury, a tight full muscle, tingling and later numbness are an emergency.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "guideline-aaos-patellar-tendon-tear",
+    "type": "guideline",
+    "title": "Patellar Tendon Tear",
+    "authors": "American Academy of Orthopaedic Surgeons",
+    "year": 2026,
+    "venue": "AAOS OrthoInfo (page shows no date; year is the year it was read)",
+    "url": "https://www.orthoinfo.org/bodypart/kneelower-leg/patellar-tendon-tear/",
+    "finding": "A tearing or popping feeling, a dent below the kneecap, trouble walking and being unable to straighten the knee suggest a torn tendon.",
     "checkedOn": "2026-12-23"
   },
   {
@@ -88,6 +121,17 @@
     "checkedOn": "2026-12-23"
   },
   {
+    "id": "guideline-nhs-ectopic-pregnancy",
+    "type": "guideline",
+    "title": "Ectopic pregnancy",
+    "authors": "National Health Service (UK)",
+    "year": 2022,
+    "venue": "NHS website",
+    "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/",
+    "finding": "Pain at the tip of the shoulder or low on one side of the belly in someone who could be pregnant needs medical advice right away. Sudden, sharp belly pain with dizziness or fainting is an emergency.",
+    "checkedOn": "2026-12-23"
+  },
+  {
     "id": "guideline-nhs-hernia",
     "type": "guideline",
     "title": "Hernia",
@@ -151,6 +195,17 @@
     "venue": "NHS website",
     "url": "https://www.nhs.uk/conditions/leg-cramps/",
     "finding": "Most cramps are harmless and stretching can help. See a doctor if there is numbness or swelling or a cramp lasts longer than ten minutes.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "guideline-nhs-peripheral-arterial-disease",
+    "type": "guideline",
+    "title": "Peripheral arterial disease (PAD)",
+    "authors": "National Health Service (UK)",
+    "year": 2026,
+    "venue": "NHS website",
+    "url": "https://www.nhs.uk/conditions/peripheral-arterial-disease-pad/",
+    "finding": "Pain in the calves, thighs, feet or bottom when walking that goes away after a few minutes of rest should be seen by a GP. It comes from a poor blood supply to the legs.",
     "checkedOn": "2026-12-23"
   },
   {
@@ -238,7 +293,7 @@
     "year": 2016,
     "venue": "NICE guideline NG59 (first published 2016, updated since)",
     "url": "https://www.nice.org.uk/guidance/ng59/chapter/Recommendations",
-    "finding": "Manual therapy including massage may be considered for low back pain or sciatica only as part of a package that includes exercise. Staying active is advised.",
+    "finding": "Manual therapy including massage may be considered for low back pain or sciatica only as part of a package that includes exercise. Staying active is advised, and a group exercise programme may be considered for low back pain with or without sciatica.",
     "checkedOn": "2026-12-23"
   },
   {
@@ -348,7 +403,18 @@
     "year": 2013,
     "venue": "Cochrane Database Syst Rev",
     "url": "https://pubmed.ncbi.nlm.nih.gov/23740671/",
-    "finding": "Cochrane review with two trials (122 people). Exercise aimed at adductor and trunk muscles may help long-lasting groin pain, but the evidence is low quality.",
+    "finding": "Cochrane review with two trials (122 people). Exercise aimed at adductor and trunk muscles may help long-lasting groin pain, but the evidence is low quality. In the first trial 74% did well with exercise against 29% with passive treatment. A second trial (54 people) found no difference in success between the same exercise and a multi-modal programme of heat, manual therapy and stretching (55% against 54%), and that programme returned athletes to sport about 4.5 weeks sooner.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "pmid-23832167",
+    "type": "rct",
+    "title": "Effect of scapular function training on chronic pain in the neck/shoulder region: a randomized controlled trial",
+    "authors": "Andersen CH, Andersen LL, Zebis MK et al.",
+    "year": 2014,
+    "venue": "J Occup Rehabil",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/23832167/",
+    "finding": "47 office workers with chronic neck and shoulder pain. Ten weeks of shoulder-blade training reduced pain by about 2 points more than control.",
     "checkedOn": "2026-12-23"
   },
   {
@@ -524,7 +590,7 @@
     "year": 2018,
     "venue": "J Orthop Sports Phys Ther",
     "url": "https://pubmed.ncbi.nlm.nih.gov/29034800/",
-    "finding": "14 trials, 673 people with pain around the kneecap. Hip plus knee strengthening reduced pain more than knee strengthening alone.",
+    "finding": "14 trials, 673 people with pain around the kneecap. Hip plus knee strengthening reduced pain more than knee strengthening alone, but without a measurable change in strength, so the reason is not known.",
     "checkedOn": "2026-12-23"
   },
   {
@@ -693,6 +759,17 @@
     "checkedOn": "2026-12-23"
   },
   {
+    "id": "pmid-32202262",
+    "type": "rct",
+    "title": "Effects of Lower Trapezius Strengthening Exercises on Pain, Dysfunction, Posture Alignment, Muscle Thickness and Contraction Rate in Patients with Neck Pain; Randomized Controlled Trial",
+    "authors": "Park SH, Lee MM",
+    "year": 2020,
+    "venue": "Med Sci Monit",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32202262/",
+    "finding": "40 people with neck pain. Adding lower trapezius strengthening improved neck disability and posture more than the comparison; pain fell in both groups.",
+    "checkedOn": "2026-12-23"
+  },
+  {
     "id": "pmid-32426160",
     "type": "systematic-review",
     "title": "Effect of sports massage on performance and recovery: a systematic review and meta-analysis",
@@ -711,7 +788,7 @@
     "year": 2020,
     "venue": "J Back Musculoskelet Rehabil",
     "url": "https://pubmed.ncbi.nlm.nih.gov/32675390/",
-    "finding": "80 people with chronic low back pain and leg nerve pain. Trunk stabilisation exercise with added thoracic mobility exercise gave the larger fall in pain and disability.",
+    "finding": "80 people with chronic low back pain and leg nerve pain. Both groups did trunk stabilisation exercise and both also had laser and TENS. Adding thoracic mobility exercise gave the larger fall in pain and disability. There was no group without trunk exercise, so the trial does not show that trunk exercise itself helped.",
     "checkedOn": "2026-12-23"
   },
   {
@@ -766,7 +843,7 @@
     "year": 2021,
     "venue": "J Orthop Sports Phys Ther",
     "url": "https://pubmed.ncbi.nlm.nih.gov/34719942/",
-    "finding": "US physical therapy guideline (full text read). Exercise, including trunk muscle strengthening and trunk muscle activation, should be used for chronic low back pain and may be used when there is leg pain. Massage or soft tissue work may be used together with other treatments for short-term relief.",
+    "finding": "US physical therapy guideline (full text read). Exercise, including trunk muscle strengthening and trunk muscle activation, should be used for chronic low back pain. The wording is weaker for acute pain (can be used) and for acute or chronic pain with leg pain (may be used). Massage or soft tissue work may be used together with other treatments for short-term relief.",
     "checkedOn": "2026-12-23"
   },
   {
@@ -990,6 +1067,17 @@
     "checkedOn": "2026-12-23"
   },
   {
+    "id": "pmid-38497039",
+    "type": "systematic-review",
+    "title": "Effect of scapular stabilization exercises on subacromial pain (impingement) syndrome: a systematic review and meta-analysis of randomized controlled trials",
+    "authors": "Zhong Z, Zang W, Tang Z et al.",
+    "year": 2024,
+    "venue": "Front Neurol",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38497039/",
+    "finding": "8 trials (387 people) of shoulder-blade stabilization exercise for subacromial pain. Pain and function improved more than with conventional physiotherapy; range of motion did not.",
+    "checkedOn": "2026-12-23"
+  },
+  {
     "id": "pmid-38802553",
     "type": "rct",
     "title": "Assessing muscle energy technique and foam roller self-myofascial release for low back pain management in two-wheeler riders",
@@ -1086,6 +1174,17 @@
     "venue": "Cochrane Database Syst Rev",
     "url": "https://pubmed.ncbi.nlm.nih.gov/39625083/",
     "finding": "Cochrane review of exercise for knee osteoarthritis. Exercise probably improves pain and function in the short term, but the size of the benefit may or may not matter to people.",
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "id": "pmid-40049853",
+    "type": "observational",
+    "title": "Acute Limb Ischemia Interventions",
+    "authors": "Ahmed A, Naeem N, Jain A et al.",
+    "year": 2025,
+    "venue": "Interv Cardiol Clin",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40049853/",
+    "finding": "Clinical review. Sudden loss of blood flow threatens the limb. The diagnosis is mainly clinical: pain, pale skin, no pulse, weakness, altered feeling and coldness. Early treatment saves limbs.",
     "checkedOn": "2026-12-23"
   },
   {

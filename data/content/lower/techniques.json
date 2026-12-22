@@ -25,13 +25,14 @@
       "pmid-26329399"
     ],
     "cautionIds": [
-      "l-spine-bone",
       "blood-thinners",
       "osteoporosis",
       "pregnancy",
       "recent-surgery",
       "skin-problem",
-      "numbness"
+      "numbness",
+      "l-balance",
+      "implant"
     ]
   },
   {
@@ -43,20 +44,24 @@
     ],
     "tool": "none",
     "posture": "wall",
-    "stepCount": 3,
+    "stepCount": 4,
     "durationSec": 60,
     "sets": 2,
-    "timesPerDay": 1,
+    "timesPerDay": 2,
     "pressure": [
       0,
-      3
+      0
     ],
-    "grade": "limited",
+    "grade": "moderate",
     "sourceIds": [
-      "pmid-28425239"
+      "pmid-28425239",
+      "pmid-38497039",
+      "pmid-23832167",
+      "pmid-32202262"
     ],
     "cautionIds": [
-      "recent-surgery"
+      "recent-surgery",
+      "u-loose-shoulder"
     ]
   },
   {
@@ -76,7 +81,7 @@
     "timesPerDay": 1,
     "pressure": [
       0,
-      3
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -84,7 +89,8 @@
     ],
     "cautionIds": [
       "osteoporosis",
-      "recent-surgery"
+      "recent-surgery",
+      "l-joint-replacement"
     ]
   },
   {
@@ -100,16 +106,17 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      4
+      0,
+      0
     ],
     "grade": "limited",
     "sourceIds": [
       "pmid-41035304"
     ],
     "cautionIds": [
-      "l-kneeling",
-      "recent-surgery"
+      "recent-surgery",
+      "l-joint-replacement",
+      "implant"
     ]
   },
   {
@@ -128,8 +135,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      4
+      0,
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -155,7 +162,7 @@
     "timesPerDay": 2,
     "pressure": [
       0,
-      1
+      0
     ],
     "grade": "moderate",
     "sourceIds": [
@@ -182,7 +189,7 @@
     "timesPerDay": 1,
     "pressure": [
       0,
-      3
+      0
     ],
     "grade": "moderate",
     "sourceIds": [
@@ -210,9 +217,9 @@
     "timesPerDay": 2,
     "pressure": [
       0,
-      2
+      0
     ],
-    "grade": "strong",
+    "grade": "moderate",
     "sourceIds": [
       "pmid-34719942",
       "pmid-32675390",
@@ -237,7 +244,7 @@
     "timesPerDay": 1,
     "pressure": [
       0,
-      3
+      0
     ],
     "grade": "expert",
     "sourceIds": [],
@@ -245,7 +252,8 @@
       "l-hernia-belly",
       "pregnancy",
       "osteoporosis",
-      "recent-surgery"
+      "recent-surgery",
+      "implant"
     ]
   },
   {
@@ -265,7 +273,7 @@
     "timesPerDay": 1,
     "pressure": [
       0,
-      3
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -292,8 +300,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      4
+      0,
+      0
     ],
     "grade": "moderate",
     "sourceIds": [
@@ -322,8 +330,8 @@
     "sets": 2,
     "timesPerDay": 1,
     "pressure": [
-      2,
-      5
+      1,
+      4
     ],
     "grade": "limited",
     "sourceIds": [
@@ -332,14 +340,15 @@
     ],
     "cautionIds": [
       "l-leg-clot-signs",
-      "l-sciatic-nerve",
-      "l-knee-back",
       "l-fresh-injury",
       "blood-thinners",
       "varicose-veins",
       "numbness",
       "skin-problem",
-      "recent-surgery"
+      "recent-surgery",
+      "l-joint-replacement",
+      "osteoporosis",
+      "pregnancy"
     ]
   },
   {
@@ -357,8 +366,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      4
+      0,
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -367,7 +376,6 @@
       "pmid-26387404"
     ],
     "cautionIds": [
-      "l-kneeling",
       "l-balance",
       "l-joint-replacement",
       "recent-surgery"
@@ -389,8 +397,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      4
+      0,
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -436,7 +444,8 @@
       "varicose-veins",
       "numbness",
       "skin-problem",
-      "recent-surgery"
+      "recent-surgery",
+      "l-joint-replacement"
     ]
   },
   {
@@ -468,7 +477,9 @@
       "blood-thinners",
       "varicose-veins",
       "skin-problem",
-      "recent-surgery"
+      "recent-surgery",
+      "numbness",
+      "pregnancy"
     ]
   },
   {
@@ -493,14 +504,13 @@
       "pmid-31083184"
     ],
     "cautionIds": [
-      "l-sciatic-nerve",
-      "l-outer-hip-bone",
       "l-joint-replacement",
       "blood-thinners",
       "osteoporosis",
       "numbness",
       "skin-problem",
-      "recent-surgery"
+      "recent-surgery",
+      "pregnancy"
     ]
   },
   {
@@ -518,8 +528,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      4
+      0,
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -547,7 +557,7 @@
     "timesPerDay": 1,
     "pressure": [
       0,
-      3
+      0
     ],
     "grade": "moderate",
     "sourceIds": [
@@ -575,7 +585,7 @@
     "timesPerDay": 1,
     "pressure": [
       0,
-      3
+      0
     ],
     "grade": "moderate",
     "sourceIds": [
@@ -603,8 +613,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      3
+      0,
+      0
     ],
     "grade": "expert",
     "sourceIds": [],
@@ -629,8 +639,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      3
+      0,
+      0
     ],
     "grade": "expert",
     "sourceIds": [],
@@ -661,13 +671,13 @@
     "grade": "expert",
     "sourceIds": [],
     "cautionIds": [
-      "l-outer-hip-bone",
       "l-joint-replacement",
       "blood-thinners",
       "osteoporosis",
       "numbness",
       "skin-problem",
-      "recent-surgery"
+      "recent-surgery",
+      "pregnancy"
     ]
   },
   {
@@ -692,7 +702,6 @@
     ],
     "cautionIds": [
       "l-leg-clot-signs",
-      "l-outer-hip-bone",
       "l-fresh-injury",
       "blood-thinners",
       "pregnancy",
@@ -700,7 +709,8 @@
       "varicose-veins",
       "numbness",
       "skin-problem",
-      "recent-surgery"
+      "recent-surgery",
+      "l-joint-replacement"
     ]
   },
   {
@@ -717,8 +727,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      3
+      0,
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -727,7 +737,6 @@
     ],
     "cautionIds": [
       "l-balance",
-      "l-outer-hip-bone",
       "l-joint-replacement",
       "recent-surgery"
     ]
@@ -748,7 +757,7 @@
     "timesPerDay": 2,
     "pressure": [
       0,
-      3
+      0
     ],
     "grade": "strong",
     "sourceIds": [
@@ -774,8 +783,8 @@
     "sets": 3,
     "timesPerDay": 2,
     "pressure": [
-      1,
-      4
+      0,
+      0
     ],
     "grade": "moderate",
     "sourceIds": [
@@ -814,14 +823,14 @@
     ],
     "cautionIds": [
       "l-leg-clot-signs",
-      "l-knee-back",
       "l-fresh-injury",
       "blood-thinners",
       "pregnancy",
       "varicose-veins",
       "numbness",
       "skin-problem",
-      "recent-surgery"
+      "recent-surgery",
+      "l-joint-replacement"
     ]
   },
   {
@@ -840,7 +849,7 @@
     "timesPerDay": 1,
     "pressure": [
       0,
-      4
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -872,7 +881,6 @@
     "grade": "expert",
     "sourceIds": [],
     "cautionIds": [
-      "l-fibular-nerve",
       "l-leg-clot-signs",
       "l-fresh-injury",
       "blood-thinners",
@@ -897,8 +905,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      3
+      0,
+      0
     ],
     "grade": "expert",
     "sourceIds": [],
@@ -921,7 +929,7 @@
     "timesPerDay": 1,
     "pressure": [
       0,
-      3
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -946,8 +954,8 @@
     "sets": 3,
     "timesPerDay": 3,
     "pressure": [
-      1,
-      4
+      0,
+      0
     ],
     "grade": "moderate",
     "sourceIds": [
@@ -958,7 +966,8 @@
     "cautionIds": [
       "numbness",
       "skin-problem",
-      "recent-surgery"
+      "recent-surgery",
+      "l-joint-replacement"
     ]
   },
   {
@@ -974,8 +983,8 @@
     "sets": 3,
     "timesPerDay": 1,
     "pressure": [
-      1,
-      4
+      0,
+      0
     ],
     "grade": "limited",
     "sourceIds": [
@@ -1013,7 +1022,8 @@
       "blood-thinners",
       "numbness",
       "skin-problem",
-      "recent-surgery"
+      "recent-surgery",
+      "l-fresh-injury"
     ]
   }
 ]

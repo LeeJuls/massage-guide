@@ -90,6 +90,28 @@
     ]
   },
   {
+    "id": "l-cold-leg",
+    "level": "emergency",
+    "sourceIds": [
+      "pmid-40049853",
+      "book-msd-acute-limb-ischemia"
+    ]
+  },
+  {
+    "id": "l-walking-cramp",
+    "level": "doctor",
+    "sourceIds": [
+      "guideline-nhs-peripheral-arterial-disease"
+    ]
+  },
+  {
+    "id": "l-early-pregnancy",
+    "level": "urgent",
+    "sourceIds": [
+      "guideline-nhs-ectopic-pregnancy"
+    ]
+  },
+  {
     "id": "l-hot-joint",
     "level": "urgent",
     "sourceIds": [
@@ -171,7 +193,9 @@
     "id": "l-muscle-tear",
     "level": "urgent",
     "sourceIds": [
-      "guideline-nhs-sprains"
+      "guideline-nhs-sprains",
+      "guideline-aaos-achilles-tear",
+      "guideline-aaos-patellar-tendon-tear"
     ]
   },
   {
