@@ -579,6 +579,16 @@ for value in np.unique(raw[raw >= 0]):
         print('SCULPT kept narrow', all_names[value])
 label = drop_crumbs(label, 25)
 
+# No teeth: a face with two of its neighbours across the border joins them. Three
+# corners on one straightened border would otherwise flatten into a sliver.
+for turn in range(40):
+    around = label[adj]
+    pair = np.where(around[:, 0] == around[:, 1], around[:, 0], np.where(around[:, 1] == around[:, 2], around[:, 1], np.where(around[:, 0] == around[:, 2], around[:, 0], label)))
+    change = (pair != label) & (np.arange(faces_total) % 2 == turn % 2)
+    if not change.any() and not (pair != label).any():
+        break
+    label[change] = pair[change]
+
 # Straighten the borders by sliding their points along the surface.
 on_surface = lambda pts: np.array([surface.find_nearest(p)[0] for p in pts])
 border = ef[:, 2:4]
@@ -591,15 +601,18 @@ for _ in range(30):
     sv[rim] = on_surface(sv[rim] + 0.5 * (mean[rim] - sv[rim]))
 near_rim = np.zeros(len(sv), dtype=bool)
 near_rim[rim] = True
-for _ in range(2):
+for _ in range(4):
     near_rim[se[near_rim[se].any(axis=1)]] = True
 loose = np.flatnonzero(near_rim & ~np.isin(np.arange(len(sv)), rim))
-for _ in range(8):
+for _ in range(20):
     mean = neighbour_mean(sv, se, count)
     sv[loose] = on_surface(sv[loose] + 0.6 * (mean[loose] - sv[loose]))
 
 # Carve the grooves: the surface falls away towards every border.
-sn = vertex_normals(sv, st)
+# Points sink along smooth directions: a jittery normal times a deep point would
+# scatter the borders into saw teeth.
+sn = blur(vertex_normals(S0, st), 8)
+sn /= np.maximum(np.linalg.norm(sn, axis=1, keepdims=True), 1e-12)
 away = np.full(len(sv), 1.0)
 away[rim] = 0.0
 length = np.linalg.norm(sv[se[:, 0]] - sv[se[:, 1]], axis=1)
@@ -613,7 +626,20 @@ on_muscle[st[label >= 0]] = 1
 groove = GROOVE * (1 - smoothstep(0.0, GROOVE_WIDTH, away)) * (1 - 0.65 * sw)
 bulge = BULGE * np.sin(0.5 * math.pi * np.clip(away / 0.030, 0, 1)) * blur(on_muscle, 4) * (1 - sw)
 depth = delta + blur(groove * (1 - crotch), 2) - blur(bulge, 2)
-outer = smooth(sv - sn * depth[:, None], se, 3)
+on_border = np.zeros(len(sv), dtype=bool)
+on_border[rim] = True
+
+
+def even_out(v, iterations, weight=None):
+    """Smooth the surface, but let border points move only along its normal: moving
+    them sideways would pull the straightened borders back onto the zigzag of the mesh."""
+    move = smooth(v, se, iterations, lam=0.6, mu=-0.62, weight=weight) - v
+    n = vertex_normals(v, st)
+    along = n * np.einsum('ij,ij->i', move, n)[:, None]
+    return v + np.where(on_border[:, None], along, move)
+
+
+outer = even_out(sv - sn * depth[:, None], 3)
 # Sliding and sinking points can leave a tiny fold: smooth wherever one face turns
 # sharply away from those around it.
 for _ in range(3):
@@ -625,7 +651,7 @@ for _ in range(3):
     for _ in range(3):
         folded[se[folded[se].any(axis=1)]] = True
     print('SCULPT folded faces', int(bad.sum()))
-    outer = smooth(outer, se, 25, lam=0.6, mu=-0.45, weight=folded.astype(np.float64))
+    outer = even_out(outer, 25, folded.astype(np.float64))
 outer_n = vertex_normals(outer, st)
 print('SCULPT surface faces', faces_total, 'border points', len(rim))
 
