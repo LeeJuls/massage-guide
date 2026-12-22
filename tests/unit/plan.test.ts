@@ -6,7 +6,7 @@ const target = (muscleId: string, priority: number, painTypes: Guide['targets'][
   muscleId, priority, painTypes, techniqueId, role: 'local', mechanism: 'local', grade: 'expert', sourceIds: [],
 });
 const guide: Guide = {
-  regionId: 'low-back', redFlagIds: ['see-doctor', 'emergency', 'unknown'],
+  regionId: 'low-back', redFlagIds: ['see-doctor', 'today', 'emergency', 'unknown'],
   targets: [target('c', 7, ['ache']), target('a', 1, ['ache', 'stiff']), target('b', 3, ['radiating']), target('d', 2, ['ache'], 'missing')],
 };
 const techniques = new Map([['t', { id: 't' } as Technique]]);
@@ -26,9 +26,9 @@ it('gates sharp and radiating pain only', () => {
   expect((['stiff', 'ache', 'sharp', 'radiating'] as const).filter(needsGate)).toEqual(['sharp', 'radiating']);
 });
 
-it('lists emergencies first and skips unknown warning signs', () => {
-  const flags = new Map<string, RedFlag>([['see-doctor', { id: 'see-doctor', level: 'doctor', sourceIds: [] }], ['emergency', { id: 'emergency', level: 'emergency', sourceIds: [] }]]);
-  expect(warningSigns(guide, flags).map((f) => f.id)).toEqual(['emergency', 'see-doctor']);
+it('lists the most pressing warning signs first, drops none, and skips unknown ones', () => {
+  const flags = new Map<string, RedFlag>([['today', { id: 'today', level: 'urgent', sourceIds: [] }], ['see-doctor', { id: 'see-doctor', level: 'doctor', sourceIds: [] }], ['emergency', { id: 'emergency', level: 'emergency', sourceIds: [] }]]);
+  expect(warningSigns(guide, flags).map((f) => f.id)).toEqual(['emergency', 'today', 'see-doctor']);
 });
 
 describe('matchVideos', () => {

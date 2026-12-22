@@ -1,3 +1,4 @@
+import { LEVELS } from '../../domain/plan';
 import type { RedFlag } from '../../domain/schema';
 import { useI18n } from '../../i18n/i18n';
 import { WarnIcon } from '../../ui/icons';
@@ -8,7 +9,7 @@ export function WarningList({ flags, onStop, onClear }: { flags: readonly RedFla
   return (
     <>
       <p>{t('safety.lead')}</p>
-      {(['emergency', 'doctor'] as const).map((level) => {
+      {LEVELS.map((level) => {
         const here = flags.filter((f) => f.level === level);
         return here.length > 0 && (
           <section key={level} className={`flags flags-${level}`}>

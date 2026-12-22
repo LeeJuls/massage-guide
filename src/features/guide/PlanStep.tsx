@@ -47,7 +47,7 @@ export function PlanStep({ regionId, plan, flags, cleared, onOpen, onStop, onCle
               <span className="plan-text">
                 <strong>{regionName(t, muscleById.get(target.muscleId)?.regionId ?? regionId)}</strong>
                 <span className="plan-role">{t(`role.${target.role}`)}</span>
-                <span className="plan-muscle">{musclePlain(t, target.muscleId)} <span className="term">{muscleName(t, target.muscleId)}</span></span>
+                <span className="plan-muscle">{musclePlain(t, target.muscleId)}<span className="term">{muscleName(t, target.muscleId)}</span></span>
                 <span className="plan-why">{t(`guide.${regionId}.target.${target.muscleId}.why`)}</span>
                 <span className="plan-how"><b>{t(number === 1 ? 'plan.start' : 'plan.open')}</b> <span>{[t(`kind.${technique.kind}`), minutes(t, technique)].join(t('list.join'))}</span></span>
               </span>

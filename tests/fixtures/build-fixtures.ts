@@ -24,7 +24,7 @@ const target = (muscleId: string, priority: number, role: 'local' | 'connected',
   sourceIds: ['doi-fixture-1'], techniqueId: `fixture-${muscleId}`,
 });
 const guides: Guide[] = [
-  { regionId: 'low-back', redFlagIds: ['fixture-doctor', 'fixture-emergency'], targets: [
+  { regionId: 'low-back', redFlagIds: ['fixture-doctor', 'fixture-urgent', 'fixture-emergency'], targets: [
     target('rectus-femoris', 3, 'connected'), target('lumbar-erectors', 1, 'local'), target('psoas-major', 2, 'connected'),
     target('biceps-femoris', 4, 'connected', ['stiff', 'ache', 'radiating']),
   ] },
@@ -35,7 +35,7 @@ const techniques: Technique[] = muscleIds.map((id, i) => ({
   id: `fixture-${id}`, kind: i % 2 ? 'stretch' : 'massage', muscleIds: [id], tool: i % 2 ? 'none' : 'ball', posture: 'sitting', stepCount: 3,
   durationSec: 10, sets: 2, timesPerDay: 1, pressure: i % 2 ? [0, 0] : [3, 5], grade: 'limited', sourceIds: ['doi-fixture-2'], cautionIds: ['fixture-caution'],
 }));
-const redflags: RedFlag[] = [{ id: 'fixture-emergency', level: 'emergency', sourceIds: [] }, { id: 'fixture-doctor', level: 'doctor', sourceIds: [] }];
+const redflags: RedFlag[] = [{ id: 'fixture-emergency', level: 'emergency', sourceIds: [] }, { id: 'fixture-urgent', level: 'urgent', sourceIds: [] }, { id: 'fixture-doctor', level: 'doctor', sourceIds: [] }];
 const source = (n: number): Source => ({
   id: `doi-fixture-${n}`, type: 'rct', title: `[FAKE] Fixture study number ${n}`, authors: 'Nobody N', year: 2000 + n, venue: 'Fixture Journal',
   url: `https://example.org/fixture-${n}`, finding: 'This record is a test fixture and found nothing.', checkedOn: '2026-01-01',

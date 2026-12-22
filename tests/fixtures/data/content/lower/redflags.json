@@ -5,6 +5,11 @@
   "sourceIds": []
  },
  {
+  "id": "fixture-urgent",
+  "level": "urgent",
+  "sourceIds": []
+ },
+ {
   "id": "fixture-doctor",
   "level": "doctor",
   "sourceIds": []

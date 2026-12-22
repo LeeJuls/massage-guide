@@ -27,7 +27,7 @@ export function MethodStep({ regionId, plan, step, content, onOpen, onClose }: P
         <StepMark number={number} role={target.role} />
         <div>
           <h1 tabIndex={-1} data-heading>{regionName(t, muscleById.get(target.muscleId)?.regionId ?? regionId)}</h1>
-          <p>{musclePlain(t, target.muscleId)} <span className="term">{muscleName(t, target.muscleId)}</span></p>
+          <p>{musclePlain(t, target.muscleId)}<span className="term">{muscleName(t, target.muscleId)}</span></p>
         </div>
       </header>
 

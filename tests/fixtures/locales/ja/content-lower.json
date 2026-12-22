@@ -50,6 +50,7 @@
  "technique.fixture-plantar-fascia.step.2": "[偽のテスト文] fixture-plantar-fascia step 2",
  "technique.fixture-plantar-fascia.step.3": "[偽のテスト文] fixture-plantar-fascia step 3",
  "redflag.fixture-emergency.text": "[偽のテスト文] fixture-emergency text",
+ "redflag.fixture-urgent.text": "[偽のテスト文] fixture-urgent text",
  "redflag.fixture-doctor.text": "[偽のテスト文] fixture-doctor text",
  "caution.fixture-caution.text": "[偽のテスト文] fixture-caution text"
 }

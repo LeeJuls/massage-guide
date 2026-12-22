@@ -28,10 +28,13 @@ export function buildPlan(guide: Guide, pain: PainType, techniques: ReadonlyMap<
     .map((s, i) => ({ number: i + 1, ...s }));
 }
 
-/** The guide's warning signs, emergencies first, otherwise in the author's order. */
+/** Most pressing first. Typed by level, so a level added to the schema cannot be forgotten here. */
+const URGENCY: Record<RedFlag['level'], number> = { emergency: 0, urgent: 1, doctor: 2 };
+export const LEVELS = (Object.keys(URGENCY) as RedFlag['level'][]).sort((a, b) => URGENCY[a] - URGENCY[b]);
+
+/** The guide's warning signs, most pressing first, otherwise in the author's order. */
 export function warningSigns(guide: Guide, redFlags: ReadonlyMap<string, RedFlag>): RedFlag[] {
-  const flags = guide.redFlagIds.flatMap((id) => redFlags.get(id) ?? []);
-  return [...flags.filter((f) => f.level === 'emergency'), ...flags.filter((f) => f.level === 'doctor')];
+  return guide.redFlagIds.flatMap((id) => redFlags.get(id) ?? []).sort((a, b) => URGENCY[a.level] - URGENCY[b.level]);
 }
 
 /** Matching videos: the current language first, then muscle matches before region matches. */

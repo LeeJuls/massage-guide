@@ -42,7 +42,7 @@ test('spreading pain shows the warning signs first, and a yes replaces the guida
   await page.locator('[data-pain=radiating]').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check these first');
   await expect(page.locator('.plan, .video, .body-mark')).toHaveCount(0);
-  await expect(page.locator('.flags h2')).toHaveText([s('en', 'safety.emergency'), s('en', 'safety.doctor')]);
+  await expect(page.locator('.flags h2')).toHaveText([s('en', 'safety.emergency'), s('en', 'safety.urgent'), s('en', 'safety.doctor')]);
   await expect(page.locator('.flags button').first()).toContainText('fixture-emergency');
   await page.locator('.flags button').first().click();
   await expect(page.getByRole('alert')).toContainText('Get emergency help now');
@@ -53,6 +53,24 @@ test('spreading pain shows the warning signs first, and a yes replaces the guida
   // Videos may press harder than this pain allows.
   await expect(page.locator('.video')).toContainText('Most videos show firm pressing');
   await expect(page.locator('.video-face')).toHaveCount(0);
+});
+
+test('each urgency has its own stop screen, before the plan and from its notice', async ({ page }) => {
+  await open(page);
+  const levels = ['emergency', 'urgent', 'doctor'] as const;
+  await page.locator(area('Lower back')).click();
+  for (const pain of ['sharp', 'ache']) {
+    await page.locator(`[data-pain=${pain}]`).click();
+    for (const level of levels) {
+      if (pain === 'ache') await page.locator('.notice summary').click();
+      await page.locator(`.flags-${level} button`).click();
+      await expect(page.getByRole('alert')).toContainText(s('en', `stop.${level}.title`));
+      await expect(page.getByRole('alert')).toContainText(s('en', `stop.${level}.body`));
+      await expect(page.locator('.plan, .video')).toHaveCount(0);
+      await page.getByRole('button', { name: 'I chose this by mistake' }).click();
+    }
+    await page.locator('.trail li').nth(1).getByRole('button').click();
+  }
 });
 
 test('the warning signs can be opened from the plan and stop it', async ({ page }) => {

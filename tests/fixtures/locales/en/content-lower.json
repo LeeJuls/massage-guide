@@ -50,6 +50,7 @@
  "technique.fixture-plantar-fascia.step.2": "[Fake test text] fixture-plantar-fascia step 2",
  "technique.fixture-plantar-fascia.step.3": "[Fake test text] fixture-plantar-fascia step 3",
  "redflag.fixture-emergency.text": "[Fake test text] fixture-emergency text",
+ "redflag.fixture-urgent.text": "[Fake test text] fixture-urgent text",
  "redflag.fixture-doctor.text": "[Fake test text] fixture-doctor text",
  "caution.fixture-caution.text": "[Fake test text] fixture-caution text"
 }

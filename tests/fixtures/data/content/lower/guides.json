@@ -3,6 +3,7 @@
   "regionId": "low-back",
   "redFlagIds": [
    "fixture-doctor",
+   "fixture-urgent",
    "fixture-emergency"
   ],
   "targets": [
