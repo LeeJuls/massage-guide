@@ -1850,5 +1850,69 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "MhBkwCXmLMo",
+    "lang": "ja",
+    "title": "足裏の痛み（足底筋膜炎にも）を改善するセルフマッサージ方法「一般的なマッサージでは治らない理由も解説します」",
+    "channel": "Miyoshi整体サロン",
+    "publisherType": "other",
+    "muscleIds": [
+      "plantar-fascia"
+    ],
+    "regionIds": [
+      "foot"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "0AXgdxNe5II",
+    "lang": "ja",
+    "title": "足底腱膜炎のリハビリテーション・セルフエクササイズ",
+    "channel": "Juntendo University　順天堂大学",
+    "publisherType": "university",
+    "muscleIds": [
+      "plantar-fascia",
+      "gastrocnemius"
+    ],
+    "regionIds": [
+      "foot",
+      "calf"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "NniLWYRBhLs",
+    "lang": "ja",
+    "title": "ふくらはぎのセルフマッサージとストレッチ｜めざせふわふわ【10分間】",
+    "channel": "前田のまいにちセルフケア !  by GronG",
+    "publisherType": "other",
+    "muscleIds": [
+      "gastrocnemius",
+      "soleus"
+    ],
+    "regionIds": [
+      "calf"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "PPY_oZ_2PHs",
+    "lang": "ja",
+    "title": "【ふくらはぎをほぐす！】ぐりぐりマッサージ",
+    "channel": "MYREVO - マイレボ",
+    "publisherType": "other",
+    "muscleIds": [
+      "gastrocnemius",
+      "soleus"
+    ],
+    "regionIds": [
+      "calf"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
