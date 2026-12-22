@@ -57,7 +57,7 @@ async function runPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
     while (next < items.length) {
       const i = next++;
-      results[i] = await fn(items[i]);
+      results[i] = await fn(items[i] as T);
     }
   });
   await Promise.all(workers);
@@ -77,7 +77,7 @@ const results = await runPool(entries, CONCURRENCY, check);
 
 let failures = 0;
 results.forEach((r, i) => {
-  const e = entries[i];
+  const e = entries[i] as S.Video;
   const label = `${e.youtubeId} [${e.lang}] ${e.title}`;
   if (r.ok) {
     console.log(`ok   ${label} -- ${r.note}`);
