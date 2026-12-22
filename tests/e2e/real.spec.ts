@@ -11,6 +11,26 @@ const guide = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Guid
 const THIGH = ['rectus-femoris', 'vastus-lateralis', 'biceps-femoris', 'semitendinosus', 'semimembranosus'];
 test.skip(!model || !guide, 'waits for body.glb and the low-back guide');
 
+test.describe('pointing at the closed body', () => {
+  test.use({ locale: LOCALE.en, viewport: SIZES.desktop });
+  test('the lower back is found at L3 and L4 height although no bone is visible', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: s('en', 'body.view.back'), exact: true }).click();
+    await page.waitForTimeout(900);
+    const box = (await page.locator('.stage canvas').boundingBox())!;
+    const x = box.x + box.width / 2;
+    const tip = async (px: number, py: number) => { await page.mouse.move(px, py); await page.waitForTimeout(90); return (await page.locator('.tip[data-on=true]').textContent({ timeout: 200 }).catch(() => '')) ?? ''; };
+    const seen: Record<string, number> = {};
+    for (let y = box.y + box.height * 0.25; y < box.y + box.height * 0.55; y += 5) { const m = /L[1-5]/.exec(await tip(x, y)); if (m) seen[m[0]] ??= y + 3; }
+    expect(Object.keys(seen)).toEqual(['L1', 'L2', 'L3', 'L4', 'L5']);
+    // Beside the spine the wide back muscle lies on top; the place still means the lower back.
+    expect(await tip(x + 26, seen.L3!)).toBe(s('en', 'region.low-back.name'));
+    await page.mouse.click(x, seen.L4!);
+    await expect(page.locator('.trail')).toContainText(s('en', 'region.low-back.name'));
+    await expect(page.locator('.trail small')).toContainText('L4');
+  });
+});
+
 for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) {
   test.describe(`${lang} ${size}`, () => {
     test.use({ locale: LOCALE[lang], viewport });
@@ -27,7 +47,7 @@ for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) 
       await expectNoOverflow(page);
       await page.locator(`.plan [data-muscle=${thigh!.muscleId}]`).click();
       expect(await page.locator('.steps li').count()).toBeGreaterThan(1);
-      await expect(page.locator('.evidence')).toContainText(s(lang, `grade.${thigh!.grade}`));
+      await expect(page.locator('.evidence')).toContainText(s(lang, `grade.${thigh!.grade}.text`));
       await expect(page.locator('.videos .video-face').first()).toBeVisible();
       await expectNoOverflow(page);
       expect(errors).toEqual([]);

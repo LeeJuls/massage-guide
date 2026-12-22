@@ -42,6 +42,7 @@ test('spreading pain shows the warning signs first, and a yes replaces the guida
   await page.locator('[data-pain=radiating]').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check these first');
   await expect(page.locator('.plan, .video, .body-mark')).toHaveCount(0);
+  await expect(page.locator('.flags h2')).toHaveText([s('en', 'safety.emergency'), s('en', 'safety.doctor')]);
   await expect(page.locator('.flags button').first()).toContainText('fixture-emergency');
   await page.locator('.flags button').first().click();
   await expect(page.getByRole('alert')).toContainText('Get emergency help now');
@@ -165,6 +166,32 @@ test('nothing is drawn while nothing changes', async ({ page }) => {
   const before = await page.evaluate(() => (window as unknown as { frames: number }).frames);
   await page.waitForTimeout(1000);
   expect(await page.evaluate(() => (window as unknown as { frames: number }).frames)).toBe(before);
+  // The connection path plays once and then rests.
+  await page.locator(area('Lower back')).click();
+  await page.locator('[data-pain=ache]').click();
+  await expect(page.locator('.body-mark[data-coming]')).toHaveCount(0);
+  await page.waitForTimeout(1200);
+  const rest = await page.evaluate(() => (window as unknown as { frames: number }).frames);
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as unknown as { frames: number }).frames)).toBe(rest);
+});
+
+test('with reduced motion the finished path is there at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await page.locator(area('Lower back')).click();
+  await page.locator('[data-pain=ache]').click();
+  await expect(page.locator('.body-mark')).toHaveCount(4);
+  expect(await page.locator('.body-mark[data-coming]').count()).toBe(0);
+  await expect(page.locator('.link-line').first()).toHaveAttribute('d', /L/);
+});
+
+test('the depth control is folded away until it is asked for', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.depth')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Muscle depth' }).click();
+  await page.locator('.depth label').last().click();
+  await expect(page.getByRole('radio', { name: 'Deep' })).toBeChecked();
 });
 
 test('data-theme wins over the system theme, for the page and for the body', async ({ page }) => {

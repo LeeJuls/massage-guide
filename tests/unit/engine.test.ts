@@ -20,19 +20,19 @@ describe('coveringParts', () => {
   const glute = part('glute', 1, [0, 0.8, -0.14], [0.15, 1, -0.05]);
   const shin = part('shin', 1, [0, 0.1, 0.05], [0.1, 0.4, 0.1]);
   const all = [psoas, abs, glute, shin];
-  it('peels what lies in front, as seen from the side the muscle is looked at', () => {
+  it('finds what lies in front, as seen from the side the muscle is looked at', () => {
     expect([...coveringParts(all, new Map([['psoas', [0, 0, 1] as V3]]))]).toEqual(['abs']);
     expect([...coveringParts(all, new Map([['psoas', [0, 0, -1] as V3]]))]).toEqual(['glute']);
   });
-  it('peels a deep muscle further forward, but never surface neighbours', () => {
+  it('finds a deep muscle further forward, but never surface neighbours', () => {
     const wall = part('wall', 3, [0, 0.9, 0], [0.1, 1.2, 0.09]);
     const quad = part('quad', 1, [0, 0.5, 0], [0.1, 0.9, 0.1]);
     const vastus = part('vastus', 1, [0.05, 0.5, 0], [0.15, 0.9, 0.06]);
     expect([...coveringParts([psoas, wall], new Map([['psoas', [0, 0, 1] as V3]]))]).toEqual(['wall']);
     expect(coveringParts([quad, vastus], new Map([['vastus', [0, 0, 1] as V3]])).size).toBe(0);
   });
-  it('never peels a part that is itself shown', () => {
-    expect(coveringParts(all, new Map([['psoas', [0, 0, 1] as V3], ['abs', [0, 0, 1] as V3]])).size).toBe(0);
+  it('lets a shown surface muscle give way to a shown deep one, but never the other way round', () => {
+    expect([...coveringParts(all, new Map([['psoas', [0, 0, 1] as V3], ['abs', [0, 0, 1] as V3]]))]).toEqual(['abs']);
   });
 });
 
