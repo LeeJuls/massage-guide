@@ -2301,5 +2301,53 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "Sj1bppf9UEw",
+    "lang": "ko",
+    "title": "어깨와 팔에 통증있는분들 주목! / 상완이두근 관리법 / 근육통셀프관리",
+    "channel": "힐링무브 Healing move TV",
+    "publisherType": "other",
+    "muscleIds": [
+      "biceps-brachii",
+      "brachialis"
+    ],
+    "regionIds": [
+      "upper-arm-front"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "_IL8GXq8EfI",
+    "lang": "ja",
+    "title": "『ひとりほぐし』続編！腕のセフルマッサージのやり方を紹介！　＃エフルラージュ　#ハンドマッサージ",
+    "channel": "小澤智子のエフェクティブタッチ Effective Touch",
+    "publisherType": "other",
+    "muscleIds": [
+      "biceps-brachii",
+      "triceps-brachii"
+    ],
+    "regionIds": [
+      "upper-arm-front",
+      "upper-arm-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "J1WceXh40FU",
+    "lang": "ja",
+    "title": "万能！首の違和感、腕のだるさに上腕三頭筋ほぐし",
+    "channel": "服部裕介",
+    "publisherType": "other",
+    "muscleIds": [
+      "triceps-brachii"
+    ],
+    "regionIds": [
+      "upper-arm-back"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
