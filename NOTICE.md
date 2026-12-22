@@ -12,3 +12,5 @@ Changes:
 - simplified, quantized and compressed
 
 The adapted model (`public/models/body.glb` and `body.manifest.json`) is distributed under CC BY-SA 4.0. The source authors do not endorse this project.
+
+The hand and arm (`public/models/hand.glb`) are not part of Z-Anatomy. They were computed for this project by `tools/model/hand.ts` and contain no third-party material.
