@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { demoFor, loadContent, type Content } from '../domain/content';
+import { byBody, demoFor, loadContent, type Content } from '../domain/content';
 import { buildPlan, matchVideos, warningSigns, withholdsVideos } from '../domain/plan';
 import type { Lang } from '../domain/schema';
 import { Credits } from '../features/about/Credits';
@@ -36,6 +36,11 @@ export function App() {
   const flags = useMemo(() => (guide && content ? warningSigns(guide, content.redFlags) : []), [guide, content]);
   const step = plan.find((s) => s.target.muscleId === state.muscleId);
   const demo = useDemo(content && screen === 'method' && step ? demoFor(content, step.technique.id, step.target.muscleId) : null, `${step?.technique.id}/${step?.target.muscleId}/${pick?.side}`);
+  // What the plan needs beyond the body: the file with the hands, or the joints of the body.
+  const shows = useMemo(() => {
+    const all = content ? plan.flatMap((s) => demoFor(content, s.technique.id, s.target.muscleId) ?? []) : [];
+    return { hands: all.some((d) => !byBody(d)), joints: all.some(byBody) };
+  }, [content, plan]);
   const flag = state.redFlagId ? content?.redFlags.get(state.redFlagId) : undefined;
   const guiding = (screen === 'plan' || screen === 'method') && plan.length > 0;
   const withholdVideos = pain !== null && withholdsVideos(pain);
@@ -66,7 +71,7 @@ export function App() {
 
       <main className="layout" data-video={guiding}>
         <BodyStage
-          screen={screen} pick={pick} plan={plan} muscleId={state.muscleId} demo={demo} hands={content !== null && plan.some((s) => demoFor(content, s.technique.id, s.target.muscleId))} onStatus={onStatus}
+          screen={screen} pick={pick} plan={plan} muscleId={state.muscleId} demo={demo} shows={shows} onStatus={onStatus}
           onPick={(p) => dispatch({ type: 'pick', pick: p })} onOpen={(muscleId) => dispatch({ type: 'open', muscleId })}
         />
         <div className="panel" ref={panel}>

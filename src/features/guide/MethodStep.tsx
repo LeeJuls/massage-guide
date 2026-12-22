@@ -1,6 +1,6 @@
 import type { DemoState } from '../../app/useDemo';
 import type { Content } from '../../domain/content';
-import { muscleById } from '../../domain/content';
+import { byBody, muscleById } from '../../domain/content';
 import type { PlanStep as Step } from '../../domain/plan';
 import type { Grade, Technique } from '../../domain/schema';
 import { useI18n } from '../../i18n/i18n';
@@ -49,7 +49,7 @@ export function MethodStep({ regionId, plan, step, content, demo, onOpen, onClos
 
       <h2>{t('method.steps')}</h2>
       <p>{key('setup')}</p>
-      {clips.length > 0 && <p className="small demo-note">{t('demo.caption')}</p>}
+      {clips.length > 0 && <p className="small demo-note">{t(byBody(demo.demo) ? 'demo.captionBody' : 'demo.caption')}</p>}
       <ol className="steps">
         {Array.from({ length: tech.stepCount }, (_, i) => {
           const clip = clips.findIndex((c) => c.steps.includes(i + 1));

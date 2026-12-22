@@ -2,7 +2,7 @@ import bonesJson from '../../data/bones.json';
 import musclesJson from '../../data/muscles.json';
 import regionsJson from '../../data/regions.json';
 import { boneId } from './ids';
-import type { Bone, Caution, Demo, Guide, Muscle, RedFlag, Region, Source, Technique, Video } from './schema';
+import type { Bone, Caution, Demo, Guide, Motion, Muscle, RedFlag, Region, Showing, Source, Technique, Video } from './schema';
 
 // The JSON is checked by `npm run validate` before every build, so it is not parsed again in the browser.
 export const regions = regionsJson as Region[];
@@ -21,12 +21,16 @@ export interface Content {
   cautions: ReadonlyMap<string, Caution>;
   sources: ReadonlyMap<string, Source>;
   videos: readonly Video[];
+  /** Hands and tools for the massage methods. */
   demos: readonly Demo[];
+  /** The body itself for stretches and exercises. */
+  motions: readonly Motion[];
 }
 
-/** How a method is shown on the body, if it can be shown: only hands and tools move there, not the body itself. */
-export const demoFor = (content: Content, techniqueId: string, muscleId: string): Demo | null =>
-  content.demos.find((d) => d.techniqueId === techniqueId && (d.muscleIds?.includes(muscleId) ?? true)) ?? null;
+/** How a method is shown: by hands on the body, or by the body itself. */
+export const demoFor = (content: Content, techniqueId: string, muscleId: string): Showing | null =>
+  content.demos.find((d) => d.techniqueId === techniqueId && (d.muscleIds?.includes(muscleId) ?? true)) ?? content.motions.find((m) => m.techniqueId === techniqueId) ?? null;
+export const byBody = (shown: Showing | null): shown is Motion => shown !== null && 'base' in shown;
 
 type Loader = () => Promise<unknown>;
 
@@ -34,6 +38,7 @@ type Loader = () => Promise<unknown>;
 const files = import.meta.glob('@content/content/*/*.json', { import: 'default' }) as Record<string, Loader>;
 const videoFiles = import.meta.glob('@content/videos.json', { import: 'default' }) as Record<string, Loader>;
 const demoFiles = import.meta.glob('@content/demos.json', { import: 'default' }) as Record<string, Loader>;
+const motionFiles = import.meta.glob('@content/motions.json', { import: 'default' }) as Record<string, Loader>;
 const list = async <T>(from: Record<string, Loader>): Promise<T[]> => (await Promise.all(Object.values(from).map((load) => load() as Promise<T[]>))).flat();
 
 async function collect<T>(name: string, key: (item: T) => string): Promise<Map<string, T>> {
@@ -42,7 +47,7 @@ async function collect<T>(name: string, key: (item: T) => string): Promise<Map<s
 }
 
 export async function loadContent(): Promise<Content> {
-  const [guides, techniques, redFlags, cautions, sources, videos, demos] = await Promise.all([
+  const [guides, techniques, redFlags, cautions, sources, videos, demos, motions] = await Promise.all([
     collect<Guide>('guides', (g) => g.regionId),
     collect<Technique>('techniques', (t) => t.id),
     collect<RedFlag>('redflags', (r) => r.id),
@@ -50,6 +55,7 @@ export async function loadContent(): Promise<Content> {
     collect<Source>('sources', (s) => s.id),
     list<Video>(videoFiles),
     list<Demo>(demoFiles),
+    list<Motion>(motionFiles),
   ]);
-  return { guides, techniques, redFlags, cautions, sources, videos, demos };
+  return { guides, techniques, redFlags, cautions, sources, videos, demos, motions };
 }

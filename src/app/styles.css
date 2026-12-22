@@ -379,5 +379,11 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
   .disclaimer { padding: 6px 12px; font-size: .8125rem; }
 }
 
+/* On a low screen the column of view buttons would run under the text sheet. */
+@media (max-width: 760px) and (max-height: 720px) {
+  .app:is([data-screen="plan"], [data-screen="method"]) .stage-tools { top: 4px; }
+  .app:is([data-screen="plan"], [data-screen="method"]) .stage-tools button { min-height: 40px; height: 40px; }
+}
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .mark, .segmented input:checked + span, .primary { forced-color-adjust: none; } }

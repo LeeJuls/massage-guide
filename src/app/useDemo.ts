@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Demo } from '../domain/schema';
+import type { Showing } from '../domain/schema';
 
 export interface DemoState {
-  demo: Demo | null;
+  demo: Showing | null;
   /** The movement shown now. */
   index: number;
   playing: boolean;
@@ -17,7 +17,7 @@ export interface DemoState {
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** What is being demonstrated on the body. Shared by the body, which plays it, and the method, which names the step. */
-export function useDemo(demo: Demo | null, key: string): DemoState {
+export function useDemo(demo: Showing | null, key: string): DemoState {
   const fresh = () => ({ key, index: 0, playing: !still(), held: false });
   const [kept, setState] = useState(fresh);
   // Another method starts from its first movement, in the same render.

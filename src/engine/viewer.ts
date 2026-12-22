@@ -7,10 +7,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Side } from '../domain/plan';
-import type { Demo } from '../domain/schema';
+import type { Showing } from '../domain/schema';
 import type { Spot } from '../domain/spot';
 import { DemoStage, type Guide } from './demo/stage';
 import { fitDistance, planDirection, viewDirection, type P2, type V3, type ViewName } from './framing';
+import { makeBones, rig, SKIN_HEAD } from './move/skin';
+import { BURIED } from './move/rig';
+import { MotionStage } from './move/stage';
 import { parseNodeName, type PartKind } from './naming';
 import { readPalette, type Palette } from './palette';
 import { coveringParts } from './peel';
@@ -85,7 +88,12 @@ export class Viewer {
   private readonly glow = new Map<Role | 'hover', { start: number; level: number; ms: number }>();
   /** Shared by every material: soft patches of colour on the skin. 0 is the area under the pointer, 1 and 2 the painful area, once for each side. */
   private readonly patch = { centre: { value: [0, 1, 2].map(() => new Vector3()) }, half: { value: [0, 1, 2].map(() => new Vector3(1, 1, 1)) }, tint: { value: [0, 1, 2].map(() => new Color()) }, amount: { value: [0, 0, 0] }, spine: { value: new Vector4() }, on: [false, false, false] };
+  /** How the body stands. Shared by every material that draws it. */
+  private readonly bones = makeBones();
   private readonly demo: DemoStage;
+  private readonly motion: MotionStage;
+  /** Meshes that do not know their joints yet. */
+  private stiff: Mesh[] = [];
   private readonly shading: ContactShading;
   /** Switched off for good where a frame takes too long. */
   private shaded = true;
@@ -107,10 +115,12 @@ export class Viewer {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setClearAlpha(0);
     this.palette = readPalette(host);
-    this.shading = new ContactShading(this.renderer);
+    this.shading = new ContactShading(this.renderer, this.bones);
     this.demo = new DemoStage((from, dir, far) => this.skinAt(from, dir, far), on.clip);
     this.demo.paint(this.palette);
-    this.scene.add(this.demo.group);
+    this.motion = new MotionStage(this.bones, this.demo.dents, on.clip);
+    this.motion.paint(this.palette);
+    this.scene.add(this.demo.group, this.motion.group);
     const { sky, key, fill, base } = this.lights;
     // Key and fill travel with the camera: the side being looked at is always readable.
     key.position.set(-1.9, 2.8, 2.6);
@@ -147,6 +157,7 @@ export class Viewer {
     });
     if (![...this.parts.values()].some((p) => p.kind === 'muscle')) throw new Error('The model has no named muscles');
     this.scene.add(gltf.scene);
+    this.stiff = [...[...this.parts.values()].flatMap((p) => p.meshes), ...this.context.filter((c) => c.id === 'mannequin').map((c) => c.mesh)];
     this.body.setFromObject(gltf.scene);
     this.addFloor();
     this.paint();
@@ -210,18 +221,47 @@ export class Viewer {
     this.materials.clear();
     this.applyPaletteToLights();
     this.demo.paint(this.palette);
+    this.motion.paint(this.palette);
     if (this.floor) (this.floor.material as MeshBasicMaterial).color.copy(this.palette.shadow);
     this.paint();
   }
 
   // ---------- demonstration ----------
 
-  setDemo(demo: Demo | null, side: Side): void { this.demo.set(demo, side); this.request(); }
+  setDemo(shown: Showing | null, side: Side): void {
+    const motion = shown && 'base' in shown ? shown : null;
+    this.demo.set(shown && !('base' in shown) ? shown : null, side);
+    if (motion) this.bend(Infinity);
+    const changed = motion !== null || this.motion.active;
+    this.motion.set(motion, side);
+    if (changed) { this.setHover(null, { x: 0, y: 0 }); this.layFloor(); this.paint(); }
+    this.request();
+  }
+
+  /** Works out the joints ahead of time, a little in every pause, so that opening a method does not stall. */
+  prepareMotion(): void {
+    if (this.abort.signal.aborted || !this.stiff.length) return;
+    this.bend(8);
+    setTimeout(() => this.prepareMotion(), 16);
+  }
+
+  private bend(ms: number): void {
+    const start = performance.now();
+    while (this.stiff.length && performance.now() - start < ms) rig(this.stiff.pop()!);
+  }
+
+  /** The shadow lies under the body, however that stands, sits or lies. */
+  private layFloor(): void {
+    if (!this.floor) return;
+    const s = this.motion.active ? this.motion.shadow() : { x: 0, z: 0.02, w: 1, d: 0.72 };
+    this.floor.position.x = s.x; this.floor.position.z = s.z;
+    this.floor.scale.set(s.w, s.d / 0.72, 1);
+  }
 
   /** `held` repeats this movement; otherwise the next one follows. */
-  showClip(index: number, held: boolean): void { this.demo.show(index, held); this.request(); }
+  showClip(index: number, held: boolean): void { this.demo.show(index, held); this.motion.show(index, held); this.request(); }
 
-  playDemo(on: boolean): void { this.demo.playing = on; this.last = performance.now(); this.request(); }
+  playDemo(on: boolean): void { this.demo.playing = this.motion.playing = on; this.last = performance.now(); this.request(); }
 
   /** Which way the touch moves, for the overlay. */
   get demoGuide(): Guide | null { return this.demo.guide; }
@@ -237,13 +277,16 @@ export class Viewer {
 
   /** Lets the skin give way where it is touched. Every material that draws the body needs it, or its layers would drift apart. */
   private yielding(s: WebGLProgramParametersWithUniforms): void {
-    Object.assign(s.uniforms, { dentAt: this.demo.dents.at, dentBy: this.demo.dents.by });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; uniform vec3 dentAt[2]; uniform vec4 dentBy[2];')
+    Object.assign(s.uniforms, { dentAt: this.demo.dents.at, dentBy: this.demo.dents.by }, this.bones);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWorld; uniform vec3 dentAt[2]; uniform vec4 dentBy[2];${SKIN_HEAD}`)
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\ngatherBones(); objectNormal = turnedByBones( objectNormal );')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
         vec3 dented = vWorld;
         for ( int i = 0; i < 2; i ++ ) { vec3 d = vWorld - dentAt[ i ]; dented += dentBy[ i ].xyz * exp( - dot( d, d ) / ( dentBy[ i ].w * dentBy[ i ].w ) ); }
-        mvPosition = viewMatrix * vec4( dented, 1.0 );
+        gatherBones();
+        // Colours and dents belong to the resting body; only then does it take its posture.
+        mvPosition = viewMatrix * vec4( movedByBones( dented ), 1.0 );
         gl_Position = projectionMatrix * mvPosition;`);
   }
 
@@ -287,7 +330,7 @@ export class Viewer {
     this.placePatch(2, spec.area?.side === 'C' ? spec.area.bones : [], 'R');
     const lit = new Set(this.lit && !this.lit.bones.length ? this.lit.muscles.flatMap((id) => this.resolve('muscle', id, this.lit!.side)) : []);
     // Seen from below, the rest of the body would loom behind the feet.
-    this.renderer.clippingPlanes = spec.focus?.view === 'bottom' ? [new Plane(new Vector3(0, -1, 0), 0.42)] : [];
+    this.renderer.clippingPlanes = spec.focus?.view === 'bottom' && !this.motion.active ? [new Plane(new Vector3(0, -1, 0), 0.42)] : [];
 
     for (const p of this.parts.values()) {
       const role = roles.get(p.key);
@@ -297,6 +340,7 @@ export class Viewer {
       if (p.kind === 'bone') name = role ?? (spine.has(p.id) ? 'spine' : null);
       else if (role) name = `${role}${aside ? '-aside' : ''}${this.inside && (aside || covering.has(p.key)) ? '-shell' : ''}`;
       else name = `${lit.has(p) ? 'hover' : 'body'}${this.inside && !solid ? '-shell' : ''}`;
+      if (this.motion.active && !role && BURIED.has(p.id)) name = null;
       for (const m of p.meshes) this.dress(m, name);
     }
     // The bones and soft parts without a name stay hidden: this is a mannequin, not a dissection.
@@ -419,12 +463,14 @@ export class Viewer {
   // ---------- camera ----------
 
   view(name: ViewName, side: Side = 'L'): void {
-    this.go(() => this.frameBox(this.body, viewDirection(name, side), 1.02));
+    this.go(() => this.frameBox(this.whole(), viewDirection(name, side), 1.02));
   }
 
   home(animate = true): void {
-    this.go(() => this.frameBox(this.body, [0.22, 0.02, 1], 1.02), animate);
+    this.go(() => this.frameBox(this.whole(), [0.22, 0.02, 1], 1.02), animate);
   }
+
+  private whole(): Box3 { return this.motion.active ? this.motion.box() : this.body; }
 
   /** Shows the painful spot together with all its targets. */
   framePlan(pain: ViewName, targets: readonly ViewName[], side: Side, around = 0.06): void {
@@ -453,10 +499,12 @@ export class Viewer {
   /** Shows the whole demonstration: the path of the hands on the skin, with room for the hands themselves. */
   frameDemo(look: V3, side: Side): void {
     this.go(() => {
+      const way: V3 = side === 'R' ? [-look[0], look[1], look[2]] : look;
+      if (this.motion.active) return this.frameBox(this.motion.box(), way, 1.03);
       const points = this.demo.points();
       if (!points.length) return null;
       const box = new Box3().setFromPoints(points).expandByScalar(0.115);
-      return this.frameBox(box, side === 'R' ? [-look[0], look[1], look[2]] : look, 1.05);
+      return this.frameBox(box, way, 1.05);
     });
   }
 
@@ -581,6 +629,8 @@ export class Viewer {
   }
 
   private hit(at: P2): { part: Part | null; spot: Spot } | null {
+    // Rays meet the resting body, not the posture on the picture.
+    if (this.motion.active) return null;
     this.ray.setFromCamera(new Vector2((at.x / this.size.w) * 2 - 1, 1 - (at.y / this.size.h) * 2), this.camera);
     const { mode, depth } = this.spec;
     const first = (meshes: Mesh[]): Intersection | undefined => this.ray.intersectObjects(meshes, false)[0];
@@ -646,7 +696,9 @@ export class Viewer {
       this.tint(role);
       this.request();
     }
-    if (this.demo.update(Math.min(0.1, Math.max(0, now - this.last) / 1000))) this.request();
+    const dt = Math.min(0.1, Math.max(0, now - this.last) / 1000);
+    if (this.demo.update(dt)) this.request();
+    if (this.motion.update(dt)) { this.layFloor(); this.request(); }
     if (this.controls.update()) this.request();
     if (this.pendingHover) { const at = this.pendingHover; this.pendingHover = null; this.camera.updateMatrixWorld(); this.setHover(this.hit(at), at); }
     this.renderer.render(this.scene, this.camera);
@@ -696,6 +748,7 @@ export class Viewer {
     for (const m of this.materials.values()) m.dispose();
     this.shading.dispose();
     this.demo.dispose();
+    this.motion.dispose();
     this.renderer.dispose();
   }
 }

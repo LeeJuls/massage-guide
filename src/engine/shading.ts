@@ -2,6 +2,7 @@ import {
   CustomBlending, DepthTexture, Matrix4, Mesh, MeshNormalMaterial, NearestFilter, OneFactor, OrthographicCamera, PlaneGeometry, ShaderMaterial, SrcColorFactor,
   Vector2, WebGLRenderTarget, ZeroFactor, type Object3D, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
+import { SKIN_HEAD, type Bones } from './move/skin';
 
 const quad = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
 
@@ -52,7 +53,13 @@ export class ContactShading {
   private readonly lay: ShaderMaterial;
   private readonly quad: Mesh;
 
-  constructor(private readonly renderer: WebGLRenderer) {
+  constructor(private readonly renderer: WebGLRenderer, bones: Bones) {
+    this.normals.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, bones);
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>${SKIN_HEAD}`)
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\ngatherBones(); objectNormal = turnedByBones( objectNormal );')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nif ( moving > 0.5 ) { mvPosition = viewMatrix * vec4( movedByBones( ( modelMatrix * vec4( transformed, 1.0 ) ).xyz ), 1.0 ); gl_Position = projectionMatrix * mvPosition; }');
+    };
     const made = (fragmentShader: string, uniforms: Record<string, Texture | Vector2 | Matrix4 | number>) =>
       new ShaderMaterial({ vertexShader: quad, fragmentShader, depthTest: false, depthWrite: false, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])) });
     this.gather = made(occlusion, { tDepth: this.depth, tNormal: this.surface.texture, inverse: new Matrix4(), size: this.size, scale: 1 });

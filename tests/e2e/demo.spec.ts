@@ -31,6 +31,8 @@ async function moves(page: Page): Promise<boolean> {
   }, shots);
   return changed > 60;
 }
+/** A stretch is held for some seconds in between, so its next movement is waited for. */
+const setsOff = (page: Page) => expect.poll(() => moves(page), { timeout: 12_000 }).toBe(true);
 /** The camera may still be on its way, so stillness is waited for. */
 const comesToRest = (page: Page) => expect.poll(() => moves(page), { timeout: 12_000 }).toBe(false);
 
@@ -58,17 +60,30 @@ test.describe('desktop', () => {
     await openMethod(page, 'ko', 'shoulder-top', 'trapezius-upper');
     await expect(page.locator('.demo-bar')).toContainText(s('ko', 'demo.move.press'), { timeout: 14_000 });
   });
-  test('a stretch has no hand, and leaving the method takes the hand away', async ({ page }) => {
-    await open(page);
+  test('the body itself performs a stretch, and stands again when the method closes', async ({ page }) => {
+    const errors = await open(page);
     await openMethod(page, 'ko', 'shoulder-top', 'levator-scapulae');
-    await expect(page.locator('.method')).toBeVisible();
-    await expect(page.locator('.demo-bar')).toHaveCount(0);
-    await page.locator('.back').click();
-    await page.locator('.plan [data-muscle=trapezius-upper]').click();
-    await expect(page.locator('.demo-bar')).toBeVisible();
-    await page.locator('.back').click();
-    await expect(page.locator('.demo-bar')).toHaveCount(0);
+    const bar = page.locator('.demo-bar');
+    await expect(bar).toContainText(s('ko', 'demo.move.turn'));
+    await expect(page.locator('.demo-note')).toHaveText(s('ko', 'demo.captionBody'));
+    await expect(page.locator('.show-move')).toHaveCount(3);
+    // The camera has arrived by then, so what still moves is the body.
+    await page.waitForTimeout(1600);
+    await setsOff(page);
+    await page.locator('.show-move', { hasText: s('ko', 'demo.move.stretch') }).click();
+    await expect(page.locator('.steps li[data-now=true]')).toHaveCount(2);
+    await bar.getByRole('button', { name: s('ko', 'demo.pause') }).click();
     await comesToRest(page);
+    // A click on the moved body must not pick a place on the resting one.
+    await page.locator('.stage canvas').click({ position: { x: 300, y: 300 } });
+    await expect(page.locator('.method')).toBeVisible();
+    await expect(page.locator('.restart-here')).toHaveCount(0);
+    await page.locator('.back').click();
+    await expect(bar).toHaveCount(0);
+    await comesToRest(page);
+    await page.locator('.plan [data-muscle=trapezius-upper]').click();
+    await expect(bar).toContainText(s('ko', 'demo.move.knead'));
+    expect(errors).toEqual([]);
   });
   test('without the arm the written method still works and says so', async ({ page }) => {
     await page.route('**/hand.glb', (r) => r.abort());
@@ -102,6 +117,15 @@ test.describe('phone', () => {
       const [bar, tools] = [await page.locator('.demo-bar').boundingBox(), await page.locator('.stage-tools').boundingBox()];
       expect(bar!.x + bar!.width).toBeLessThanOrEqual(tools!.x);
     }
+    await expectNoOverflow(page);
+  });
+  test('an exercise for the low back can be watched as well', async ({ page }) => {
+    await open(page);
+    await openMethod(page, 'ja', 'low-back', 'lumbar-multifidus');
+    await expect(page.locator('.demo-bar')).toContainText(s('ja', 'demo.move.tilt'));
+    // The camera has arrived by then, so what still moves is the body.
+    await page.waitForTimeout(1600);
+    await setsOff(page);
     await expectNoOverflow(page);
   });
 });

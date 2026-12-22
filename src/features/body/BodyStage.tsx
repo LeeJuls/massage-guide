@@ -21,8 +21,8 @@ interface Props {
   plan: readonly PlanStep[];
   muscleId: string | null;
   demo: DemoState;
-  /** Whether any step of the plan shows hands at work. */
-  hands: boolean;
+  /** Whether any step of the plan shows hands at work, or the body itself. */
+  shows: { hands: boolean; joints: boolean };
   onPick: (pick: Pick) => void;
   onOpen: (muscleId: string) => void;
   onStatus: (status: BodyStatus['kind']) => void;
@@ -32,7 +32,7 @@ const NONE: readonly PlanStep[] = [];
 const musclesOf = (regionId: string) => muscles.filter((m) => m.regionId === regionId).map((m) => m.id);
 const samePlace = (a: Place | null, b: Place | null) => a?.regionId === b?.regionId && a?.side === b?.side && a?.part?.id === b?.part?.id;
 
-export function BodyStage({ screen, pick, plan, muscleId, demo, hands, onPick, onOpen, onStatus }: Props) {
+export function BodyStage({ screen, pick, plan, muscleId, demo, shows, onPick, onOpen, onStatus }: Props) {
   const { t } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -128,7 +128,7 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, hands, onPick, o
   }, [viewer, depth, guiding, region, highlights, screen, muscleId, pick, viewOf]);
 
   // Fetched while the plan is read, so that it is there when a method opens.
-  const armWanted = guiding && hands && viewer !== null;
+  const armWanted = guiding && shows.hands && viewer !== null;
   useEffect(() => {
     if (!armWanted) return;
     const stop = new AbortController();
@@ -139,6 +139,10 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, hands, onPick, o
     );
     return () => stop.abort();
   }, [armWanted, viewer]);
+
+  // So are the joints of the body.
+  const jointsWanted = guiding && shows.joints;
+  useEffect(() => { if (jointsWanted) viewer?.prepareMotion(); }, [viewer, jointsWanted]);
 
   const { demo: shown, index, held, playing } = demo;
   const shownSide = pick?.side ?? 'C';
@@ -164,7 +168,7 @@ export function BodyStage({ screen, pick, plan, muscleId, demo, hands, onPick, o
   }, [viewer, screen, region, pickSide, partId, muscleId, plan, viewOf, shown]);
 
   const move = shown?.clips[index];
-  const needsArm = move !== undefined && move.toward !== undefined;
+  const needsArm = move !== undefined && 'toward' in move;
   const failed = status.kind === 'failed';
   return (
     <section className="stage" aria-label={t('app.body')} data-status={status.kind}>
