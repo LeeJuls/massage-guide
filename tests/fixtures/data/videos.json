@@ -133,5 +133,20 @@
   ],
   "embeddable": false,
   "checkedOn": "2026-01-01"
+ },
+ {
+  "youtubeId": "ko-fixture4",
+  "lang": "ko",
+  "title": "[FAKE ko] video ko-fixture4",
+  "channel": "Fixture channel",
+  "publisherType": "physio",
+  "muscleIds": [
+   "soleus"
+  ],
+  "regionIds": [
+   "calf"
+  ],
+  "embeddable": true,
+  "checkedOn": "2026-01-01"
  }
 ]

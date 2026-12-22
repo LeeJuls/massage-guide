@@ -176,6 +176,7 @@
   "video.openNamed": "YouTube에서 열기: {title}",
   "video.more": "{count}개 더 보기",
   "video.none": "이 부위의 영상은 아직 없어요. 글로 된 순서만 따라 해도 충분해요.",
+  "video.otherLanguages": "아직 {language} 영상이 없어요. 다른 언어 영상을 보여 드려요.",
   "video.withheld": "영상은 대부분 세게 누르거나 많이 늘리는 방법이에요. 날카롭거나 뻗치는 통증에는 맞지 않으니, 글로 된 가벼운 순서만 따라 해 주세요.",
   "video.language": "{language} 영상",
   "publisher.hospital": "병원",

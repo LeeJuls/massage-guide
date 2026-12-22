@@ -39,7 +39,7 @@ export function App() {
   // Videos are tagged by muscle, not by how hard they press. For sharp or spreading pain none can be trusted to be gentle enough.
   const withholdVideos = pain !== null && needsGate(pain);
   const videos = useMemo(
-    () => (guiding && !withholdVideos && content && pick ? matchVideos(content.videos, { lang, regionId: pick.regionId, muscleId: step?.target.muscleId, planMuscleIds: plan.map((s) => s.target.muscleId) }) : []),
+    () => (guiding && !withholdVideos && content && pick ? matchVideos(content.videos, { lang, regionId: pick.regionId, muscleId: step?.target.muscleId, planMuscleIds: plan.map((s) => s.target.muscleId), localMuscleIds: plan.filter((s) => s.target.role === 'local').map((s) => s.target.muscleId) }) : []),
     [guiding, withholdVideos, content, pick, lang, step, plan],
   );
 

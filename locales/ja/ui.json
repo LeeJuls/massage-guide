@@ -176,6 +176,7 @@
   "video.openNamed": "YouTubeで開く：{title}",
   "video.more": "あと{count}件を表示",
   "video.none": "この部位の動画はまだありません。文章の手順だけで十分にできます。",
+  "video.otherLanguages": "{language}の動画はまだありません。ほかの言語の動画を表示しています。",
   "video.withheld": "動画の多くは、強く押したり大きく伸ばしたりする方法です。鋭い痛みや広がる痛みには向かないので、文章のやさしい手順だけを行ってください。",
   "video.language": "{language}の動画",
   "publisher.hospital": "病院",

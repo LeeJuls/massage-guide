@@ -44,5 +44,7 @@ describe('matchVideos', () => {
   });
   it('shows area videos before videos of planned muscles while no step is open', () => {
     expect(ids(matchVideos(all, { lang: 'ko', regionId: 'low-back', planMuscleIds: ['psoas-major'] }))).toEqual(['ko-both', 'ko-region', 'ko-muscle', 'en-muscle']);
+    // An area video about a muscle that is itself sore beats one about a connected muscle.
+    expect(ids(matchVideos(all, { lang: 'ko', regionId: 'low-back', planMuscleIds: ['psoas-major', 'x'], localMuscleIds: ['x'] }))[0]).toBe('ko-region');
   });
 });

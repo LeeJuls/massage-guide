@@ -37,15 +37,19 @@ export function warningSigns(guide: Guide, redFlags: ReadonlyMap<string, RedFlag
   return guide.redFlagIds.flatMap((id) => redFlags.get(id) ?? []).sort((a, b) => URGENCY[a.level] - URGENCY[b.level]);
 }
 
-/** Matching videos: the current language first, then muscle matches before region matches. */
+/**
+ * Matching videos: the current language first. While a method is open, its own muscle leads; otherwise the painful area does,
+ * and a video about a connected muscle comes last.
+ */
 export function matchVideos(
   videos: readonly Video[],
-  want: { lang: Lang; regionId: string; muscleId?: string | undefined; planMuscleIds?: readonly string[] },
+  want: { lang: Lang; regionId: string; muscleId?: string | undefined; planMuscleIds?: readonly string[]; localMuscleIds?: readonly string[] },
 ): Video[] {
   const score = (v: Video): number => {
     let s = 0;
-    if (want.muscleId && v.muscleIds.includes(want.muscleId)) s += 4;
-    if (v.regionIds.includes(want.regionId)) s += 2;
+    if (want.muscleId && v.muscleIds.includes(want.muscleId)) s += 8;
+    if (v.regionIds.includes(want.regionId)) s += 4;
+    if (!want.muscleId && want.localMuscleIds?.some((m) => v.muscleIds.includes(m))) s += 2;
     if (!want.muscleId && want.planMuscleIds?.some((m) => v.muscleIds.includes(m))) s += 1;
     return s;
   };

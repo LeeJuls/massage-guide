@@ -50,7 +50,7 @@ write('data/content/lower/cautions.json', [{ id: 'fixture-caution' }]);
 write('data/content/lower/sources.json', [source(1), source(2)]);
 write('data/videos.json', (['en', 'ko', 'ja'] as const).flatMap((l) => [
   video(`${l}-fixture1`.padEnd(11, '0'), l, ['lumbar-erectors']), video(`${l}-fixture2`.padEnd(11, '0'), l, ['rectus-femoris']), video(`${l}-fixture3`.padEnd(11, '0'), l, ['psoas-major'], false),
-]));
+]).concat({ ...video('ko-fixture4', 'ko', ['soleus']), regionIds: ['calf'] }));
 
 const FAKE = { en: 'Fake test text', ko: '가짜 시험용 글', ja: '偽のテスト文' };
 for (const [lang, fake] of Object.entries(FAKE)) {

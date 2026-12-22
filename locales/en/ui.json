@@ -176,6 +176,7 @@
   "video.openNamed": "Open on YouTube: {title}",
   "video.more": "Show {count} more",
   "video.none": "There is no video for this area yet. The written steps cover everything you need.",
+  "video.otherLanguages": "There is no video in {language} here yet. These are in other languages.",
   "video.withheld": "Most videos show firm pressing or strong stretching. That does not suit sharp or spreading pain, so follow only the gentle written steps.",
   "video.language": "In {language}",
   "publisher.hospital": "Hospital",

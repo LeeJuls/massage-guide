@@ -7,7 +7,7 @@ const FIRST = 3;
 const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 export function VideoPanel({ videos, about, withheld }: { videos: readonly Video[]; about: string; withheld: boolean }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [all, setAll] = useState(false);
   const [playing, setPlaying] = useState<string | null>(null);
   const shown = all ? videos : videos.slice(0, FIRST);
@@ -17,6 +17,7 @@ export function VideoPanel({ videos, about, withheld }: { videos: readonly Video
       {videos.length === 0 ? <p className="empty">{t(withheld ? 'video.withheld' : 'video.none')}</p> : (
         <>
           <p className="small">{t('video.for', { name: about })}{__EMBED_VIDEO__ && <><br />{t('video.privacy')}</>}</p>
+          {videos.every((v) => v.lang !== lang) && <p className="small">{t('video.otherLanguages', { language: nativeName(lang) })}</p>}
           <ul className="videos">
             {shown.map((v) => <li key={v.youtubeId}><VideoItem video={v} playing={playing === v.youtubeId} onPlay={() => setPlaying(v.youtubeId)} /></li>)}
           </ul>
