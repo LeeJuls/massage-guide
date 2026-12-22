@@ -49,6 +49,7 @@ const techniques = index('techniques', both('techniques', S.Technique), (t) => t
 const redFlags = index('redflags', both('redflags', S.RedFlag), (r) => r.id);
 const cautions = index('cautions', both('cautions', S.Caution), (c) => c.id);
 const sources = index('sources', both('sources', S.Source), (s) => s.id);
+const demos = only ? [] : load('data/demos.json', S.Demo);
 const videos = only ? [] : load('data/videos.json', S.Video, draft);
 
 const keys = new Set<string>();
@@ -89,6 +90,25 @@ for (const t of techniques.values()) {
   if (t.pressure[0] > t.pressure[1]) errors.push(`${w}: pressure range is reversed`);
   for (const f of ['name', 'setup', 'feel', 'avoid']) need(`technique.${t.id}.${f}`);
   for (let i = 1; i <= t.stepCount; i++) need(`technique.${t.id}.step.${i}`);
+}
+// Every massage method a guide uses can be watched, step by step, on every muscle it is used for.
+for (const d of demos) {
+  const w = `demo ${d.techniqueId}`;
+  ref(w, d.techniqueId, techniques, 'technique');
+  const tech = techniques.get(d.techniqueId);
+  for (const m of d.muscleIds ?? []) if (!tech?.muscleIds.includes(m)) errors.push(`${w}: the method does not treat "${m}"`);
+  for (const c of d.clips) {
+    if (tech) for (const n of c.steps) if (n > tech.stepCount) errors.push(`${w}: there is no step ${n}`);
+    const tool = ['ball', 'roller', 'towel'].includes(c.actor) ? c.actor : 'hand';
+    if (tech && tech.tool !== tool) errors.push(`${w}: shows ${c.actor}, but the method uses ${tech.tool}`);
+    if (tool === 'hand' && !(c.toward && c.hand)) errors.push(`${w}: a hand needs "toward" and "hand"`);
+  }
+}
+for (const m of S.MOVES) need(`demo.move.${m}`);
+if (!only) for (const g of guides.values()) for (const t of g.targets) {
+  if (techniques.get(t.techniqueId)?.kind !== 'massage') continue;
+  const n = demos.filter((d) => d.techniqueId === t.techniqueId && (d.muscleIds?.includes(t.muscleId) ?? true)).length;
+  if (n !== 1) errors.push(`guide ${g.regionId} > ${t.muscleId}: ${n} demos for ${t.techniqueId}, expected 1`);
 }
 for (const r of redFlags.values()) { need(`redflag.${r.id}.text`); for (const s of r.sourceIds) ref(`red flag ${r.id}`, s, sources, 'source'); }
 for (const c of cautions.values()) need(`caution.${c.id}.text`);
@@ -139,5 +159,5 @@ for (const k of new Set([...keys, ...every])) {
 const show = (t: string, l: string[]) => { if (l.length) console.log(`\n${t} (${l.length})\n` + l.slice(0, 60).map((x) => '  ' + x).join('\n') + (l.length > 60 ? `\n  … ${l.length - 60} more` : '')); };
 show('WARNINGS', warnings);
 show('ERRORS', errors);
-console.log(`\nregions ${regions.size}, muscles ${muscles.size}, guides ${guides.size}, techniques ${techniques.size}, sources ${sources.size}, videos ${videos.length}, strings ${every.size}`);
+console.log(`\nregions ${regions.size}, muscles ${muscles.size}, guides ${guides.size}, techniques ${techniques.size}, sources ${sources.size}, videos ${videos.length}, demos ${demos.length}, strings ${every.size}`);
 process.exit(errors.length ? 1 : 0);

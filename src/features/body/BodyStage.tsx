@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Pick, Screen } from '../../app/state';
+import type { DemoState } from '../../app/useDemo';
 import { muscleById, muscles, regionById } from '../../domain/content';
 import type { PlanStep } from '../../domain/plan';
 import { placeAt, type Place, type Spot } from '../../domain/spot';
 import { download } from '../../engine/download';
 import type { Depth, Lit, Viewer } from '../../engine/viewer';
 import { useI18n } from '../../i18n/i18n';
-import { LayersIcon, MinusIcon, PlusIcon, WholeIcon } from '../../ui/icons';
+import { LayersIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, WholeIcon } from '../../ui/icons';
 import { partName, regionName } from '../../ui/names';
 import { Segmented } from '../../ui/Segmented';
 import { areaBones, highlightsFor, nearSide, spineAround } from './highlights';
@@ -19,6 +20,9 @@ interface Props {
   pick: Pick | null;
   plan: readonly PlanStep[];
   muscleId: string | null;
+  demo: DemoState;
+  /** Whether any step of the plan shows hands at work. */
+  hands: boolean;
   onPick: (pick: Pick) => void;
   onOpen: (muscleId: string) => void;
   onStatus: (status: BodyStatus['kind']) => void;
@@ -28,7 +32,7 @@ const NONE: readonly PlanStep[] = [];
 const musclesOf = (regionId: string) => muscles.filter((m) => m.regionId === regionId).map((m) => m.id);
 const samePlace = (a: Place | null, b: Place | null) => a?.regionId === b?.regionId && a?.side === b?.side && a?.part?.id === b?.part?.id;
 
-export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStatus }: Props) {
+export function BodyStage({ screen, pick, plan, muscleId, demo, hands, onPick, onOpen, onStatus }: Props) {
   const { t } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -42,6 +46,9 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
   const [layers, setLayers] = useState(false);
   const [hover, setHover] = useState<Place | null>(null);
   const [other, setOther] = useState<Pick | null>(null);
+
+  /** The arm is a second, small file: the body does not wait for it. */
+  const [arm, setArm] = useState<'none' | 'loading' | 'ready' | 'failed'>('none');
 
   const guiding = screen === 'plan' || screen === 'method';
   const steps = guiding ? plan : NONE;
@@ -57,6 +64,9 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
     // Never throw away a running plan because of one stray tap.
     else setOther(next.regionId === pick?.regionId ? null : next);
   };
+
+  const followRef = useRef(demo.follow);
+  followRef.current = demo.follow;
 
   useEffect(() => { onStatus(status.kind); }, [status.kind, onStatus]);
 
@@ -82,6 +92,7 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
             },
             pick: (spot) => pickRef.current(spot),
             frame: () => overlay.current?.layout(),
+            clip: (index) => followRef.current(index),
             lost: () => setStatus({ kind: 'failed', why: 'webgl' }),
           });
         } catch { setStatus({ kind: 'failed', why: 'webgl' }); return; }
@@ -116,6 +127,25 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
     viewer?.setScene({ depth, mode: guiding ? 'explain' : 'explore', spine: region ? spineAround(region) : null, area: pick && !pick.part && areaBones(pick.regionId).length ? { bones: areaBones(pick.regionId), side: pick.side } : null, highlights, focus: screen === 'method' && muscleId && pick ? { id: muscleId, side: pick.side, view: viewOf(muscleId) } : null });
   }, [viewer, depth, guiding, region, highlights, screen, muscleId, pick, viewOf]);
 
+  // Fetched while the plan is read, so that it is there when a method opens.
+  const armWanted = guiding && hands && viewer !== null;
+  useEffect(() => {
+    if (!armWanted) return;
+    const stop = new AbortController();
+    setArm('loading');
+    download(`${import.meta.env.BASE_URL}models/hand.glb`, 0, () => {}, stop.signal).then((glb) => viewer.loadArm(glb)).then(
+      () => { if (!stop.signal.aborted) setArm('ready'); },
+      (e: unknown) => { if (stop.signal.aborted) return; console.error(e); setArm('failed'); },
+    );
+    return () => stop.abort();
+  }, [armWanted, viewer]);
+
+  const { demo: shown, index, held, playing } = demo;
+  const shownSide = pick?.side ?? 'C';
+  useEffect(() => { viewer?.setDemo(shown, shownSide); }, [viewer, shown, shownSide]);
+  useEffect(() => { viewer?.showClip(index, held); }, [viewer, shown, index, held]);
+  useEffect(() => { viewer?.playDemo(playing && shown !== null); }, [viewer, playing, shown]);
+
   // The camera moves when the question changes, never because of a language or theme switch.
   const pickSide = pick?.side;
   const partId = pick?.part?.id;
@@ -125,19 +155,22 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
     const view = viewOf(null);
     if (!region || !pickSide) { viewer.home(); return; }
     setSide(nearSide(pickSide));
-    if (screen === 'method' && muscleId) {
+    if (screen === 'method' && muscleId && shown) viewer.frameDemo(shown.look, pickSide);
+    else if (screen === 'method' && muscleId) {
       viewer.framePart({ kind: 'muscle', id: muscleId, side: pickSide }, viewOf(muscleId));
     } else if (screen === 'plan') {
       viewer.framePlan(view, plan.map((s) => viewOf(s.target.muscleId)), pickSide);
     } else viewer.framePlan(view, [], pickSide, 0.16);
-  }, [viewer, screen, region, pickSide, partId, muscleId, plan, viewOf]);
+  }, [viewer, screen, region, pickSide, partId, muscleId, plan, viewOf, shown]);
 
+  const move = shown?.clips[index];
+  const needsArm = move !== undefined && move.toward !== undefined;
   const failed = status.kind === 'failed';
   return (
     <section className="stage" aria-label={t('app.body')} data-status={status.kind}>
       <div className="stage-view" ref={host}>
         <canvas ref={canvas} key={attempt} tabIndex={status.kind === 'ready' ? 0 : -1} role="application" aria-label={t('body.canvas')} hidden={failed} />
-        {viewer && pick && !failed && <Overlay ref={overlay} viewer={viewer} pick={pick} steps={steps} activeId={screen === 'method' ? muscleId : null} onOpen={onOpen} />}
+        {viewer && pick && !failed && <Overlay ref={overlay} viewer={viewer} pick={pick} steps={steps} activeId={screen === 'method' ? muscleId : null} demo={shown !== null} onOpen={onOpen} />}
         <div className="tip" ref={tip} data-on={hover !== null && status.kind === 'ready'} aria-hidden="true">
           {hover && <div><strong>{regionName(t, hover.regionId)}</strong>{hover.part && <span>{partName(t, hover.part)}</span>}</div>}
         </div>
@@ -179,6 +212,16 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
               {steps.some((s) => s.target.role === 'local') && <li><i className="key key-local" />{t('role.local')}</li>}
               {steps.some((s) => s.target.role === 'connected') && <li><i className="key key-connected" />{t('role.connected')}</li>}
             </ul>
+          )}
+          {move && (
+            <div className="demo-bar" role="group" aria-label={t('demo.title')}>
+              {needsArm && arm === 'failed' ? <p>{t('demo.failed')}</p> : (
+                <>
+                  <button type="button" className="icon-button" aria-label={t(playing ? 'demo.pause' : 'demo.play')} title={t(playing ? 'demo.pause' : 'demo.play')} onClick={demo.toggle}>{playing ? <PauseIcon /> : <PlayIcon />}</button>
+                  <p>{t(`demo.move.${move.move}`)}</p>
+                </>
+              )}
+            </div>
           )}
           {other && <button type="button" className="restart-here" onClick={() => onPick(other)}>{t('body.switch', { name: other.part ? partName(t, other.part) : regionName(t, other.regionId) })}</button>}
         </>

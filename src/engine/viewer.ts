@@ -1,13 +1,15 @@
 import {
   AddEquation, AmbientLight, Box3, BufferAttribute, CanvasTexture, Color, CustomBlending, DirectionalLight, FrontSide, HemisphereLight, Mesh,
   MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, Spherical, SrcAlphaFactor, Vector2, Vector3, Vector4,
-  WebGLRenderer, type Intersection, type Material, type Object3D,
+  WebGLRenderer, type Intersection, type Material, type Object3D, type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Side } from '../domain/plan';
+import type { Demo } from '../domain/schema';
 import type { Spot } from '../domain/spot';
+import { DemoStage, type Guide } from './demo/stage';
 import { fitDistance, planDirection, viewDirection, type P2, type V3, type ViewName } from './framing';
 import { parseNodeName, type PartKind } from './naming';
 import { readPalette, type Palette } from './palette';
@@ -44,6 +46,8 @@ export interface ViewerEvents {
   hover: (spot: Spot | null, at: P2) => Lit | null;
   pick: (spot: Spot) => void;
   frame: () => void;
+  /** The demonstration went on to its next movement by itself. */
+  clip: (index: number) => void;
   lost: () => void;
 }
 
@@ -81,6 +85,7 @@ export class Viewer {
   private readonly glow = new Map<Role | 'hover', { start: number; level: number; ms: number }>();
   /** Shared by every material: soft patches of colour on the skin. 0 is the area under the pointer, 1 and 2 the painful area, once for each side. */
   private readonly patch = { centre: { value: [0, 1, 2].map(() => new Vector3()) }, half: { value: [0, 1, 2].map(() => new Vector3(1, 1, 1)) }, tint: { value: [0, 1, 2].map(() => new Color()) }, amount: { value: [0, 0, 0] }, spine: { value: new Vector4() }, on: [false, false, false] };
+  private readonly demo: DemoStage;
   private readonly shading: ContactShading;
   /** Switched off for good where a frame takes too long. */
   private shaded = true;
@@ -103,6 +108,9 @@ export class Viewer {
     this.renderer.setClearAlpha(0);
     this.palette = readPalette(host);
     this.shading = new ContactShading(this.renderer);
+    this.demo = new DemoStage((from, dir, far) => this.skinAt(from, dir, far), on.clip);
+    this.demo.paint(this.palette);
+    this.scene.add(this.demo.group);
     const { sky, key, fill, base } = this.lights;
     // Key and fill travel with the camera: the side being looked at is always readable.
     key.position.set(-1.9, 2.8, 2.6);
@@ -143,6 +151,14 @@ export class Viewer {
     this.addFloor();
     this.paint();
     this.home(false);
+  }
+
+  /** The arm that demonstrates. Without it, tools are still shown. */
+  async loadArm(glb: ArrayBuffer): Promise<void> {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, '');
+    if (this.abort.signal.aborted) return;
+    this.demo.setArm(gltf.scene);
+    this.request();
   }
 
   private addPart(ref: PartRef, layer: number, meshes: Mesh[]): void {
@@ -193,8 +209,42 @@ export class Viewer {
     for (const m of this.materials.values()) m.dispose();
     this.materials.clear();
     this.applyPaletteToLights();
+    this.demo.paint(this.palette);
     if (this.floor) (this.floor.material as MeshBasicMaterial).color.copy(this.palette.shadow);
     this.paint();
+  }
+
+  // ---------- demonstration ----------
+
+  setDemo(demo: Demo | null, side: Side): void { this.demo.set(demo, side); this.request(); }
+
+  /** `held` repeats this movement; otherwise the next one follows. */
+  showClip(index: number, held: boolean): void { this.demo.show(index, held); this.request(); }
+
+  playDemo(on: boolean): void { this.demo.playing = on; this.last = performance.now(); this.request(); }
+
+  /** Which way the touch moves, for the overlay. */
+  get demoGuide(): Guide | null { return this.demo.guide; }
+
+  private skinAt(from: Vector3, dir: Vector3, far: number): { point: Vector3; normal: Vector3 } | null {
+    this.ray.set(from, dir);
+    this.ray.far = far;
+    const outer = [...[...this.parts.values()].filter((p) => p.kind === 'muscle' && p.box.distanceToPoint(from) < far).flatMap((p) => p.meshes), ...this.context.filter((c) => c.id === 'mannequin').map((c) => c.mesh)];
+    const hit = this.ray.intersectObjects(outer, false)[0];
+    this.ray.far = Infinity;
+    return hit?.face ? { point: hit.point, normal: hit.face.normal.clone().transformDirection(hit.object.matrixWorld) } : null;
+  }
+
+  /** Lets the skin give way where it is touched. Every material that draws the body needs it, or its layers would drift apart. */
+  private yielding(s: WebGLProgramParametersWithUniforms): void {
+    Object.assign(s.uniforms, { dentAt: this.demo.dents.at, dentBy: this.demo.dents.by });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld; uniform vec3 dentAt[2]; uniform vec4 dentBy[2];')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+        vec3 dented = vWorld;
+        for ( int i = 0; i < 2; i ++ ) { vec3 d = vWorld - dentAt[ i ]; dented += dentBy[ i ].xyz * exp( - dot( d, d ) / ( dentBy[ i ].w * dentBy[ i ].w ) ); }
+        mvPosition = viewMatrix * vec4( dented, 1.0 );
+        gl_Position = projectionMatrix * mvPosition;`);
   }
 
   private applyPaletteToLights(): void {
@@ -297,7 +347,7 @@ export class Viewer {
     const known = this.materials.get(name);
     if (known) return known;
     const made = name === 'claim'
-      ? new MeshBasicMaterial({ colorWrite: false })
+      ? Object.assign(new MeshBasicMaterial({ colorWrite: false }), { onBeforeCompile: (s: WebGLProgramParametersWithUniforms) => this.yielding(s), customProgramCacheKey: () => 'claim' })
       : this.clay(name);
     this.materials.set(name, made);
     return made;
@@ -316,8 +366,7 @@ export class Viewer {
     m.onBeforeCompile = (s) => {
       const { centre, half, tint, amount, spine: row } = this.patch;
       Object.assign(s.uniforms, { patchCentre: centre, patchHalf: half, patchTint: tint, patchAmount: amount, spineRow: row });
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      this.yielding(s);
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vWorld; uniform vec3 patchCentre[3], patchHalf[3], patchTint[3]; uniform float patchAmount[3]; uniform vec4 spineRow;')
         .replace('#include <color_fragment>', `#include <color_fragment>
@@ -398,6 +447,16 @@ export class Viewer {
       const s = ref.side === 'R' ? -1 : 1;
       // A small turn shows depth, except from below, where it would only twist the feet.
       return this.frameBox(box, view === 'side' ? [x, 0.05, 0.25] : view === 'bottom' ? [x, y, z] : [x + s * 0.28, y + 0.06, z], 1.15);
+    });
+  }
+
+  /** Shows the whole demonstration: the path of the hands on the skin, with room for the hands themselves. */
+  frameDemo(look: V3, side: Side): void {
+    this.go(() => {
+      const points = this.demo.points();
+      if (!points.length) return null;
+      const box = new Box3().setFromPoints(points).expandByScalar(0.115);
+      return this.frameBox(box, side === 'R' ? [-look[0], look[1], look[2]] : look, 1.05);
     });
   }
 
@@ -587,10 +646,11 @@ export class Viewer {
       this.tint(role);
       this.request();
     }
+    if (this.demo.update(Math.min(0.1, Math.max(0, now - this.last) / 1000))) this.request();
     if (this.controls.update()) this.request();
     if (this.pendingHover) { const at = this.pendingHover; this.pendingHover = null; this.camera.updateMatrixWorld(); this.setHover(this.hit(at), at); }
     this.renderer.render(this.scene, this.camera);
-    if (this.shaded && this.parts.size) this.shading.over(this.scene, this.camera, this.floor);
+    if (this.shaded && this.parts.size) this.shading.over(this.scene, this.camera, this.floor ? [this.floor, this.demo.wall] : []);
     this.watchPace(now);
     this.on.frame();
   };
@@ -599,7 +659,7 @@ export class Viewer {
   private watchPace(now: number): void {
     const gap = now - this.last;
     this.last = now;
-    if (!this.tween || !this.shaded) return;
+    if (!(this.tween || this.demo.playing) || !this.shaded) return;
     this.slow = gap > 45 && gap < 1000 ? this.slow + 1 : Math.max(0, this.slow - 1);
     if (this.slow >= 6) this.shaded = false;
   }
@@ -635,6 +695,7 @@ export class Viewer {
     this.scene.traverse((o) => { if ((o as Mesh).isMesh) (o as Mesh).geometry.dispose(); });
     for (const m of this.materials.values()) m.dispose();
     this.shading.dispose();
+    this.demo.dispose();
     this.renderer.dispose();
   }
 }

@@ -27,6 +27,8 @@
   --body-pain: light-dark(#f2a25c, #f5a968);
   --body-local: light-dark(#8f92e0, #9c9fe8);
   --body-connected: light-dark(#52b3b5, #62c0c1);
+  --body-hand: light-dark(#ecd3bd, #dcbfa6);
+  --body-tool: light-dark(#8fa9bd, #8ba6bb);
   --sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
   --focus: light-dark(#25313a, #ffffff);
 }
@@ -117,6 +119,9 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .key-pain { border: 4px solid var(--mark-pain); border-radius: 50%; }
 .key-local { border-radius: 50%; background: var(--mark-local); }
 .key-connected { border-radius: 4px; background: var(--mark-connected); }
+.demo-bar { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; min-height: 48px; max-width: calc(100% - 28px); padding-right: 20px; border-radius: 24px; background: var(--ink); color: var(--on-ink); font-weight: 600; }
+.demo-bar .icon-button { width: 48px; height: 48px; color: inherit; }
+.demo-bar p:only-child { padding: 8px 0 8px 20px; font-weight: 400; font-size: .9375rem; }
 .restart-here { position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); min-height: 48px; padding: 8px 20px; border-radius: 24px; background: var(--ink); color: var(--on-ink); font-weight: 600; text-align: center; }
 
 .tip { position: absolute; top: 0; left: 0; pointer-events: none; opacity: 0; }
@@ -131,6 +136,10 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .link-halo { stroke: var(--panel); stroke-width: 7; opacity: .7; }
 .link-line { stroke: var(--mark-connected); stroke-width: 3; }
 .lead-line { stroke: var(--ink); stroke-width: 1.5; }
+.way-halo { stroke: var(--panel); stroke-width: 7; opacity: .75; }
+.way, .way-tip { stroke: var(--ink); stroke-width: 3; }
+/* The hands show the place, so the marks make room for them. */
+.overlay[data-demo="true"] :is(.link-halo, .link-line, .lead-line, .body-mark, .pain-pin) { display: none; }
 .overlay g[data-dim="true"] { opacity: 0; }
 .pain-pin { position: absolute; top: -13px; left: -13px; width: 26px; height: 26px; border: 6px solid var(--mark-pain); border-radius: 50%; background: var(--panel); box-shadow: 0 0 0 3px var(--panel); }
 .body-mark { position: absolute; top: -22px; left: -22px; display: flex; align-items: center; min-width: 44px; height: 44px; padding: 0 6px; pointer-events: auto; }
@@ -245,6 +254,11 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .steps li { counter-increment: step; position: relative; padding-inline-start: 40px; font-size: 1.1875rem; max-width: 62ch; }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; font-size: 1.375rem; line-height: 1.25; font-weight: 650; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
+.steps li[data-now="true"]::before { width: 30px; height: 30px; margin: -1px 0 0 -4px; border-radius: 50%; background: var(--ink); color: var(--on-ink); font-size: 1.125rem; line-height: 30px; text-align: center; }
+.show-move { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 2px 0 0 -8px; padding: 0 14px 0 8px; border-radius: 22px; font-size: 1rem; font-weight: 600; }
+.show-move .icon { width: 22px; height: 22px; }
+.show-move[aria-pressed="true"] { background: var(--wash); }
+
 .timer { display: grid; gap: 12px; margin-top: 8px; padding: 18px 20px; border-radius: 22px; background: var(--wash); }
 .timer-face { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .timer-time { font-size: 2.75rem; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
@@ -352,6 +366,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
   .guide-body { font-size: 1.0625rem; }
   .steps li { font-size: 1.125rem; }
   .restart-here { bottom: 78px; }
+  .demo-bar { right: auto; left: 8px; bottom: 28px; max-width: calc(100% - 76px); padding-right: 16px; }
+  .app[data-tall="true"] .demo-bar { bottom: 24px; }
   .body-mark .mark { width: 28px; height: 28px; font-size: .9375rem; }
   .body-mark-name { font-size: .8125rem; padding-block: 1px; }
   .pain-pin { top: -11px; left: -11px; width: 22px; height: 22px; border-width: 5px; }

@@ -68,19 +68,20 @@ export class ContactShading {
     this.shade.setSize(this.size.x, this.size.y);
   }
 
-  /** Call right after the scene was drawn to the canvas. `skip` is left out, such as the painted shadow on the floor. */
-  over(scene: Scene, camera: PerspectiveCamera, skip: Object3D | null): void {
+  /** Call right after the scene was drawn to the canvas. `skip` is left out: painted or see-through things, such as the shadow on the floor. */
+  over(scene: Scene, camera: PerspectiveCamera, skip: readonly Object3D[]): void {
     const { renderer, quad: { material: before }, gather, lay } = this;
     gather.uniforms.inverse!.value = camera.projectionMatrixInverse;
     gather.uniforms.scale!.value = this.size.y / (2 * Math.tan((camera.fov * Math.PI) / 360));
     lay.uniforms.near!.value = camera.near; lay.uniforms.far!.value = camera.far;
-    if (skip) skip.visible = false;
+    const hidden = skip.filter((o) => o.visible);
+    for (const o of hidden) o.visible = false;
     scene.overrideMaterial = this.normals;
     renderer.setRenderTarget(this.surface);
     renderer.clear();
     renderer.render(scene, camera);
     scene.overrideMaterial = null;
-    if (skip) skip.visible = true;
+    for (const o of hidden) o.visible = true;
     this.quad.material = gather;
     renderer.setRenderTarget(this.shade);
     renderer.render(this.quad, this.camera);

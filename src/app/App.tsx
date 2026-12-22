@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { loadContent, type Content } from '../domain/content';
+import { demoFor, loadContent, type Content } from '../domain/content';
 import { buildPlan, matchVideos, warningSigns, withholdsVideos } from '../domain/plan';
 import type { Lang } from '../domain/schema';
 import { Credits } from '../features/about/Credits';
@@ -14,6 +14,7 @@ import { LANGUAGES, nativeName, useI18n } from '../i18n/i18n';
 import { muscleName, partName, regionName } from '../ui/names';
 import { Segmented } from '../ui/Segmented';
 import { initial, reduce, screenOf } from './state';
+import { useDemo } from './useDemo';
 
 export function App() {
   const { t, lang, setLang } = useI18n();
@@ -34,6 +35,7 @@ export function App() {
   const plan = useMemo(() => (guide && pain && content ? buildPlan(guide, pain, content.techniques) : []), [guide, pain, content]);
   const flags = useMemo(() => (guide && content ? warningSigns(guide, content.redFlags) : []), [guide, content]);
   const step = plan.find((s) => s.target.muscleId === state.muscleId);
+  const demo = useDemo(content && screen === 'method' && step ? demoFor(content, step.technique.id, step.target.muscleId) : null, `${step?.technique.id}/${step?.target.muscleId}/${pick?.side}`);
   const flag = state.redFlagId ? content?.redFlags.get(state.redFlagId) : undefined;
   const guiding = (screen === 'plan' || screen === 'method') && plan.length > 0;
   const withholdVideos = pain !== null && withholdsVideos(pain);
@@ -64,7 +66,7 @@ export function App() {
 
       <main className="layout" data-video={guiding}>
         <BodyStage
-          screen={screen} pick={pick} plan={plan} muscleId={state.muscleId} onStatus={onStatus}
+          screen={screen} pick={pick} plan={plan} muscleId={state.muscleId} demo={demo} hands={content !== null && plan.some((s) => demoFor(content, s.technique.id, s.target.muscleId))} onStatus={onStatus}
           onPick={(p) => dispatch({ type: 'pick', pick: p })} onOpen={(muscleId) => dispatch({ type: 'open', muscleId })}
         />
         <div className="panel" ref={panel}>
@@ -101,7 +103,7 @@ export function App() {
                 />
               )}
               {screen === 'method' && pick && step && content && (
-                <MethodStep regionId={pick.regionId} plan={plan} step={step} content={content} onOpen={(muscleId) => dispatch({ type: 'open', muscleId })} onClose={() => dispatch({ type: 'close' })} />
+                <MethodStep regionId={pick.regionId} plan={plan} step={step} content={content} demo={demo} onOpen={(muscleId) => dispatch({ type: 'open', muscleId })} onClose={() => dispatch({ type: 'close' })} />
               )}
             </div>
           </section>

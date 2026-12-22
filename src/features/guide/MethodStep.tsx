@@ -1,23 +1,25 @@
+import type { DemoState } from '../../app/useDemo';
 import type { Content } from '../../domain/content';
 import { muscleById } from '../../domain/content';
 import type { PlanStep as Step } from '../../domain/plan';
 import type { Grade, Technique } from '../../domain/schema';
 import { useI18n } from '../../i18n/i18n';
-import { BackIcon, NextIcon } from '../../ui/icons';
+import { BackIcon, NextIcon, PlayIcon } from '../../ui/icons';
 import { muscleName, musclePlain, regionName } from '../../ui/names';
 import { EvidenceMark } from '../../ui/EvidenceMark';
 import { StepMark } from '../../ui/StepMark';
 import { SourceList } from './SourceList';
 import { Timer } from './Timer';
 
-interface Props { regionId: string; plan: readonly Step[]; step: Step; content: Content; onOpen: (muscleId: string) => void; onClose: () => void }
+interface Props { regionId: string; plan: readonly Step[]; step: Step; content: Content; demo: DemoState; onOpen: (muscleId: string) => void; onClose: () => void }
 
-export function MethodStep({ regionId, plan, step, content, onOpen, onClose }: Props) {
+export function MethodStep({ regionId, plan, step, content, demo, onOpen, onClose }: Props) {
   const { t } = useI18n();
   const { target, technique: tech, number } = step;
   const key = (field: string) => t(`technique.${tech.id}.${field}`);
   const next = plan[number];
   const previous = plan[number - 2];
+  const clips = demo.demo?.clips ?? [];
   const methodSources = tech.sourceIds.filter((id) => !target.sourceIds.includes(id));
 
   return (
@@ -47,8 +49,20 @@ export function MethodStep({ regionId, plan, step, content, onOpen, onClose }: P
 
       <h2>{t('method.steps')}</h2>
       <p>{key('setup')}</p>
+      {clips.length > 0 && <p className="small demo-note">{t('demo.caption')}</p>}
       <ol className="steps">
-        {Array.from({ length: tech.stepCount }, (_, i) => <li key={i}>{key(`step.${i + 1}`)}</li>)}
+        {Array.from({ length: tech.stepCount }, (_, i) => {
+          const clip = clips.findIndex((c) => c.steps.includes(i + 1));
+          const now = clip >= 0 && clip === demo.index;
+          return (
+            <li key={i} data-now={now}>
+              {key(`step.${i + 1}`)}
+              {clip >= 0 && clips[clip]!.steps[0] === i + 1 && (
+                <button type="button" className="show-move" aria-pressed={now && demo.held} aria-label={`${t('demo.show')}: ${t(`demo.move.${clips[clip]!.move}`)}`} onClick={() => demo.choose(clip)}><PlayIcon />{t(`demo.move.${clips[clip]!.move}`)}</button>
+              )}
+            </li>
+          );
+        })}
       </ol>
 
       <Timer key={tech.id + target.muscleId} seconds={tech.durationSec} sets={tech.sets} />

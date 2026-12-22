@@ -24,8 +24,8 @@ export default defineConfig({
   reporter: [['list']],
   use: { channel: 'chrome', actionTimeout: 6_000, launchOptions: { args: ['--enable-unsafe-swiftshader'] } },
   projects: [
-    { name: 'fixture', testIgnore: /real\.spec/, use: { baseURL: `http://localhost:${PORT.fixture}` } },
-    { name: 'real', testMatch: /real\.spec/, use: { baseURL: `http://localhost:${PORT.pages}` } },
+    { name: 'fixture', testIgnore: /(real|demo)\.spec/, use: { baseURL: `http://localhost:${PORT.fixture}` } },
+    { name: 'real', testMatch: /(real|demo)\.spec/, use: { baseURL: `http://localhost:${PORT.pages}` } },
   ],
   webServer: [serve('fixture', '.cache/fixture', PORT.fixture), serve('pages', 'dist/pages', PORT.pages)],
 });

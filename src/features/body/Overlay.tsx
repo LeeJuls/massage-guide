@@ -17,6 +17,8 @@ interface Props {
   pick: Pick;
   steps: readonly PlanStep[];
   activeId: string | null;
+  /** A demonstration is on the body: the open muscle needs no number, and the lines step back. */
+  demo: boolean;
   onOpen: (muscleId: string) => void;
 }
 
@@ -26,7 +28,7 @@ const PATH = { wait: 1000, step: 300, travel: 480 };
 type Point = NonNullable<ReturnType<Viewer['anchor']>>;
 
 /** Numbers, the pain mark and the connecting lines. Positions are written straight to the DOM once per drawn frame. */
-export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
+export function Overlay({ ref, viewer, pick, steps, activeId, demo, onOpen }: Props) {
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const journey = useRef<{ steps: readonly PlanStep[]; start: number } | null>(null);
@@ -61,7 +63,7 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
       const phone = matchMedia('(max-width: 760px)').matches;
       // On a phone the sheet covers the lowest strip of the picture.
       const h = full - (phone ? 20 : 0);
-      const blocked = [...(el.closest('.stage')?.querySelectorAll<HTMLElement>('.stage-tools, .legend') ?? [])]
+      const blocked = [...(el.closest('.stage')?.querySelectorAll<HTMLElement>('.stage-tools, .legend, .demo-bar') ?? [])]
         .map((c) => ({ x0: c.offsetLeft, y0: c.offsetTop, x1: c.offsetLeft + c.offsetWidth, y1: c.offsetTop + c.offsetHeight }));
       const place = (node: HTMLElement | null, x: number, y: number) => { if (node) node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
       const node = <T extends Element>(name: string) => el.querySelector<T>(`[data-at="${name}"]`);
@@ -70,6 +72,14 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
       const pin = node<HTMLElement>('pain');
       if (pin) pin.hidden = !painAt;
       if (painAt) place(pin, painAt.x, painAt.y);
+
+      const guide = demo ? viewer.demoGuide : null;
+      const way = guide?.points.map((p) => viewer.project(p)).map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
+      for (const kind of ['way-halo', 'way']) {
+        const line = node<SVGElement>(kind);
+        if (way) line?.setAttribute('d', way); else line?.removeAttribute('d');
+        if (kind === 'way') line?.setAttribute('marker-start', guide?.kind === 'both-ways' ? 'url(#way-tip)' : '');
+      }
 
       // Shown once per plan; coming back from a method does not play it again.
       if (journey.current?.steps !== steps) journey.current = { steps, start: matchMedia('(prefers-reduced-motion: reduce)').matches ? -Infinity : performance.now() };
@@ -109,10 +119,10 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
         if (arrived(m.step.number - 1) === 1) node<SVGElement>(`lead-${id}`)?.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${s.x.toFixed(1)} ${s.y.toFixed(1)}`);
       });
     },
-  }), [viewer, points, steps, activeId]);
+  }), [viewer, points, steps, activeId, demo]);
 
   return (
-    <div className="overlay" ref={root}>
+    <div className="overlay" ref={root} data-demo={demo}>
       <svg aria-hidden="true">
         {points.marks.map(({ step: { target }, linked }) => (
           <g key={target.muscleId} data-dim={activeId !== null && activeId !== target.muscleId}>
@@ -120,6 +130,8 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
             {linked && <><path data-at={`halo-${target.muscleId}`} className="link-halo" /><path data-at={`line-${target.muscleId}`} className="link-line" /></>}
           </g>
         ))}
+        <defs><marker id="way-tip" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1.5L9 6L2 10.5" className="way-tip" /></marker></defs>
+        <path data-at="way-halo" className="way-halo" /><path data-at="way" className="way" markerEnd="url(#way-tip)" />
       </svg>
       <span className="pain-pin" data-at="pain" aria-hidden="true" hidden />
       {points.marks.map(({ step: { number, target }, regionId, at }) => at && (

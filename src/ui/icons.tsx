@@ -12,6 +12,7 @@ export const BackIcon = () => <Icon><path d="M15 5l-7 7 7 7" /></Icon>;
 export const NextIcon = () => <Icon><path d="M9 5l7 7-7 7" /></Icon>;
 export const SearchIcon = () => <Icon><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></Icon>;
 export const PlayIcon = () => <svg className="icon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z" /></svg>;
+export const PauseIcon = () => <svg className="icon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.5" y="5" width="4" height="14" rx="1.2" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" /></svg>;
 export const OutIcon = () => <Icon><path d="M9 6H6v12h12v-3M13 5h6v6M19 5l-8 8" /></Icon>;
 export const CheckIcon = () => <Icon><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
 export const WarnIcon = () => <Icon><path d="M12 4l9 16H3z" /><path d="M12 10v4.5M12 17.3v.1" /></Icon>;

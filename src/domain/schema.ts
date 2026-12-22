@@ -71,6 +71,36 @@ export const Technique = z.strictObject({
   cautionIds: z.array(Id),
 });
 
+/** Strings: `demo.move.<move>`. `stroke` is a light glide, `lean` is pressing with the forearm. */
+export const MOVES = ['stroke', 'glide', 'circle', 'knead', 'press', 'tap', 'lean', 'roll', 'rest'] as const;
+export const ACTORS = ['fingers', 'palm', 'thumb', 'grip', 'fist', 'forearm', 'ball', 'roller', 'towel'] as const;
+/** In the space of the model, on the left side of the body: metres or a direction. +X is the body's left, +Y up, +Z the front. */
+const Vec = z.tuple([z.number(), z.number(), z.number()]);
+
+/** What a method looks like on the body. The engine mirrors it for the right side. */
+export const Demo = z.strictObject({
+  techniqueId: Id,
+  /** The muscles this demonstration is for. Absent: every muscle of the method. */
+  muscleIds: z.array(Id).min(1).optional(),
+  /** Direction from the body to the camera. */
+  look: Vec,
+  clips: z.array(z.strictObject({
+    /** The steps of the method that this movement shows. */
+    steps: z.array(z.number().int().min(1).max(6)).min(1),
+    move: z.enum(MOVES),
+    actor: z.enum(ACTORS),
+    /** Where the touch starts and ends, roughly: both points are laid onto the skin along `out`. */
+    path: z.tuple([Vec, Vec]),
+    out: Vec,
+    /** Where the fingers point. Only for hands. */
+    toward: Vec.optional(),
+    /** The hand on the same side of the body as the muscle, or the other one. */
+    hand: z.enum(['same', 'other']).optional(),
+    /** On both sides of the body at once. */
+    both: z.boolean().optional(),
+  })).min(1),
+});
+
 /** Strings: `redflag.<id>.text`. */
 export const RedFlag = z.strictObject({
   id: Id,
@@ -113,6 +143,8 @@ export type Muscle = z.infer<typeof Muscle>;
 export type Bone = z.infer<typeof Bone>;
 export type Guide = z.infer<typeof Guide>;
 export type Technique = z.infer<typeof Technique>;
+export type Demo = z.infer<typeof Demo>;
+export type Clip = Demo['clips'][number];
 export type RedFlag = z.infer<typeof RedFlag>;
 export type Caution = z.infer<typeof Caution>;
 export type Source = z.infer<typeof Source>;
