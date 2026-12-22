@@ -6,7 +6,7 @@
   {"id":"u-temple-artery","level":"urgent","sourceIds":["guideline-nhs-temporal-arteritis"]},
   {"id":"u-changing-headache","level":"doctor","sourceIds":["guideline-nhs-headaches","pmid-30587518"]},
   {"id":"u-heart-attack","level":"emergency","sourceIds":["guideline-nhs-heart-attack","guideline-nhs-chest-pain","guideline-nhs-elbow-arm-pain"]},
-  {"id":"u-lung-clot","level":"emergency","sourceIds":["guideline-nhs-dvt"]},
+  {"id":"u-lung-clot","level":"emergency","sourceIds":["guideline-nhs-pulmonary-embolism","guideline-nhs-dvt"]},
   {"id":"u-jaw-locked","level":"urgent","sourceIds":["guideline-nhs-tmd"]},
   {"id":"u-dental-infection","level":"urgent","sourceIds":["guideline-nhs-dental-abscess"]},
   {"id":"u-spinal-cord","level":"emergency","sourceIds":["guideline-nhs-cervical-spondylosis","guideline-nhs-back-pain"]},
@@ -25,5 +25,15 @@
   {"id":"u-cancer-signs","level":"doctor","sourceIds":["guideline-nhs-back-pain","pmid-24672686","pmid-30587518","pmid-32438853"]},
   {"id":"u-upper-back-check","level":"doctor","sourceIds":["guideline-nhs-back-pain","guideline-nhs-cervical-spondylosis"]},
   {"id":"u-shingles","level":"doctor","sourceIds":["guideline-nhs-shingles","guideline-nhs-chest-pain"]},
-  {"id":"u-numb-hand","level":"doctor","sourceIds":["guideline-nhs-carpal-tunnel"]}
+  {"id":"u-numb-hand","level":"doctor","sourceIds":["guideline-nhs-carpal-tunnel"]},
+  {"id":"u-aortic","level":"emergency","sourceIds":["guideline-medlineplus-aortic-dissection","guideline-nhs-aortic-aneurysm"]},
+  {"id":"u-cold-arm","level":"emergency","sourceIds":["pmid-40025885","guideline-medlineplus-arterial-embolism"]},
+  {"id":"u-spine-fracture","level":"urgent","sourceIds":["pmid-37615643","guideline-nhs-osteoporosis"]},
+  {"id":"u-red-eye","level":"emergency","sourceIds":["guideline-nhs-glaucoma","guideline-nhs-red-eye"]},
+  {"id":"u-throat","level":"emergency","sourceIds":["guideline-nhs-sore-throat","guideline-nhs-epiglottitis"]},
+  {"id":"u-new-neck-pain","level":"urgent","sourceIds":["pmid-16820416","pmid-22350749"]},
+  {"id":"u-pregnancy-headache","level":"urgent","sourceIds":["guideline-nhs-pre-eclampsia"]},
+  {"id":"u-ectopic","level":"urgent","sourceIds":["guideline-nhs-ectopic-pregnancy"]},
+  {"id":"u-jaw-injury","level":"urgent","sourceIds":["guideline-medlineplus-broken-jaw"]},
+  {"id":"u-not-improving","level":"doctor","sourceIds":["guideline-nhs-neck-pain","guideline-nhs-shoulder-pain","guideline-nhs-elbow-arm-pain","guideline-nhs-back-pain"]}
 ]

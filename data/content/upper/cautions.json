@@ -15,5 +15,7 @@
   {"id":"u-loose-shoulder"},
   {"id":"u-inner-arm"},
   {"id":"u-hot-joint"},
-  {"id":"u-leg-clot"}
+  {"id":"u-neck-unstable"},
+  {"id":"u-balance"},
+  {"id":"implant"}
 ]
