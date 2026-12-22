@@ -6,6 +6,7 @@ const Icon = ({ children }: { children: ReactNode }) => (
 export const PlusIcon = () => <Icon><path d="M12 5v14M5 12h14" /></Icon>;
 export const MinusIcon = () => <Icon><path d="M5 12h14" /></Icon>;
 export const WholeIcon = () => <Icon><circle cx="12" cy="5" r="2.2" /><path d="M7 10.2c3.2-1.2 6.8-1.2 10 0M12 9.5v5M12 14.5l-2.6 6M12 14.5l2.6 6" /></Icon>;
+export const LayersIcon = () => <Icon><path d="M12 4l8.5 4.5L12 13 3.5 8.5z" /><path d="M4 12.5l8 4.2 8-4.2M4 16.3l8 4.2 8-4.2" /></Icon>;
 export const CloseIcon = () => <Icon><path d="M6 6l12 12M18 6L6 18" /></Icon>;
 export const BackIcon = () => <Icon><path d="M15 5l-7 7 7 7" /></Icon>;
 export const NextIcon = () => <Icon><path d="M9 5l7 7-7 7" /></Icon>;

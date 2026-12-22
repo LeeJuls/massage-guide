@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Pick, Screen } from '../../app/state';
 import { boneById, muscleById, muscles, regionById } from '../../domain/content';
 import type { PlanStep } from '../../domain/plan';
+import { placeAt, type Place, type Spot } from '../../domain/spot';
 import { download } from '../../engine/download';
-import type { Depth, PickHit, Viewer } from '../../engine/viewer';
+import type { Depth, Viewer } from '../../engine/viewer';
 import { useI18n } from '../../i18n/i18n';
-import { MinusIcon, PlusIcon, WholeIcon } from '../../ui/icons';
+import { LayersIcon, MinusIcon, PlusIcon, WholeIcon } from '../../ui/icons';
 import { musclePlain, partName, regionName } from '../../ui/names';
 import { Segmented } from '../../ui/Segmented';
 import { highlightsFor, nearSide } from './highlights';
@@ -24,7 +25,9 @@ interface Props {
 }
 
 const NONE: readonly PlanStep[] = [];
-const regionOf = (p: { kind: 'muscle' | 'bone'; id: string }) => (p.kind === 'muscle' ? muscleById : boneById).get(p.id)?.regionId;
+/** Areas that lie along the spine. Only there may a pale spine show through. */
+const SPINAL = new Set([...boneById].filter(([id]) => id.startsWith('vertebra-')).map(([, b]) => b.regionId));
+const samePlace = (a: Place | null, b: Place | null) => a?.regionId === b?.regionId && a?.side === b?.side && a?.part?.id === b?.part?.id;
 
 export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStatus }: Props) {
   const { t } = useI18n();
@@ -37,21 +40,23 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
   const [attempt, setAttempt] = useState(0);
   const [depth, setDepth] = useState<Depth>(1);
   const [side, setSide] = useState<'L' | 'R'>('L');
-  const [hover, setHover] = useState<PickHit | null>(null);
+  const [layers, setLayers] = useState(false);
+  const [hover, setHover] = useState<Place | null>(null);
   const [other, setOther] = useState<Pick | null>(null);
 
   const guiding = screen === 'plan' || screen === 'method';
   const steps = guiding ? plan : NONE;
 
   // Handlers change with every render; the viewer is created once.
-  const pickRef = useRef<(hit: PickHit) => void>(() => {});
-  pickRef.current = (hit) => {
-    const regionId = regionOf(hit);
-    if (!regionId) return;
-    const next: Pick = { regionId, side: hit.side, part: { kind: hit.kind, id: hit.id }, point: hit.point };
+  const pickRef = useRef<(spot: Spot) => void>(() => {});
+  pickRef.current = (spot) => {
+    const place = placeAt(spot);
+    if (!place) return;
+    const next: Pick = { ...place, point: spot.point };
     if (!guiding) onPick(next);
-    else if (hit.kind === 'muscle' && steps.some((s) => s.target.muscleId === hit.id)) { setOther(null); onOpen(hit.id); }
-    else setOther(next); // Never throw away a running plan because of one stray tap.
+    else if (spot.part && steps.some((s) => s.target.muscleId === spot.part!.id)) { setOther(null); onOpen(spot.part.id); }
+    // Never throw away a running plan because of one stray tap.
+    else setOther(next.regionId === pick?.regionId ? null : next);
   };
 
   useEffect(() => { onStatus(status.kind); }, [status.kind, onStatus]);
@@ -70,11 +75,13 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
         if (gone) return;
         try {
           made = new Ctor(host.current!, canvas.current!, {
-            hover: (hit, at) => {
-              setHover((old) => (old?.id === hit?.id && old?.side === hit?.side ? old : hit));
+            hover: (spot, at) => {
+              const place = spot && placeAt(spot);
+              setHover((old) => (samePlace(old, place) ? old : place));
               if (tip.current) tip.current.style.transform = `translate(${at.x}px, ${at.y}px)`;
+              return place?.part !== undefined && place.part.id === spot?.part?.id;
             },
-            pick: (hit) => pickRef.current(hit),
+            pick: (spot) => pickRef.current(spot),
             frame: () => overlay.current?.layout(),
             lost: () => setStatus({ kind: 'failed', why: 'webgl' }),
           });
@@ -107,8 +114,8 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
   const highlights = useMemo(() => highlightsFor(pick, screen, plan, muscles, viewOf), [pick, screen, plan, viewOf]);
 
   useEffect(() => {
-    viewer?.setScene({ depth, mode: guiding ? 'explain' : 'explore', highlights, focus: screen === 'method' && muscleId && pick ? { id: muscleId, side: pick.side, view: viewOf(muscleId) } : null });
-  }, [viewer, depth, guiding, highlights, screen, muscleId, pick, viewOf]);
+    viewer?.setScene({ depth, mode: guiding ? 'explain' : 'explore', spine: region !== undefined && SPINAL.has(region), highlights, focus: screen === 'method' && muscleId && pick ? { id: muscleId, side: pick.side, view: viewOf(muscleId) } : null });
+  }, [viewer, depth, guiding, region, highlights, screen, muscleId, pick, viewOf]);
 
   // The camera moves when the question changes, never because of a language or theme switch.
   const pickSide = pick?.side;
@@ -133,7 +140,9 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
         <canvas ref={canvas} key={attempt} tabIndex={status.kind === 'ready' ? 0 : -1} role="application" aria-label={t('body.canvas')} hidden={failed} />
         {viewer && pick && !failed && <Overlay ref={overlay} viewer={viewer} pick={pick} steps={steps} activeId={screen === 'method' ? muscleId : null} onOpen={onOpen} />}
         <div className="tip" ref={tip} data-on={hover !== null && status.kind === 'ready'} aria-hidden="true">
-          {hover && <div><strong>{partName(t, hover)}</strong><span>{hover.kind === 'muscle' ? musclePlain(t, hover.id) : regionName(t, regionOf(hover) ?? '')}</span></div>}
+          {hover && (hover.part
+            ? <div><strong>{partName(t, hover.part)}</strong><span>{hover.part.kind === 'muscle' ? musclePlain(t, hover.part.id) : regionName(t, hover.regionId)}</span></div>
+            : <div><strong>{regionName(t, hover.regionId)}</strong></div>)}
         </div>
       </div>
 
@@ -153,6 +162,11 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
 
       {viewer && !failed && (
         <>
+          {!guiding && layers && (
+            <div className="depth" id="depth">
+              <Segmented label={t('body.depth')} showLabel value={String(depth)} onChange={(v) => setDepth(Number(v) as Depth)} options={['1', '2', '3'].map((v) => ({ value: v, label: t(`body.depth.${v}`) }))} />
+            </div>
+          )}
           <div className="stage-tools" role="group" aria-label={t('body.view')}>
             <button type="button" onClick={() => viewer.view('front')}>{t('body.view.front')}</button>
             <button type="button" onClick={() => viewer.view('back')}>{t('body.view.back')}</button>
@@ -160,17 +174,14 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
             <button type="button" className="icon-button" aria-label={t('body.reset')} title={t('body.reset')} onClick={() => viewer.home()}><WholeIcon /></button>
             <button type="button" className="icon-button" aria-label={t('body.zoomIn')} title={t('body.zoomIn')} onClick={() => viewer.zoom(1.3)}><PlusIcon /></button>
             <button type="button" className="icon-button" aria-label={t('body.zoomOut')} title={t('body.zoomOut')} onClick={() => viewer.zoom(1 / 1.3)}><MinusIcon /></button>
+            {!guiding && <button type="button" className="icon-button" aria-label={t('body.depth')} title={t('body.depth')} aria-expanded={layers} onClick={() => { setLayers(!layers); if (layers) setDepth(1); }}><LayersIcon /></button>}
           </div>
-          {guiding ? (
+          {guiding && (
             <ul className="legend" aria-label={t('body.legend')}>
               <li><i className="key key-pain" />{t('role.pain')}</li>
               {steps.some((s) => s.target.role === 'local') && <li><i className="key key-local" />{t('role.local')}</li>}
               {steps.some((s) => s.target.role === 'connected') && <li><i className="key key-connected" />{t('role.connected')}</li>}
             </ul>
-          ) : (
-            <div className="depth">
-              <Segmented label={t('body.depth')} showLabel value={String(depth)} onChange={(v) => setDepth(Number(v) as Depth)} options={['1', '2', '3'].map((v) => ({ value: v, label: t(`body.depth.${v}`) }))} />
-            </div>
           )}
           {other && <button type="button" className="restart-here" onClick={() => onPick(other)}>{t('body.switch', { name: other.part ? partName(t, other.part) : regionName(t, other.regionId) })}</button>}
         </>

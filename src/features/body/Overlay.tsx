@@ -20,12 +20,16 @@ interface Props {
   onOpen: (muscleId: string) => void;
 }
 
+/** The one moving moment: once the body has turned, a line sets off to each muscle in the order to massage it, and its number appears on arrival. */
+const PATH = { wait: 550, step: 320, travel: 460 };
+
 type Point = NonNullable<ReturnType<Viewer['anchor']>>;
 
 /** Numbers, the pain mark and the connecting lines. Positions are written straight to the DOM once per drawn frame. */
 export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
+  const journey = useRef<{ steps: readonly PlanStep[]; start: number } | null>(null);
 
   const points = useMemo(() => {
     const view = regionById.get(pick.regionId)?.view ?? 'front';
@@ -62,6 +66,12 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
       if (pin) pin.hidden = !painAt;
       if (painAt) place(pin, painAt.x, painAt.y);
 
+      // Shown once per plan; coming back from a method does not play it again.
+      if (journey.current?.steps !== steps) journey.current = { steps, start: matchMedia('(prefers-reduced-motion: reduce)').matches ? -Infinity : performance.now() };
+      const since = activeId ? Infinity : performance.now() - journey.current.start - PATH.wait;
+      const arrived = (i: number) => Math.min(1, Math.max(0, (since - i * PATH.step) / PATH.travel));
+      if (steps.length && arrived(steps.length - 1) < 1) viewer.request();
+
       // Numbers outside the picture are hidden, not piled up along its edge.
       const inView = (p: { x: number; y: number }) => p.x > -10 && p.y > -10 && p.x < w + 10 && p.y < h + 10;
       const all = points.marks.flatMap((m) => (m.at ? [{ ...m, a: viewer.project(m.at) }] : []));
@@ -73,10 +83,14 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
         seen.map((m, i) => { const width = node<HTMLElement>(m.step.target.muscleId)?.querySelector<HTMLElement>('.body-mark-name')?.offsetWidth; return width ? { ...spots[i]!, width } : null; }),
         spots, w,
       );
-      for (const m of all) if (m.line) {
-        const d = m.line.map((p, k) => { const q = viewer.project(p); return `${k ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('');
+      all.forEach((m) => {
+        const k = arrived(m.step.number - 1);
+        node(m.step.target.muscleId)?.toggleAttribute('data-coming', k < 1);
+        if (!m.line) return;
+        const ease = 1 - (1 - k) ** 2;
+        const d = m.line.slice(0, k ? Math.ceil(ease * (m.line.length - 1)) + 1 : 0).map((p, k) => { const q = viewer.project(p); return `${k ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('');
         for (const kind of ['halo', 'line']) node<SVGElement>(`${kind}-${m.step.target.muscleId}`)?.setAttribute('d', d);
-      }
+      });
       seen.forEach((m, i) => {
         const id = m.step.target.muscleId;
         const { a } = m, s = spots[i]!;
@@ -84,10 +98,10 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
         place(label, s.x, s.y);
         label?.toggleAttribute('data-behind', !a.facing);
         label?.setAttribute('data-name', names[i] ?? 'none');
-        node<SVGElement>(`lead-${id}`)?.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${s.x.toFixed(1)} ${s.y.toFixed(1)}`);
+        if (arrived(m.step.number - 1) === 1) node<SVGElement>(`lead-${id}`)?.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${s.x.toFixed(1)} ${s.y.toFixed(1)}`);
       });
     },
-  }), [viewer, points]);
+  }), [viewer, points, steps, activeId]);
 
   return (
     <div className="overlay" ref={root}>

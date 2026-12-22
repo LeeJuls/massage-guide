@@ -62,10 +62,14 @@ export function MethodStep({ regionId, plan, step, content, onOpen, onClose }: P
       <section className="why">
         <h2>{t('why.title')}</h2>
         <p>{t(`guide.${regionId}.target.${target.muscleId}.why`)} {t(`mechanism.${target.mechanism}`)}</p>
-        <h3>{t('why.evidence')}</h3>
         <Evidence grade={target.grade} />
-        {target.sourceIds.length > 0 && <><h3>{t('why.sources')}</h3><SourceList ids={target.sourceIds} sources={content.sources} /></>}
-        {methodSources.length > 0 && <><h3>{t('why.methodSources')}</h3><SourceList ids={methodSources} sources={content.sources} /></>}
+        {target.sourceIds.length + methodSources.length > 0 && (
+          <details className="studies">
+            <summary>{t('why.studies', { count: target.sourceIds.length + methodSources.length })}</summary>
+            {target.sourceIds.length > 0 && <><h3>{t('why.sources')}</h3><SourceList ids={target.sourceIds} sources={content.sources} /></>}
+            {methodSources.length > 0 && <><h3>{t('why.methodSources')}</h3><SourceList ids={methodSources} sources={content.sources} /></>}
+          </details>
+        )}
       </section>
 
       <nav className="row method-nav" aria-label={t('method.position', { number, total: plan.length })}>
@@ -101,7 +105,7 @@ function Evidence({ grade }: { grade: Grade }) {
   return (
     <p className="evidence">
       <span className="evidence-bars" aria-hidden="true">{GRADES_BY_STRENGTH.map((g, i) => <i key={g} data-on={i < level} />)}</span>
-      <span><strong>{t(`grade.${grade}`)}</strong> {t(`grade.${grade}.text`)}</span>
+      <span>{t(`grade.${grade}.text`)}</span>
     </p>
   );
 }

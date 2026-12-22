@@ -2,15 +2,21 @@ import type { RedFlag } from '../../domain/schema';
 import { useI18n } from '../../i18n/i18n';
 import { WarnIcon } from '../../ui/icons';
 
-/** The warning signs as plain choices. One click on any of them replaces the guidance. */
+/** The warning signs, one block per urgency, each headed by what to do. One click on any sign replaces the guidance. */
 export function WarningList({ flags, onStop, onClear }: { flags: readonly RedFlag[]; onStop: (id: string) => void; onClear: () => void }) {
   const { t } = useI18n();
   return (
     <>
       <p>{t('safety.lead')}</p>
-      <ul className="flags">
-        {flags.map((f) => <li key={f.id}><button type="button" onClick={() => onStop(f.id)}>{t(`redflag.${f.id}.text`)}</button></li>)}
-      </ul>
+      {(['emergency', 'doctor'] as const).map((level) => {
+        const here = flags.filter((f) => f.level === level);
+        return here.length > 0 && (
+          <section key={level} className={`flags flags-${level}`}>
+            <h2>{t(`safety.${level}`)}</h2>
+            <ul>{here.map((f) => <li key={f.id}><button type="button" onClick={() => onStop(f.id)}>{t(`redflag.${f.id}.text`)}</button></li>)}</ul>
+          </section>
+        );
+      })}
       <button type="button" className="primary" onClick={onClear}>{t('safety.none')}</button>
     </>
   );

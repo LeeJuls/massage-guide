@@ -1,5 +1,5 @@
 import {
-  AmbientLight, Box3, BufferAttribute, CanvasTexture, CatmullRomCurve3, DirectionalLight, FrontSide, HemisphereLight, Mesh,
+  AmbientLight, Box3, BufferAttribute, CanvasTexture, CatmullRomCurve3, Color, DirectionalLight, FrontSide, HemisphereLight, Mesh,
   MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, Spherical, Vector2, Vector3,
   WebGLRenderer, type Intersection, type Material, type Object3D,
 } from 'three';
@@ -7,41 +7,49 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Side } from '../domain/plan';
+import type { Spot } from '../domain/spot';
 import { fitDistance, planDirection, viewDirection, type P2, type V3, type ViewName } from './framing';
 import { parseNodeName, type PartKind } from './naming';
 import { readPalette, type Palette } from './palette';
-import { coveringParts, type PeelPart } from './peel';
+import { coveringParts } from './peel';
 
 export type Role = 'pain' | 'local' | 'connected';
 export type Depth = 1 | 2 | 3;
 export interface PartRef { kind: 'muscle' | 'bone'; id: string; side: Side }
-export interface PickHit extends PartRef { point: V3 }
 export interface Highlight {
   kind: 'muscle' | 'bone'; id: string; side: Side; role: Role;
-  /** The side of the body from which this part is best seen. What covers it from there is peeled away. */
+  /** The side of the body from which this part is best seen. What covers it from there turns translucent. */
   view: ViewName;
 }
 
 export interface SceneSpec {
   depth: Depth;
-  /** `explore`: natural colours, every layer above `depth` removed. `explain`: the body turns to plaster, only highlights are coloured. */
+  /** `explore`: the layers above `depth` are translucent and the rest can be picked. `explain`: coloured parts are picked first, also through the body. */
   mode: 'explore' | 'explain';
+  /** Shows a pale spine for orientation once the body is translucent. */
+  spine: boolean;
   highlights: Highlight[];
-  /** Muscle whose method is open: fully uncovered, everything else steps back. */
+  /** Muscle whose method is open: everything else steps back. */
   focus: { id: string; side: Side; view: ViewName } | null;
 }
 
 export interface ViewerEvents {
-  hover: (hit: PickHit | null, at: P2) => void;
-  pick: (hit: PickHit) => void;
+  /** Returns whether the part under the pointer should light up. */
+  hover: (spot: Spot | null, at: P2) => boolean;
+  pick: (spot: Spot) => void;
   frame: () => void;
   lost: () => void;
 }
 
-interface Part extends PartRef { key: string; layer: number; meshes: Mesh[]; box: Box3; samples: Vector3[]; centre: Vector3; tone: number }
+interface Part extends PartRef { key: string; layer: number; meshes: Mesh[]; box: Box3; samples: Vector3[]; centre: Vector3 }
 interface Pose { target: Vector3; dir: Spherical; dist: number }
 
 const FOV = 26;
+/** The bones that may be seen: a pale row of vertebrae, never a skeleton. */
+const SPINE = /^(atlas-c1|axis-c2|vertebra-[ctl]\d+)$/;
+type Clay = Role | `${Role}-aside` | 'body' | 'spine' | 'hover';
+/** How long a colour takes to rise, and how long the connected muscles wait for the line to set off. */
+const GLOW = { ms: 600, wait: { pain: 0, local: 350, connected: 700 } } as const;
 const partKey = (kind: PartKind, id: string, side: Side) => `${kind}:${id}:${side}`;
 const v3 = (v: Vector3): V3 => [v.x, v.y, v.z];
 
@@ -63,7 +71,9 @@ export class Viewer {
   private readonly abort = new AbortController();
   private palette: Palette;
   private floor: Mesh | null = null;
-  private spec: SceneSpec = { depth: 1, mode: 'explore', highlights: [], focus: null };
+  private spec: SceneSpec = { depth: 1, mode: 'explore', spine: false, highlights: [], focus: null };
+  private readonly glow = new Map<Role, { start: number; level: number }>();
+  private inside = false;
   private hovered: Part | null = null;
   private pointer: { x: number; y: number; moved: boolean; id: number } | null = null;
   private pendingHover: P2 | null = null;
@@ -110,7 +120,7 @@ export class Viewer {
       const meshes: Mesh[] = [];
       node.traverse((m) => { if ((m as Mesh).isMesh) meshes.push(m as Mesh); });
       if (!meshes.length) return;
-      if (name.kind === 'context') { for (const mesh of meshes) this.context.push({ id: name.id, mesh }); return; }
+      if (name.kind === 'context') { for (const mesh of meshes) { layered(mesh); this.context.push({ id: name.id, mesh }); } return; }
       this.addPart({ kind: name.kind, id: name.id, side: name.side }, Number(node.userData.layer ?? 1), meshes);
     });
     if (![...this.parts.values()].some((p) => p.kind === 'muscle')) throw new Error('The model has no named muscles');
@@ -124,12 +134,13 @@ export class Viewer {
   private addPart(ref: PartRef, layer: number, meshes: Mesh[]): void {
     const key = partKey(ref.kind, ref.id, ref.side);
     const known = this.parts.get(key);
-    const part: Part = known ?? { ...ref, key, layer, meshes: [], box: new Box3(), samples: [], centre: new Vector3(), tone: hash(ref.id) % 5 };
+    const part: Part = known ?? { ...ref, key, layer, meshes: [], box: new Box3(), samples: [], centre: new Vector3() };
     for (const mesh of meshes) {
       const pos = mesh.geometry.getAttribute('position') as BufferAttribute;
       const step = Math.max(1, Math.floor(pos.count / 160));
       for (let i = 0; i < pos.count; i += step) part.samples.push(new Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld));
       part.box.expandByObject(mesh);
+      layered(mesh);
       part.meshes.push(mesh);
       this.partOf.set(mesh, part);
     }
@@ -174,10 +185,12 @@ export class Viewer {
 
   private applyPaletteToLights(): void {
     const { sky, key, fill, base } = this.lights;
-    sky.color.copy(this.palette.light); sky.groundColor.copy(this.palette.muscle); sky.intensity = 1.15;
-    base.color.copy(this.palette.light); base.intensity = 0.55;
-    key.color.set('#fff6ee'); key.intensity = 1.9;
-    fill.color.copy(this.palette.light); fill.intensity = 0.5;
+    const { light, ground } = this.palette;
+    // One large soft light from above, a weaker one from the side: the relief shows in the shading, not in shine.
+    sky.color.copy(light); sky.groundColor.copy(ground); sky.intensity = 1.5;
+    base.color.copy(light); base.intensity = 0.25;
+    key.color.copy(light); key.intensity = 1.45;
+    fill.color.copy(light); fill.intensity = 0.35;
   }
 
   /** The two sides of a paired muscle, or the single midline part, that a reference stands for. */
@@ -195,62 +208,88 @@ export class Viewer {
     // Pain is painted last: it wins when the sore muscle is also a target.
     for (const role of ['connected', 'local', 'pain'] as const)
       for (const h of spec.highlights) if (h.role === role) for (const p of this.resolve(h.kind, h.id, h.side)) { roles.set(p.key, role); if (!spec.focus) show([p], h.view); }
-
     const focused = spec.focus ? this.resolve('muscle', spec.focus.id, spec.focus.side) : [];
     if (spec.focus) show(focused, spec.focus.view);
-    const focus = new Set(focused.map((p) => p.key));
-    const muscles: PeelPart[] = [...this.parts.values()].map((p) => ({ key: p.key, layer: p.kind === 'bone' ? 9 : p.layer, min: v3(p.box.min), max: v3(p.box.max) }));
-    const peeled = coveringParts(muscles, shown);
+    this.warm(new Set(roles.values()));
 
-    // Once there is a reason to look under the surface, the closed shell turns into an outline and the skeleton appears.
-    const deep = (p: Part) => p.kind === 'bone' || p.layer > 1;
-    const inside = focused.length ? focused.some(deep) : (spec.mode === 'explore' && spec.depth > 1) || [...roles.keys()].some((k) => deep(this.parts.get(k)!));
+    // As soon as something lies under the surface, the whole body becomes a translucent shell around it. Nothing is taken away.
+    const covering = coveringParts([...this.parts.values()].map((p) => ({ key: p.key, layer: p.kind === 'bone' ? 9 : p.layer, min: v3(p.box.min), max: v3(p.box.max) })), shown);
+    const deeper = spec.mode === 'explore' && spec.depth > 1;
+    this.inside = deeper || covering.size > 0;
+    const spine = this.inside && (spec.spine || (deeper && spec.depth === 3));
     // Seen from below, the rest of the body would loom behind the feet.
     this.renderer.clippingPlanes = spec.focus?.view === 'bottom' ? [new Plane(new Vector3(0, -1, 0), 0.42)] : [];
 
     for (const p of this.parts.values()) {
       const role = roles.get(p.key);
-      let material: Material | null;
-      if (focus.has(p.key)) material = this.material(role ?? 'local', p.tone);
-      else if (p.kind === 'muscle' && peeled.has(p.key)) material = spec.mode === 'explain' && !role ? this.material('ghost', 0) : role ? this.material(`${role}-ghost`, 0) : null;
-      else if (role) material = this.material(role, p.tone);
-      else if (p.kind === 'bone') material = inside ? this.material('bone', 0) : null;
-      else if (spec.mode === 'explore' && p.layer < spec.depth) material = null;
-      else material = this.material(spec.mode === 'explain' ? 'plaster' : 'muscle', p.tone);
-      if (p === this.hovered && material && !role) material = this.material('hover', 0);
-      for (const m of p.meshes) { m.visible = material !== null; if (material) m.material = material; }
+      const aside = spec.focus !== null && !focused.includes(p);
+      const solid = deeper && p.layer >= spec.depth;
+      let name: string | null;
+      if (p.kind === 'bone') name = role ?? (spine && SPINE.test(p.id) ? 'spine' : null);
+      else if (role) name = `${role}${aside ? '-aside' : ''}${this.inside && (aside || covering.has(p.key)) ? '-shell' : ''}`;
+      else name = `${p === this.hovered ? 'hover' : 'body'}${this.inside && !solid ? '-shell' : ''}`;
+      for (const m of p.meshes) this.dress(m, name);
     }
-    for (const { id, mesh } of this.context) {
-      // The mannequin closes the head, hands and feet and fills the gaps between muscles.
-      mesh.visible = id === 'mannequin' || (id === 'bones' && inside);
-      mesh.material = id === 'bones' ? this.material('bone', 0) : inside ? this.material('ghost', 0) : this.material(spec.mode === 'explain' ? 'plaster' : 'soft', 2);
-      mesh.renderOrder = id === 'mannequin' && inside ? 1 : 0;
-    }
+    // The bones and soft parts without a name stay hidden: this is a mannequin, not a dissection.
+    for (const { id, mesh } of this.context) this.dress(mesh, id === 'mannequin' ? (this.inside ? 'body-shell' : 'body') : null);
     this.request();
   }
 
-  private material(name: string, tone: number): Material {
-    const key = `${name}/${tone}`;
-    const known = this.materials.get(key);
+  private dress(mesh: Mesh, name: string | null): void {
+    mesh.visible = name !== null;
+    if (!name) return;
+    const shell = name.endsWith('-shell');
+    // The shell first claims its nearest surface, then colours only that one, so overlapping muscles do not pile up into a haze.
+    mesh.material = shell ? [this.material('claim'), this.material(name)] : this.material(name);
+    mesh.renderOrder = shell ? 1 : 0;
+  }
+
+  private material(name: string): Material {
+    const known = this.materials.get(name);
     if (known) return known;
-    const { palette } = this;
-    const ghost = name.endsWith('ghost');
-    const base = name.replace(/-?ghost$/, '') || 'plaster';
-    const color = (base === 'hover' ? palette.muscle.clone().lerp(palette.pain, 0.55) : palette[base as keyof Palette] ?? palette.muscle).clone();
-    // Neighbouring muscles differ slightly, so their borders stay readable without outlines.
-    if (base === 'muscle' || base === 'plaster') color.offsetHSL((tone - 2) * 0.004, 0, (tone - 2) * 0.014);
-    const m = new MeshStandardMaterial({ color, roughness: 0.72, metalness: 0, side: FrontSide });
-    if (ghost) Object.assign(m, { transparent: true, opacity: base === 'plaster' ? 0.06 : 0.28, depthWrite: false });
-    if (base === 'pain' || base === 'local' || base === 'connected') { m.emissive = color.clone(); m.emissiveIntensity = 0.16; }
-    // Edges that turn away from the viewer darken a little, as in a printed anatomy plate.
+    const made = name === 'claim'
+      ? new MeshBasicMaterial({ colorWrite: false })
+      : this.clay(name);
+    this.materials.set(name, made);
+    return made;
+  }
+
+  /** One matte material for everything; only its colour and its translucency differ. */
+  private clay(name: string): MeshStandardMaterial {
+    const shell = name.endsWith('-shell');
+    const base = name.replace('-shell', '') as Clay;
+    const m = new MeshStandardMaterial({ color: this.colour(base), roughness: 0.92, metalness: 0, side: FrontSide });
+    if (shell) Object.assign(m, { transparent: true, opacity: base === 'body' ? 0.34 : 0.55, depthWrite: false });
+    // Surfaces that turn away darken softly, which draws the grooves between muscles. On the shell they also become denser, like frosted glass.
     m.onBeforeCompile = (s) => {
-      s.fragmentShader = s.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        'outgoingLight *= 1.0 - 0.42 * pow( 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ), 2.2 );\n#include <opaque_fragment>',
-      );
+      s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+        float turned = 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) );
+        outgoingLight *= 1.0 - 0.38 * pow( turned, 2.0 );
+        ${shell ? 'diffuseColor.a = mix( diffuseColor.a, 0.82, pow( turned, 1.8 ) );' : ''}
+        #include <opaque_fragment>`);
     };
-    this.materials.set(key, m);
+    m.customProgramCacheKey = () => (shell ? 'shell' : 'clay');
     return m;
+  }
+
+  private colour(base: Clay): Color {
+    const { palette } = this;
+    if (base === 'hover') return palette.body.clone().lerp(palette.pain, 0.45);
+    if (base === 'body' || base === 'spine') return palette[base].clone();
+    const role = base.replace('-aside', '') as Role;
+    return palette.body.clone().lerp(palette[role], (this.glow.get(role)?.level ?? 1) * (base === role ? 1 : 0.4));
+  }
+
+  /** Colours that were not there before rise slowly out of the grey. */
+  private warm(roles: ReadonlySet<Role>): void {
+    for (const role of [...this.glow.keys()]) if (!roles.has(role)) this.glow.delete(role);
+    const wait = this.spec.mode === 'explain' ? GLOW.wait : { pain: 0, local: 0, connected: 0 };
+    for (const role of roles) if (!this.glow.has(role)) { this.glow.set(role, { start: performance.now() + wait[role], level: this.reduceMotion.matches ? 1 : 0 }); this.tint(role); }
+  }
+
+  private tint(role: Role): void {
+    for (const base of [role, `${role}-aside`] as const) for (const end of ['', '-shell'])
+      (this.materials.get(base + end) as MeshStandardMaterial | undefined)?.color.copy(this.colour(base));
   }
 
   // ---------- camera ----------
@@ -309,6 +348,7 @@ export class Viewer {
   private go(pose: () => Pose | null, animate = true): void {
     if (!this.parts.size) return;
     this.pendingHover = null;
+    this.readInset();
     this.setHover(null, { x: 0, y: 0 });
     this.lastPose = () => { const p = pose(); if (p) this.apply(p); };
     const to = pose();
@@ -399,7 +439,7 @@ export class Viewer {
       this.pointer = null;
       if (!p || p.moved || p.id !== e.pointerId || e.button !== 0) return;
       const hit = this.hit(at(e));
-      if (hit) this.on.pick({ kind: hit.part.kind, id: hit.part.id, side: hit.part.side, point: v3(hit.point) });
+      if (hit) this.on.pick(hit.spot);
     }, o);
     this.canvas.addEventListener('pointercancel', () => { this.pointer = null; }, o);
     this.canvas.addEventListener('pointerleave', (e) => { this.pendingHover = null; this.setHover(null, at(e)); }, o);
@@ -416,22 +456,43 @@ export class Viewer {
     }, o);
   }
 
-  private hit(at: P2): { part: Part; point: Vector3 } | null {
+  private hit(at: P2): { part: Part | null; spot: Spot } | null {
     this.ray.setFromCamera(new Vector2((at.x / this.size.w) * 2 - 1, 1 - (at.y / this.size.h) * 2), this.camera);
-    const solid = (m: Mesh) => m.visible && !(m.material as Material).transparent;
-    const meshes = [...this.partOf.keys()].filter((m) => solid(m as Mesh));
-    const first: Intersection | undefined = this.ray.intersectObjects(meshes, false)[0];
-    if (!first) return null;
-    // Unnamed bones and throat muscles hide what lies well behind them, but not what they only just cover.
-    const wall = this.ray.intersectObjects(this.context.map((c) => c.mesh).filter(solid), false)[0];
-    if (wall && wall.distance < first.distance - 0.03) return null;
-    return { part: this.partOf.get(first.object)!, point: first.point };
+    const { mode, depth } = this.spec;
+    const first = (meshes: Mesh[]): Intersection | undefined => this.ray.intersectObjects(meshes, false)[0];
+    const of = (test: (p: Part) => boolean) => [...this.parts.values()].filter(test).flatMap((p) => p.meshes);
+    const found = (hit: Intersection, part: Part | null) => ({ part, spot: this.spot(hit.point, part) });
+    if (mode === 'explain') {
+      const coloured = first(of((p) => p.meshes.some((m) => m.visible && !Array.isArray(m.material)) && this.spec.highlights.some((h) => h.id === p.id)));
+      if (coloured) return found(coloured, this.partOf.get(coloured.object)!);
+    }
+    const deeper = mode === 'explore' && depth > 1;
+    const muscle = first(of((p) => (p.kind === 'muscle' ? !deeper || p.layer >= depth : deeper && p.meshes.some((m) => m.visible))));
+    const filler = deeper ? undefined : first(this.context.filter((c) => c.id === 'mannequin').map((c) => c.mesh));
+    // The filler hides what lies well behind it, but not what it only just covers.
+    if (muscle && !(filler && filler.distance < muscle.distance - 0.03)) return found(muscle, this.partOf.get(muscle.object)!);
+    return filler ? found(filler, null) : null;
   }
 
-  private setHover(hit: { part: Part; point: Vector3 } | null, at: P2): void {
-    const part = hit?.part ?? null;
-    if (part !== this.hovered) { this.hovered = part; this.canvas.style.cursor = part ? 'pointer' : ''; this.paint(); }
-    this.on.hover(hit && part ? { kind: part.kind, id: part.id, side: part.side, point: v3(hit.point) } : null, at);
+  private spot(point: Vector3, part: Part | null): Spot {
+    let near: Part | null = null;
+    let best = 0.05 ** 2;
+    if (!part) for (const p of this.parts.values()) for (const s of p.samples) { const d = s.distanceToSquared(point); if (d < best) { best = d; near = p; } }
+    let level: Part | null = null;
+    if (Math.abs(point.x) < 0.1) for (const p of this.parts.values()) {
+      if (p.kind !== 'bone' || !p.id.startsWith('vertebra-') || point.z > p.centre.z) continue;
+      // The spinous processes slope down, so heights are compared at the centre of each vertebra.
+      if (Math.abs(p.centre.y - point.y) < Math.min(0.03, level ? Math.abs(level.centre.y - point.y) : 1)) level = p;
+    }
+    const ref = (p: Part | null) => p && { kind: p.kind, id: p.id, side: p.side };
+    return { part: ref(part), near: ref(near), level: (level as Part | null)?.id ?? null, point: v3(point) };
+  }
+
+  private setHover(hit: { part: Part | null; spot: Spot } | null, at: P2): void {
+    const lit = this.on.hover(hit?.spot ?? null, at);
+    const part = lit ? (hit?.part ?? null) : null;
+    this.canvas.style.cursor = hit ? 'pointer' : '';
+    if (part !== this.hovered) { this.hovered = part; this.paint(); }
   }
 
   // ---------- frames ----------
@@ -451,6 +512,12 @@ export class Viewer {
       this.apply({ target: from.target.clone().lerp(to.target, e), dist: mix(from.dist, to.dist), dir: new Spherical(1, mix(from.dir.phi, to.dir.phi), mix(from.dir.theta, to.dir.theta)) });
       if (k >= 1) this.tween = null;
     }
+    for (const [role, g] of this.glow) if (g.level < 1) {
+      const k = Math.min(1, Math.max(0, (now - g.start) / GLOW.ms));
+      g.level = k * k * (3 - 2 * k);
+      this.tint(role);
+      this.request();
+    }
     if (this.controls.update()) this.request();
     if (this.pendingHover) { const at = this.pendingHover; this.pendingHover = null; this.camera.updateMatrixWorld(); this.setHover(this.hit(at), at); }
     this.renderer.render(this.scene, this.camera);
@@ -463,14 +530,20 @@ export class Viewer {
     this.size = { w, h };
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h, false);
-    const css = getComputedStyle(this.host);
-    this.inset = { top: parseFloat(css.getPropertyValue('--inset-top')) || 0, bottom: parseFloat(css.getPropertyValue('--inset-bottom')) || 0 };
     this.camera.aspect = w / h;
-    this.camera.setViewOffset(w, h, 0, (this.inset.bottom - this.inset.top) / 2, w, h);
+    this.readInset();
     this.tween = null;
     this.lastPose?.();
     // Resizing clears the canvas; draw at once so it never flashes.
     if (this.parts.size) { cancelAnimationFrame(this.queued); this.queued = 0; this.draw(performance.now()); }
+  }
+
+  /** The controls over the picture differ between screens, so this is read again before anything is framed. */
+  private readInset(): void {
+    const { w, h } = this.size;
+    const css = getComputedStyle(this.host);
+    this.inset = { top: parseFloat(css.getPropertyValue('--inset-top')) || 0, bottom: parseFloat(css.getPropertyValue('--inset-bottom')) || 0 };
+    this.camera.setViewOffset(w, h, 0, (this.inset.bottom - this.inset.top) / 2, w, h);
   }
 
   dispose(): void {
@@ -484,9 +557,9 @@ export class Viewer {
   }
 }
 
-function hash(s: string): number {
-  let h = 7;
-  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return h;
+/** Lets one mesh carry two materials over the same triangles: see `dress`. */
+function layered({ geometry }: Mesh): void {
+  if (geometry.groups.length) return;
+  geometry.addGroup(0, Infinity, 0);
+  geometry.addGroup(0, Infinity, 1);
 }
-

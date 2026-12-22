@@ -41,7 +41,7 @@ export function PlanStep({ regionId, plan, flags, cleared, onOpen, onStop, onCle
 
       <ol className="plan">
         {plan.map(({ number, target, technique }) => (
-          <li key={target.muscleId} data-role={target.role}>
+          <li key={target.muscleId} data-role={target.role} data-first={number === 1}>
             <button type="button" onClick={() => onOpen(target.muscleId)} data-muscle={target.muscleId}>
               <StepMark number={number} role={target.role} />
               <span className="plan-text">
@@ -49,7 +49,7 @@ export function PlanStep({ regionId, plan, flags, cleared, onOpen, onStop, onCle
                 <span className="plan-role">{t(`role.${target.role}`)}</span>
                 <span className="plan-muscle">{musclePlain(t, target.muscleId)} <span className="term">{muscleName(t, target.muscleId)}</span></span>
                 <span className="plan-why">{t(`guide.${regionId}.target.${target.muscleId}.why`)}</span>
-                <span className="plan-how"><b>{t('plan.open')}</b> <span>{[t(`kind.${technique.kind}`), minutes(t, technique)].join(t('list.join'))}</span></span>
+                <span className="plan-how"><b>{t(number === 1 ? 'plan.start' : 'plan.open')}</b> <span>{[t(`kind.${technique.kind}`), minutes(t, technique)].join(t('list.join'))}</span></span>
               </span>
             </button>
           </li>

@@ -16,12 +16,11 @@ export function VideoPanel({ videos, about, withheld }: { videos: readonly Video
       <h2>{t('video.title')}</h2>
       {videos.length === 0 ? <p className="empty">{t(withheld ? 'video.withheld' : 'video.none')}</p> : (
         <>
-          <p className="small">{t('video.for', { name: about })}</p>
+          <p className="small">{t('video.for', { name: about })}{__EMBED_VIDEO__ && <><br />{t('video.privacy')}</>}</p>
           <ul className="videos">
             {shown.map((v) => <li key={v.youtubeId}><VideoItem video={v} playing={playing === v.youtubeId} onPlay={() => setPlaying(v.youtubeId)} /></li>)}
           </ul>
           {shown.length < videos.length && <button type="button" className="quiet" onClick={() => setAll(true)}>{t('video.more', { count: videos.length - shown.length })}</button>}
-          {__EMBED_VIDEO__ && <p className="small">{t('video.privacy')}</p>}
         </>
       )}
     </>

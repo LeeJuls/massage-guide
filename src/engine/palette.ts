@@ -1,8 +1,8 @@
 import { Color } from 'three';
 
 const VARS = {
-  muscle: '--body-muscle', plaster: '--body-plaster', bone: '--body-bone', soft: '--body-soft',
-  pain: '--mark-pain', local: '--mark-local', connected: '--mark-connected', shadow: '--body-shadow', light: '--body-light',
+  body: '--body', ground: '--body-ground', spine: '--body-spine', shadow: '--body-shadow', light: '--body-light',
+  pain: '--body-pain', local: '--body-local', connected: '--body-connected',
 } as const;
 export type PaletteName = keyof typeof VARS;
 export type Palette = Record<PaletteName, Color>;
