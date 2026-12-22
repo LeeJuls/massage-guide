@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Pick, Screen } from '../../app/state';
 import { boneById, muscleById, muscles, regionById } from '../../domain/content';
 import type { PlanStep } from '../../domain/plan';
+import { download } from '../../engine/download';
 import type { Depth, PickHit, Viewer } from '../../engine/viewer';
 import { useI18n } from '../../i18n/i18n';
 import { MinusIcon, PlusIcon, WholeIcon } from '../../ui/icons';
@@ -58,7 +59,11 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
   useEffect(() => {
     let gone = false;
     let made: Viewer | null = null;
+    const stop = new AbortController();
     setStatus({ kind: 'loading', ratio: 0 });
+    // Starting WebGL can block for seconds in a cold browser, so the model travels meanwhile.
+    const glb = download(`${import.meta.env.BASE_URL}models/body.glb`, __MODEL_BYTES__, (ratio) => { if (!gone) setStatus((s) => (s.kind === 'loading' ? { kind: 'loading', ratio } : s)); }, stop.signal);
+    glb.catch(() => {}); // Reported below, where it is awaited.
     void (async () => {
       try {
         const { Viewer: Ctor } = await import('../../engine/viewer');
@@ -74,16 +79,17 @@ export function BodyStage({ screen, pick, plan, muscleId, onPick, onOpen, onStat
             lost: () => setStatus({ kind: 'failed', why: 'webgl' }),
           });
         } catch { setStatus({ kind: 'failed', why: 'webgl' }); return; }
-        await made.load(`${import.meta.env.BASE_URL}models/body.glb`, __MODEL_BYTES__, (ratio) => { if (!gone) setStatus({ kind: 'loading', ratio }); });
+        await made.load(await glb);
         if (gone) return;
         setViewer(made);
         setStatus({ kind: 'ready' });
       } catch (e) {
+        if (gone) return;
         console.error(e);
-        if (!gone) setStatus({ kind: 'failed', why: 'model' });
+        setStatus({ kind: 'failed', why: 'model' });
       }
     })();
-    return () => { gone = true; made?.dispose(); setViewer(null); };
+    return () => { gone = true; stop.abort(); made?.dispose(); setViewer(null); };
   }, [attempt]);
 
   useEffect(() => {

@@ -31,7 +31,7 @@ export function PickStep({ hasBody, onPick }: { hasBody: boolean; onPick: (pick:
           id="search" type="text" inputMode="search" enterKeyHint="search" autoComplete="off" spellCheck={false}
           aria-label={t('pick.search')} placeholder={t('pick.search')} value={query}
           onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); if (e.key === 'Enter' && found[0]) choose(found[0]); }}
+          onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); if (e.key === 'Enter') { const [best] = search(items, query, 1); if (best) choose(best); } }}
         />
         {query && <button type="button" className="icon-button" aria-label={t('pick.clear')} onClick={() => setQuery('')}><CloseIcon /></button>}
       </div>

@@ -6,7 +6,7 @@ import { OutIcon, PlayIcon } from '../../ui/icons';
 const FIRST = 3;
 const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
-export function VideoPanel({ videos, about }: { videos: readonly Video[]; about: string }) {
+export function VideoPanel({ videos, about, withheld }: { videos: readonly Video[]; about: string; withheld: boolean }) {
   const { t } = useI18n();
   const [all, setAll] = useState(false);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -14,7 +14,7 @@ export function VideoPanel({ videos, about }: { videos: readonly Video[]; about:
   return (
     <>
       <h2>{t('video.title')}</h2>
-      {videos.length === 0 ? <p className="empty">{t('video.none')}</p> : (
+      {videos.length === 0 ? <p className="empty">{t(withheld ? 'video.withheld' : 'video.none')}</p> : (
         <>
           <p className="small">{t('video.for', { name: about })}</p>
           <ul className="videos">
@@ -31,7 +31,7 @@ export function VideoPanel({ videos, about }: { videos: readonly Video[]; about:
 function VideoItem({ video: v, playing, onPlay }: { video: Video; playing: boolean; onPlay: () => void }) {
   const { t, lang } = useI18n();
   const inPage = __EMBED_VIDEO__ && v.embeddable;
-  const facts = [v.channel, t(`publisher.${v.publisherType}`), ...(v.lang === lang ? [] : [t('video.language', { language: nativeName(v.lang) })])].join(t('list.join'));
+  const facts = [v.channel, ...(v.publisherType === 'other' ? [] : [t(`publisher.${v.publisherType}`)]), ...(v.lang === lang ? [] : [t('video.language', { language: nativeName(v.lang) })])].join(t('list.join'));
   // Nothing is requested from YouTube, not even a picture, until the person presses play.
   const face = <><span className="video-title" lang={v.lang}>{v.title}</span><span className="video-play">{inPage ? <PlayIcon /> : <OutIcon />}</span></>;
   return (

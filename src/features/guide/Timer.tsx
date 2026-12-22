@@ -37,7 +37,7 @@ export function Timer({ seconds, sets }: { seconds: number; sets: number }) {
     <section className="timer" aria-label={t('timer.label')} data-running={running}>
       <div className="timer-face">
         <span className="timer-time" role="timer">{clock(Math.ceil(left / 1000))}</span>
-        <span>{t('timer.set', { number: set, total: sets })}</span>
+        {sets > 1 && <span>{t('timer.set', { number: set, total: sets })}</span>}
       </div>
       <div className="timer-bar" aria-hidden="true"><i style={{ transform: `scaleX(${1 - left / (seconds * 1000)})` }} /></div>
       <div className="row">

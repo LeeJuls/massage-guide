@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { loadContent, type Content } from '../domain/content';
-import { buildPlan, matchVideos, warningSigns } from '../domain/plan';
+import { buildPlan, matchVideos, needsGate, warningSigns } from '../domain/plan';
 import type { Lang } from '../domain/schema';
 import { Credits } from '../features/about/Credits';
 import { BodyStage, type BodyStatus } from '../features/body/BodyStage';
@@ -36,9 +36,11 @@ export function App() {
   const step = plan.find((s) => s.target.muscleId === state.muscleId);
   const flag = state.redFlagId ? content?.redFlags.get(state.redFlagId) : undefined;
   const guiding = (screen === 'plan' || screen === 'method') && plan.length > 0;
+  // Videos are tagged by muscle, not by how hard they press. For sharp or spreading pain none can be trusted to be gentle enough.
+  const withholdVideos = pain !== null && needsGate(pain);
   const videos = useMemo(
-    () => (guiding && content && pick ? matchVideos(content.videos, { lang, regionId: pick.regionId, muscleId: step?.target.muscleId, planMuscleIds: plan.map((s) => s.target.muscleId) }) : []),
-    [guiding, content, pick, lang, step, plan],
+    () => (guiding && !withholdVideos && content && pick ? matchVideos(content.videos, { lang, regionId: pick.regionId, muscleId: step?.target.muscleId, planMuscleIds: plan.map((s) => s.target.muscleId) }) : []),
+    [guiding, withholdVideos, content, pick, lang, step, plan],
   );
 
   // A new screen starts at its heading, for the eye and for screen readers. The first screen does not steal focus.
@@ -72,7 +74,7 @@ export function App() {
             {pick && (
               <ul className="trail" aria-label={t('trail.label')}>
                 <li>
-                  <span>{[regionName(t, pick.regionId), ...(pain ? [t(`side.${pick.side}`)] : [])].join(t('list.join'))}{pick.part && <small>{partName(t, pick.part)}</small>}</span>
+                  <span>{[regionName(t, pick.regionId), ...(pain ? [t(`trail.side.${pick.side}`)] : [])].join(t('list.join'))}{pick.part && <small>{partName(t, pick.part)}</small>}</span>
                   <button type="button" className="text-button" aria-label={`${t('trail.change')}: ${regionName(t, pick.regionId)}`} onClick={() => dispatch({ type: 'restart' })}>{t('trail.change')}</button>
                 </li>
                 {pain && (
@@ -106,7 +108,7 @@ export function App() {
           </section>
           {guiding && pick && (
             <aside className="video" aria-label={t('app.videos')}>
-              <VideoPanel key={place} videos={videos} about={step ? muscleName(t, step.target.muscleId) : regionName(t, pick.regionId)} />
+              <VideoPanel key={place} withheld={withholdVideos} videos={videos} about={step ? muscleName(t, step.target.muscleId) : regionName(t, pick.regionId)} />
             </aside>
           )}
         </div>

@@ -50,6 +50,27 @@ export function fitDistance(points: readonly V3[], centre: V3, dir: V3, fovDeg: 
 
 export interface P2 { x: number; y: number }
 
+export interface Tag { x: number; y: number; width: number }
+
+/**
+ * Chooses the side of its number on which each name goes: away from the group first, then the other side.
+ * A name that would touch another name or leave the box is left out; the list beside the body still has it.
+ */
+export function placeNames(tags: readonly (Tag | null)[], marks: readonly P2[], w: number, mark = 20, height = 26): ('left' | 'right' | null)[] {
+  const middle = marks.reduce((sum, p) => sum + p.x, 0) / (marks.length || 1);
+  const taken: { x0: number; x1: number; y: number }[] = marks.map((m) => ({ x0: m.x - mark, x1: m.x + mark, y: m.y }));
+  return tags.map((t, i) => {
+    if (!t) return null;
+    for (const side of t.x < middle - 2 ? (['left', 'right'] as const) : (['right', 'left'] as const)) {
+      const [x0, x1] = side === 'right' ? [t.x + mark, t.x + mark + t.width] : [t.x - mark - t.width, t.x - mark];
+      if (x0 < 4 || x1 > w - 4 || taken.some((o, k) => k !== i && Math.abs(o.y - t.y) < height && o.x0 < x1 && o.x1 > x0)) continue;
+      taken.push({ x0, x1, y: t.y });
+      return side;
+    }
+    return null;
+  });
+}
+
 /** Pushes labels apart until no two are closer than `gap`, near their anchors and inside the box. They also keep clear of `fixed`. */
 export function spreadLabels(anchors: readonly P2[], gap: number, box: { w: number; h: number; pad: number }, fixed: readonly P2[] = []): P2[] {
   const own = anchors.length;

@@ -1,6 +1,6 @@
 import {
   AmbientLight, Box3, BufferAttribute, CanvasTexture, CatmullRomCurve3, DirectionalLight, FrontSide, HemisphereLight, Mesh,
-  MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, Spherical, Vector2, Vector3,
+  MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, Scene, Spherical, Vector2, Vector3,
   WebGLRenderer, type Intersection, type Material, type Object3D,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -100,13 +100,8 @@ export class Viewer {
 
   // ---------- loading ----------
 
-  /** `expected` is the file size known at build time; servers that compress do not report a usable one. */
-  async load(url: string, expected: number, progress: (ratio: number) => void): Promise<void> {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await loader.loadAsync(url, (e) => {
-      const total = expected || (e.lengthComputable ? e.total : 0);
-      if (total) progress(Math.min(1, e.loaded / total));
-    });
+  async load(glb: ArrayBuffer): Promise<void> {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, '');
     if (this.abort.signal.aborted) return;
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((node) => {
@@ -207,21 +202,29 @@ export class Viewer {
     const muscles: PeelPart[] = [...this.parts.values()].map((p) => ({ key: p.key, layer: p.kind === 'bone' ? 9 : p.layer, min: v3(p.box.min), max: v3(p.box.max) }));
     const peeled = coveringParts(muscles, shown);
 
+    // Once there is a reason to look under the surface, the closed shell turns into an outline and the skeleton appears.
+    const deep = (p: Part) => p.kind === 'bone' || p.layer > 1;
+    const inside = focused.length ? focused.some(deep) : (spec.mode === 'explore' && spec.depth > 1) || [...roles.keys()].some((k) => deep(this.parts.get(k)!));
+    // Seen from below, the rest of the body would loom behind the feet.
+    this.renderer.clippingPlanes = spec.focus?.view === 'bottom' ? [new Plane(new Vector3(0, -1, 0), 0.42)] : [];
+
     for (const p of this.parts.values()) {
       const role = roles.get(p.key);
       let material: Material | null;
       if (focus.has(p.key)) material = this.material(role ?? 'local', p.tone);
       else if (p.kind === 'muscle' && peeled.has(p.key)) material = spec.mode === 'explain' && !role ? this.material('ghost', 0) : role ? this.material(`${role}-ghost`, 0) : null;
       else if (role) material = this.material(role, p.tone);
-      else if (p.kind === 'bone') material = this.material('bone', 0);
-      else if (p.layer < spec.depth) material = null;
+      else if (p.kind === 'bone') material = inside ? this.material('bone', 0) : null;
+      else if (spec.mode === 'explore' && p.layer < spec.depth) material = null;
       else material = this.material(spec.mode === 'explain' ? 'plaster' : 'muscle', p.tone);
       if (p === this.hovered && material && !role) material = this.material('hover', 0);
       for (const m of p.meshes) { m.visible = material !== null; if (material) m.material = material; }
     }
     for (const { id, mesh } of this.context) {
-      mesh.visible = id !== 'skin';
-      mesh.material = id === 'bones' ? this.material('bone', 0) : spec.mode === 'explain' ? this.material('plaster', 2) : this.material('soft', 0);
+      // The mannequin closes the head, hands and feet and fills the gaps between muscles.
+      mesh.visible = id === 'mannequin' || (id === 'bones' && inside);
+      mesh.material = id === 'bones' ? this.material('bone', 0) : inside ? this.material('ghost', 0) : this.material(spec.mode === 'explain' ? 'plaster' : 'soft', 2);
+      mesh.renderOrder = id === 'mannequin' && inside ? 1 : 0;
     }
     this.request();
   }
@@ -237,7 +240,7 @@ export class Viewer {
     // Neighbouring muscles differ slightly, so their borders stay readable without outlines.
     if (base === 'muscle' || base === 'plaster') color.offsetHSL((tone - 2) * 0.004, 0, (tone - 2) * 0.014);
     const m = new MeshStandardMaterial({ color, roughness: 0.72, metalness: 0, side: FrontSide });
-    if (ghost) Object.assign(m, { transparent: true, opacity: base === 'plaster' ? 0.1 : 0.28, depthWrite: false });
+    if (ghost) Object.assign(m, { transparent: true, opacity: base === 'plaster' ? 0.06 : 0.28, depthWrite: false });
     if (base === 'pain' || base === 'local' || base === 'connected') { m.emissive = color.clone(); m.emissiveIntensity = 0.16; }
     // Edges that turn away from the viewer darken a little, as in a printed anatomy plate.
     m.onBeforeCompile = (s) => {
@@ -279,7 +282,8 @@ export class Viewer {
       box.expandByScalar(Math.max(0.05, 0.2 - size * 0.25));
       const [x, y, z] = viewDirection(view, ref.side);
       const s = ref.side === 'R' ? -1 : 1;
-      return this.frameBox(box, view === 'side' ? [x, 0.05, 0.25] : [x + s * 0.28, y + 0.06, z], 1.15);
+      // A small turn shows depth, except from below, where it would only twist the feet.
+      return this.frameBox(box, view === 'side' ? [x, 0.05, 0.25] : view === 'bottom' ? [x, y, z] : [x + s * 0.28, y + 0.06, z], 1.15);
     });
   }
 

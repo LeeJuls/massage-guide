@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { boneById, muscles } from '../../src/domain/content';
-import { fitDistance, planDirection, spreadLabels, viewDirection, type V3 } from '../../src/engine/framing';
+import { fitDistance, placeNames, planDirection, spreadLabels, viewDirection, type V3 } from '../../src/engine/framing';
 import { parseNodeName } from '../../src/engine/naming';
 import { coveringParts, type PeelPart } from '../../src/engine/peel';
 import { areaMuscles, highlightsFor } from '../../src/features/body/highlights';
@@ -23,6 +23,13 @@ describe('coveringParts', () => {
   it('peels what lies in front, as seen from the side the muscle is looked at', () => {
     expect([...coveringParts(all, new Map([['psoas', [0, 0, 1] as V3]]))]).toEqual(['abs']);
     expect([...coveringParts(all, new Map([['psoas', [0, 0, -1] as V3]]))]).toEqual(['glute']);
+  });
+  it('peels a deep muscle further forward, but never surface neighbours', () => {
+    const wall = part('wall', 3, [0, 0.9, 0], [0.1, 1.2, 0.09]);
+    const quad = part('quad', 1, [0, 0.5, 0], [0.1, 0.9, 0.1]);
+    const vastus = part('vastus', 1, [0.05, 0.5, 0], [0.15, 0.9, 0.06]);
+    expect([...coveringParts([psoas, wall], new Map([['psoas', [0, 0, 1] as V3]]))]).toEqual(['wall']);
+    expect(coveringParts([quad, vastus], new Map([['vastus', [0, 0, 1] as V3]])).size).toBe(0);
   });
   it('never peels a part that is itself shown', () => {
     expect(coveringParts(all, new Map([['psoas', [0, 0, 1] as V3], ['abs', [0, 0, 1] as V3]])).size).toBe(0);
@@ -50,6 +57,14 @@ it('spreads labels apart, inside the box and clear of the pain mark', () => {
   const all = [...out, pain];
   all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(40)));
   for (const p of out) expect(Math.min(p.x, p.y)).toBeGreaterThanOrEqual(24);
+});
+
+it('puts names on the outer side, and leaves out a name that would cover another', () => {
+  const marks = [{ x: 180, y: 100 }, { x: 220, y: 100 }];
+  expect(placeNames(marks.map((m) => ({ ...m, width: 90 })), marks, 400)).toEqual(['left', 'right']);
+  const stack = [{ x: 200, y: 100 }, { x: 200, y: 112 }, { x: 200, y: 124 }];
+  expect(placeNames(stack.map((m) => ({ ...m, width: 90 })), stack, 400)).toEqual(['right', 'left', null]);
+  expect(placeNames([{ x: 380, y: 50, width: 90 }], [{ x: 380, y: 50 }], 400)).toEqual(['left']);
 });
 
 describe('highlights', () => {

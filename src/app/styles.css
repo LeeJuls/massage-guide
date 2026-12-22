@@ -125,7 +125,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .body-mark { position: absolute; top: -22px; left: -22px; display: flex; align-items: center; min-width: 44px; height: 44px; padding: 0 6px; pointer-events: auto; }
 .body-mark .mark { box-shadow: 0 0 0 3px var(--panel); }
 .body-mark-name { position: absolute; left: 34px; z-index: -1; padding: 3px 12px 3px 14px; border-radius: 0 12px 12px 0; background: var(--panel); font-size: .875rem; font-weight: 600; white-space: nowrap; }
-.body-mark[data-flip] .body-mark-name { left: auto; right: 34px; padding: 3px 14px 3px 12px; border-radius: 12px 0 0 12px; }
+.body-mark[data-name="none"] .body-mark-name { visibility: hidden; }
+.body-mark[data-name="left"] .body-mark-name { left: auto; right: 34px; padding: 3px 14px 3px 12px; border-radius: 12px 0 0 12px; }
 .body-mark[data-behind]:not([data-active="true"]) { opacity: .72; }
 [data-screen="method"] .body-mark:not([data-active="true"]) .body-mark-name { display: none; }
 [data-screen="method"] .body-mark:not([data-active="true"]) .mark { scale: .8; opacity: .75; }
@@ -243,7 +244,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .why p { max-width: 62ch; }
 .evidence { display: flex; align-items: flex-start; gap: 14px; }
 .evidence-bars { display: flex; align-items: flex-end; gap: 3px; height: 24px; }
-.evidence-bars i { width: 7px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--field); }
+.evidence-bars i { flex: none; width: 7px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--field); }
 .evidence-bars i:nth-child(1) { height: 9px; } .evidence-bars i:nth-child(2) { height: 14px; } .evidence-bars i:nth-child(3) { height: 19px; } .evidence-bars i:nth-child(4) { height: 24px; }
 .evidence-bars i[data-on="true"] { background: var(--ink); box-shadow: none; }
 .sources { display: grid; gap: 12px; font-size: .9375rem; line-height: 1.5; }
@@ -289,10 +290,12 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 @media (max-width: 760px) {
   h1 { font-size: 1.5rem; }
   .top { gap: 4px; padding: 4px 8px 4px 16px; }
-  .brand { font-size: 1rem; line-height: 1.25; }
+  .brand { font-size: .9375rem; line-height: 1.25; text-wrap: balance; }
   .top .segmented { flex: none; }
   .top .segmented span { padding-inline: 9px; font-size: .875rem; white-space: nowrap; }
   .layout, .layout[data-video="true"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46% minmax(0, 1fr); transition: grid-template-rows .25s; }
+  /* Choosing a spot needs the body; everything after that needs the words. */
+  .app[data-screen="pick"] .layout { grid-template-rows: 58% minmax(0, 1fr); }
   .app[data-tall="true"] .layout { grid-template-rows: 22% minmax(0, 1fr); }
   .stage { border-radius: 0; }
   .stage-view { --inset-top: 56; --inset-bottom: 74; }
@@ -308,6 +311,9 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
   .depth legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .legend { gap: 2px 12px; padding: 6px 12px; font-size: .8125rem; }
   .restart-here { bottom: 72px; }
+  .body-mark .mark { width: 28px; height: 28px; font-size: .9375rem; }
+  .body-mark-name { font-size: .8125rem; padding-block: 1px; }
+  .pain-pin { top: -11px; left: -11px; width: 22px; height: 22px; border-width: 5px; }
   .app[data-tall="true"] :is(.depth, .legend, .stage-tools) { display: none; }
   .areas section { grid-template-columns: minmax(0, 1fr); }
   .areas h2 { padding-block: 8px 0; }

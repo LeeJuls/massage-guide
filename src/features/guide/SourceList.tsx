@@ -8,8 +8,9 @@ export function SourceList({ ids, sources }: { ids: readonly string[]; sources: 
     <ul className="sources">
       {ids.flatMap((id) => sources.get(id) ?? []).map((s) => (
         <li key={s.id}>
-          <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
-          <span>{t(`source.${s.type}`)}, {s.year}. {s.authors}. {s.venue}</span>
+          <a href={s.url} target="_blank" rel="noopener noreferrer" lang={s.type === 'thesis' ? undefined : 'en'}>{s.title}</a>
+          <span>{[t(`source.${s.type}`), s.year].join(t('list.join'))}</span>
+          <span lang="en">{[s.authors.replace(/\.$/, ''), s.venue].filter(Boolean).join('. ')}</span>
         </li>
       ))}
     </ul>

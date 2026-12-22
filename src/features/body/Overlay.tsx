@@ -1,8 +1,8 @@
 import { useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import type { Pick } from '../../app/state';
-import { muscleById, muscles, regionById } from '../../domain/content';
+import { boneById, muscleById, muscles, regionById } from '../../domain/content';
 import type { PlanStep } from '../../domain/plan';
-import { spreadLabels } from '../../engine/framing';
+import { placeNames, spreadLabels } from '../../engine/framing';
 import type { Viewer } from '../../engine/viewer';
 import { useI18n } from '../../i18n/i18n';
 import { muscleName, regionName } from '../../ui/names';
@@ -34,7 +34,9 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
     if (pick.point) { pain = viewer.anchorAt(pick.point); }
     else if (pick.part) { pain = of(pick.part.kind, pick.part.id); }
     else {
-      const all = areaMuscles(muscles, pick.regionId).flatMap((m) => of('muscle', m.id) ?? []);
+      // Neck, back and knee are found by their bones; the muscles there reach far beyond the area.
+      const bones = [...boneById].filter(([id, b]) => b.regionId === pick.regionId && (id === 'patella' || (pick.side === 'C' && /-[ctl]\d+$/.test(id)))).flatMap(([id]) => of('bone', id) ?? []);
+      const all = bones.length ? bones : areaMuscles(muscles, pick.regionId).flatMap((m) => of('muscle', m.id) ?? []);
       const mean = all[0]?.clone().multiplyScalar(0);
       for (const p of all) mean!.addScaledVector(p, 1 / all.length);
       pain = mean ? all.reduce((a, b) => (b.distanceTo(mean) < a.distanceTo(mean) ? b : a)) : null;
@@ -60,22 +62,29 @@ export function Overlay({ ref, viewer, pick, steps, activeId, onOpen }: Props) {
       if (pin) pin.hidden = !painAt;
       if (painAt) place(pin, painAt.x, painAt.y);
 
-      const seen = points.marks.filter((m) => m.at);
-      const raw = seen.map((m) => viewer.project(m.at!));
+      // Numbers outside the picture are hidden, not piled up along its edge.
+      const inView = (p: { x: number; y: number }) => p.x > -10 && p.y > -10 && p.x < w + 10 && p.y < h + 10;
+      const all = points.marks.flatMap((m) => (m.at ? [{ ...m, a: viewer.project(m.at) }] : []));
+      for (const m of all) { const label = node<HTMLElement>(m.step.target.muscleId); if (label) label.hidden = !inView(m.a); node(`lead-${m.step.target.muscleId}`)?.removeAttribute('d'); }
+      const seen = all.filter((m) => inView(m.a));
       // The pain mark stays where the pain is; numbers make room for it.
-      const spots = spreadLabels(raw, 42, { w, h, pad: 24 }, painAt ? [painAt] : []);
+      const spots = spreadLabels(seen.map((m) => m.a), w < 500 ? 36 : 42, { w, h, pad: 24 }, painAt ? [painAt] : []);
+      const names = placeNames(
+        seen.map((m, i) => { const width = node<HTMLElement>(m.step.target.muscleId)?.querySelector<HTMLElement>('.body-mark-name')?.offsetWidth; return width ? { ...spots[i]!, width } : null; }),
+        spots, w,
+      );
+      for (const m of all) if (m.line) {
+        const d = m.line.map((p, k) => { const q = viewer.project(p); return `${k ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('');
+        for (const kind of ['halo', 'line']) node<SVGElement>(`${kind}-${m.step.target.muscleId}`)?.setAttribute('d', d);
+      }
       seen.forEach((m, i) => {
         const id = m.step.target.muscleId;
-        const a = raw[i]!, s = spots[i]!;
+        const { a } = m, s = spots[i]!;
         const label = node<HTMLElement>(id);
         place(label, s.x, s.y);
         label?.toggleAttribute('data-behind', !a.facing);
-        label?.toggleAttribute('data-flip', s.x > w * 0.62);
+        label?.setAttribute('data-name', names[i] ?? 'none');
         node<SVGElement>(`lead-${id}`)?.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${s.x.toFixed(1)} ${s.y.toFixed(1)}`);
-        if (m.line) {
-          const d = m.line.map((p, k) => { const q = viewer.project(p); return `${k ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('');
-          for (const kind of ['halo', 'line']) node<SVGElement>(`${kind}-${id}`)?.setAttribute('d', d);
-        }
       });
     },
   }), [viewer, points]);
