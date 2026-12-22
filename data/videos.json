@@ -2349,5 +2349,20 @@
     ],
     "embeddable": true,
     "checkedOn": "2026-12-23"
+  },
+  {
+    "youtubeId": "ehbOCF5te3E",
+    "lang": "ko",
+    "title": "골프 칠 때 마사지도 챙겨주세요 :  내측상과염 예방, 척측 수근굴근 풀기",
+    "channel": "하늘병원",
+    "publisherType": "hospital",
+    "muscleIds": [
+      "wrist-flexors"
+    ],
+    "regionIds": [
+      "forearm-inner"
+    ],
+    "embeddable": true,
+    "checkedOn": "2026-12-23"
   }
 ]
