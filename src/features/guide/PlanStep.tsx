@@ -1,9 +1,8 @@
-import { muscleById } from '../../domain/content';
-import type { PlanStep as Step } from '../../domain/plan';
+import { byArea, type PlanStep as Step } from '../../domain/plan';
 import type { RedFlag } from '../../domain/schema';
 import { useI18n } from '../../i18n/i18n';
 import { CheckIcon } from '../../ui/icons';
-import { minutes, muscleName, musclePlain, regionName } from '../../ui/names';
+import { minutes, regionName } from '../../ui/names';
 import { EvidenceMark } from '../../ui/EvidenceMark';
 import { StepMark } from '../../ui/StepMark';
 import { WarningList } from './SafetyStep';
@@ -40,20 +39,25 @@ export function PlanStep({ regionId, plan, flags, onOpen, onStop }: Props) {
       </details>
 
       <ol className="plan">
-        {plan.map(({ number, target, technique }) => (
-          <li key={target.muscleId} data-role={target.role} data-first={number === 1}>
-            <button type="button" onClick={() => onOpen(target.muscleId)} data-muscle={target.muscleId}>
-              <StepMark number={number} role={target.role} />
-              <span className="plan-text">
-                <strong>{regionName(t, muscleById.get(target.muscleId)?.regionId ?? regionId)}</strong>
-                <span className="plan-role">{t(`role.${target.role}`)}</span>
-                <span className="plan-muscle">{musclePlain(t, target.muscleId)}<span className="term">{muscleName(t, target.muscleId)}</span></span>
-                <span className="plan-why">{t(`guide.${regionId}.target.${target.muscleId}.why`)}</span>
-                <span className="plan-how"><b>{t(number === 1 ? 'plan.start' : 'plan.open')}</b> <span>{[t(`kind.${technique.kind}`), minutes(t, technique)].join(t('list.join'))}</span> <EvidenceMark grade={target.grade} /></span>
-              </span>
-            </button>
-          </li>
-        ))}
+        {byArea(plan).map((methods) => {
+          const { number, regionId: area, role } = methods[0]!;
+          return (
+            <li key={area} data-role={role} data-first={number === 1} data-area={area}>
+              <h2><StepMark number={number} role={role} /><span>{regionName(t, area)}<small>{t(role === 'local' ? 'role.pain' : 'role.connected')}</small></span></h2>
+              <ul>
+                {methods.map(({ target, technique }) => (
+                  <li key={target.muscleId}>
+                    <button type="button" onClick={() => onOpen(target.muscleId)} data-muscle={target.muscleId}>
+                      <strong>{t(`technique.${technique.id}.name`)}</strong>
+                      <span className="plan-why">{t(`guide.${regionId}.target.${target.muscleId}.why`)}</span>
+                      <span className="plan-how"><b>{t(target === plan[0]!.target ? 'plan.start' : 'plan.open')}</b> <span>{[t(`kind.${technique.kind}`), minutes(t, technique)].join(t('list.join'))}</span> <EvidenceMark grade={target.grade} /></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
       </ol>
     </>
   );

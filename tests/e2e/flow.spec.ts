@@ -36,7 +36,7 @@ for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) 
       await expect(thigh.getByRole('button')).toHaveAccessibleName(new RegExp(s(lang, 'grade.limited.label')));
       await expect(page.locator('.body-mark')).toHaveCount(4);
       await expect(page.locator('.link-line')).toHaveCount(3);
-      await expect(page.locator('.legend li')).toHaveCount(3);
+      await expect(page.locator('.legend li')).toHaveCount(2);
       await expectNoOverflow(page);
 
       await thigh.getByRole('button').click();

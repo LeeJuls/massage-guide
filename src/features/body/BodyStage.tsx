@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Pick, Screen } from '../../app/state';
 import { still, type DemoState } from '../../app/useDemo';
-import { muscleById, muscles, regionById } from '../../domain/content';
-import type { PlanStep } from '../../domain/plan';
+import { muscleById, regionById } from '../../domain/content';
+import { byArea, type PlanStep } from '../../domain/plan';
 import type { Turn } from '../../domain/routine';
-import { placeAt, type Place, type Spot } from '../../domain/spot';
+import { areaAt, placeAt, type Place, type Spot } from '../../domain/spot';
 import { download } from '../../engine/download';
-import type { Depth, Highlight, Lit, Viewer } from '../../engine/viewer';
+import type { Depth, Viewer } from '../../engine/viewer';
 import { useI18n } from '../../i18n/i18n';
 import { LayersIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, WholeIcon } from '../../ui/icons';
 import { partName, regionName } from '../../ui/names';
 import { Segmented } from '../../ui/Segmented';
-import { areaBones, highlightsFor, nearSide, spineAround } from './highlights';
+import { areasFor, highlightsFor, nearSide, spineAround } from './highlights';
 import { Overlay, type OverlayHandle } from './Overlay';
 
 export type BodyStatus = { kind: 'loading'; ratio: number } | { kind: 'ready' } | { kind: 'failed'; why: 'webgl' | 'model' };
@@ -34,7 +34,6 @@ interface Props {
 }
 
 const NONE: readonly PlanStep[] = [];
-const musclesOf = (regionId: string) => muscles.filter((m) => m.regionId === regionId).map((m) => m.id);
 const samePlace = (a: Place | null, b: Place | null) => a?.regionId === b?.regionId && a?.side === b?.side && a?.part?.id === b?.part?.id;
 
 export function BodyStage({ screen, pick, plan, muscleId, turn, fresh, demo, shows, onPick, onOpen, onStatus }: Props) {
@@ -59,15 +58,20 @@ export function BodyStage({ screen, pick, plan, muscleId, turn, fresh, demo, sho
   const steps = guiding ? plan : NONE;
 
   // Handlers change with every render; the viewer is created once.
+  const detail = useRef(false);
+  detail.current = layers && !guiding && !turn;
   const pickRef = useRef<(spot: Spot) => void>(() => {});
   pickRef.current = (spot) => {
-    const place = placeAt(spot);
+    const place = placeAt(spot, detail.current);
     if (!place || screen === 'turn') return;
-    const next: Pick = { ...place, point: spot.point };
+    const next: Pick = { ...place, point: spot.point, ...(spot.look && { look: spot.look }) };
     if (!guiding) onPick(next);
-    else if (spot.part && steps.some((s) => s.target.muscleId === spot.part!.id)) { setOther(null); onOpen(spot.part.id); }
-    // Never throw away a running plan because of one stray tap.
-    else setOther(next.regionId === pick?.regionId ? null : next);
+    else {
+      const step = steps.find((s) => s.regionId === place.regionId);
+      if (step) onOpen(step.target.muscleId);
+      // Never throw away a running plan because of one stray tap.
+      setOther(step || place.regionId === pick?.regionId ? null : next);
+    }
   };
 
   const followRef = useRef(demo.follow);
@@ -90,12 +94,13 @@ export function BodyStage({ screen, pick, plan, muscleId, turn, fresh, demo, sho
         try {
           made = new Ctor(host.current!, canvas.current!, {
             hover: (spot, at) => {
-              const place = spot && placeAt(spot);
+              const place = spot && placeAt(spot, detail.current);
               setHover((old) => (samePlace(old, place) ? old : place));
               if (tip.current) tip.current.style.transform = `translate(${at.x}px, ${at.y}px)`;
-              return place && ({ muscles: musclesOf(place.regionId), bones: areaBones(place.regionId), side: place.side } satisfies Lit);
+              return place && { area: place.regionId, side: place.side, muscle: place.part?.kind === 'muscle' ? place.part.id : undefined };
             },
             pick: (spot) => pickRef.current(spot),
+            area: areaAt,
             frame: () => overlay.current?.layout(),
             clip: (index) => followRef.current(index),
             lost: () => setStatus({ kind: 'failed', why: 'webgl' }),
@@ -126,11 +131,16 @@ export function BodyStage({ screen, pick, plan, muscleId, turn, fresh, demo, sho
 
   const region = pick?.regionId;
   const viewOf = useCallback((id: string | null) => regionById.get((id && muscleById.get(id)?.regionId) || region || '')?.view ?? 'front', [region]);
-  const highlights = useMemo(() => (turn ? turn.technique.muscleIds.map((id): Highlight => ({ kind: 'muscle', id, side: turn.side, role: 'connected', view: viewOf(id) })) : highlightsFor(pick, screen, plan, muscles, viewOf)), [turn, pick, screen, plan, viewOf]);
+  const open = plan.find((s) => s.target.muscleId === muscleId);
+  const highlights = useMemo(() => highlightsFor(pick, screen, open, viewOf), [pick, screen, open, viewOf]);
+  const areas = useMemo(
+    () => (turn ? [...new Set(turn.technique.muscleIds.map((id) => muscleById.get(id)!.regionId))].map((id) => ({ id, side: turn.side, role: 'connected' as const })) : areasFor(pick, screen, plan)),
+    [turn, pick, screen, plan],
+  );
 
   useEffect(() => {
-    viewer?.setScene({ depth, mode: guiding || turn ? 'explain' : 'explore', spine: region ? spineAround(region) : null, area: pick && !pick.part && areaBones(pick.regionId).length ? { bones: areaBones(pick.regionId), side: pick.side } : null, highlights, focus: screen === 'method' && muscleId && pick ? { id: muscleId, side: pick.side, view: viewOf(muscleId) } : null });
-  }, [viewer, depth, guiding, turn, region, highlights, screen, muscleId, pick, viewOf]);
+    viewer?.setScene({ depth, mode: guiding || turn ? 'explain' : 'explore', spine: region ? spineAround(region) : null, areas, highlights, focus: screen === 'method' && muscleId && pick ? { id: muscleId, side: pick.side, view: viewOf(muscleId) } : null });
+  }, [viewer, depth, guiding, turn, region, areas, highlights, screen, muscleId, pick, viewOf]);
 
   // Fetched while the plan is read, so that it is there when a method opens.
   const armWanted = guiding && shows.hands && viewer !== null;
@@ -160,6 +170,7 @@ export function BodyStage({ screen, pick, plan, muscleId, turn, fresh, demo, sho
   // The camera moves when the question changes, never because of a language or theme switch.
   const pickSide = pick?.side;
   const partId = pick?.part?.id;
+  const look = pick?.look;
   useEffect(() => {
     setOther(null);
     if (!viewer) return;
@@ -171,9 +182,9 @@ export function BodyStage({ screen, pick, plan, muscleId, turn, fresh, demo, sho
     else if (screen === 'method' && muscleId) {
       viewer.framePart({ kind: 'muscle', id: muscleId, side: pickSide }, viewOf(muscleId));
     } else if (screen === 'plan') {
-      viewer.framePlan(view, plan.map((s) => viewOf(s.target.muscleId)), pickSide);
-    } else viewer.framePlan(view, [], pickSide, 0.16);
-  }, [viewer, screen, region, pickSide, partId, muscleId, plan, viewOf, shown, turn, fresh]);
+      viewer.framePlan(view, byArea(plan).map(([s]) => viewOf(s!.target.muscleId)), pickSide, 0.06, look);
+    } else viewer.framePlan(view, [], pickSide, 0.14, look);
+  }, [viewer, screen, region, pickSide, partId, look, muscleId, plan, viewOf, shown, turn, fresh]);
 
   const move = shown?.clips[index];
   const needsArm = move !== undefined && 'toward' in move;
@@ -221,8 +232,7 @@ export function BodyStage({ screen, pick, plan, muscleId, turn, fresh, demo, sho
           {guiding && (
             <ul className="legend" aria-label={t('body.legend')}>
               <li><i className="key key-pain" />{t('role.pain')}</li>
-              {steps.some((s) => s.target.role === 'local') && <li><i className="key key-local" />{t('role.local')}</li>}
-              {steps.some((s) => s.target.role === 'connected') && <li><i className="key key-connected" />{t('role.connected')}</li>}
+              {steps.some((s) => s.role === 'connected') && <li><i className="key key-connected" />{t('role.connected')}</li>}
             </ul>
           )}
           {turn && <ul className="legend" aria-label={t('body.legend')}><li><i className="key key-connected" />{t('routine.legend')}</li></ul>}

@@ -4,7 +4,7 @@ import { expectNoOverflow, feel, open, s } from './helpers';
 test.use({ locale: 'en-US', viewport: { width: 1440, height: 900 } });
 const area = (name: string) => `.areas button:text-is("${name}")`;
 
-test('a click on the body selects the muscle, its side and its area', async ({ page }) => {
+test('a click on the body selects the area and its side', async ({ page }) => {
   await open(page);
   // The camera is behind the body, so the body's left is on the left of the screen.
   await page.getByRole('button', { name: 'Back', exact: true }).click();
@@ -17,11 +17,11 @@ test('a click on the body selects the muscle, its side and its area', async ({ p
     at = { x: box.x + box.width / 2 - dx, y: box.y + box.height * 0.43 };
     await page.mouse.move(at.x, at.y);
     await page.waitForTimeout(60);
-    tip = (await page.locator('.tip[data-on=true] span').textContent({ timeout: 100 }).catch(() => '')) ?? '';
+    tip = (await page.locator('.tip[data-on=true] strong').textContent({ timeout: 100 }).catch(() => '')) ?? '';
   }
   expect(tip).not.toBe('');
   await page.mouse.click(at.x, at.y);
-  await expect(page.locator('.trail small')).toHaveText(tip);
+  await expect(page.locator('.trail span')).toHaveText(tip);
   await expect(page.getByRole('radio', { name: 'Your left' })).toBeChecked();
 });
 
@@ -250,7 +250,7 @@ test('with reduced motion the finished path is there at once', async ({ page }) 
 test('the depth control is folded away until it is asked for', async ({ page }) => {
   await open(page);
   await expect(page.locator('.depth')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Muscle depth' }).click();
+  await page.getByRole('button', { name: s('en', 'body.depth') }).click();
   await page.locator('.depth label').last().click();
   await expect(page.getByRole('radio', { name: 'Deep' })).toBeChecked();
 });

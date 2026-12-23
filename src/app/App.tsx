@@ -14,7 +14,7 @@ import { SafetyStep, StopStep } from '../features/guide/SafetyStep';
 import { VideoPanel } from '../features/video/VideoPanel';
 import { LANGUAGES, nativeName, useI18n } from '../i18n/i18n';
 import { HomeIcon } from '../ui/icons';
-import { muscleName, partName, regionName } from '../ui/names';
+import { partName, regionName } from '../ui/names';
 import { Segmented } from '../ui/Segmented';
 import { initial, reduce, screenOf } from './state';
 import { useDemo } from './useDemo';
@@ -138,7 +138,7 @@ export function App() {
           </section>
           {guiding && pick && (
             <aside className="video" aria-label={t('app.videos')}>
-              <VideoPanel key={place} withheld={withholdVideos} videos={videos} about={step ? muscleName(t, step.target.muscleId) : regionName(t, pick.regionId)} />
+              <VideoPanel key={place} withheld={withholdVideos} videos={videos} about={regionName(t, step?.regionId ?? pick.regionId)} />
             </aside>
           )}
         </div>

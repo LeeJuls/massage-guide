@@ -1,6 +1,6 @@
 import type { DemoState } from '../../app/useDemo';
 import type { Content } from '../../domain/content';
-import { byBody, muscleById } from '../../domain/content';
+import { byBody } from '../../domain/content';
 import type { PlanStep as Step } from '../../domain/plan';
 import type { Grade, Technique } from '../../domain/schema';
 import { useI18n } from '../../i18n/i18n';
@@ -15,10 +15,11 @@ interface Props { regionId: string; plan: readonly Step[]; step: Step; content: 
 
 export function MethodStep({ regionId, plan, step, content, demo, onOpen, onClose }: Props) {
   const { t } = useI18n();
-  const { target, technique: tech, number } = step;
+  const { target, technique: tech, number, regionId: area, role } = step;
+  const at = plan.indexOf(step);
   const key = (field: string) => t(`technique.${tech.id}.${field}`);
-  const next = plan[number];
-  const previous = plan[number - 2];
+  const next = plan[at + 1];
+  const previous = plan[at - 1];
   const clips = demo.demo?.clips ?? [];
   const methodSources = tech.sourceIds.filter((id) => !target.sourceIds.includes(id));
 
@@ -26,10 +27,10 @@ export function MethodStep({ regionId, plan, step, content, demo, onOpen, onClos
     <article className="method">
       <button type="button" className="back" onClick={onClose}><BackIcon />{t('method.back')}</button>
       <header>
-        <StepMark number={number} role={target.role} />
+        <StepMark number={number} role={role} />
         <div>
-          <h1 tabIndex={-1} data-heading>{regionName(t, muscleById.get(target.muscleId)?.regionId ?? regionId)}</h1>
-          <p>{musclePlain(t, target.muscleId)}<span className="term">{muscleName(t, target.muscleId)}</span></p>
+          <h1 tabIndex={-1} data-heading>{regionName(t, area)}</h1>
+          <p>{musclePlain(t, target.muscleId)}</p>
         </div>
       </header>
 
@@ -77,6 +78,7 @@ export function MethodStep({ regionId, plan, step, content, demo, onOpen, onClos
       <section className="why">
         <h2>{t('why.title')}</h2>
         <p>{t(`guide.${regionId}.target.${target.muscleId}.why`)} {t(`mechanism.${target.mechanism}`)}</p>
+        <p className="term">{t('why.anatomy', { name: muscleName(t, target.muscleId) })}</p>
         <Evidence grade={target.grade} />
         {target.sourceIds.length + methodSources.length > 0 && (
           <details className="studies">
@@ -87,7 +89,7 @@ export function MethodStep({ regionId, plan, step, content, demo, onOpen, onClos
         )}
       </section>
 
-      <nav className="row method-nav" aria-label={t('method.position', { number, total: plan.length })}>
+      <nav className="row method-nav" aria-label={t('method.position', { number: at + 1, total: plan.length })}>
         {previous && <button type="button" className="quiet" onClick={() => onOpen(previous.target.muscleId)}><BackIcon />{t('method.previous')}</button>}
         {next
           ? <button type="button" className="primary" onClick={() => onOpen(next.target.muscleId)}>{t('method.next')}<NextIcon /></button>

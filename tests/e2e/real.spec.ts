@@ -75,15 +75,17 @@ for (const [size, viewport] of Object.entries(SIZES)) test.describe(`numbers on 
 for (const lang of LANGS) for (const [size, viewport] of Object.entries(SIZES)) {
   test.describe(`${lang} ${size}`, () => {
     test.use({ locale: LOCALE[lang], viewport });
-    test('L4, dull ache: the thigh is offered as a connected muscle with a method', async ({ page }) => {
+    test('L4, dull ache: the thigh is offered as a connected area with a method', async ({ page }) => {
       const errors = await open(page);
       await page.getByLabel(s(lang, 'pick.search')).fill('L4');
       await page.keyboard.press('Enter');
       await feel(page, 'ache');
       const plan = guide!.targets.filter((t) => t.painTypes.includes('ache'));
-      await expect(page.locator('.plan > li')).toHaveCount(plan.length);
-      await expect(page.locator('.body-mark')).toHaveCount(plan.length);
-      expect(await page.locator('.plan .evidence-mark').allTextContents()).toEqual(plan.toSorted((a, b) => a.priority - b.priority).map((t) => s(lang, `grade.${t.grade}.label`)));
+      // Every method keeps its grade. Methods for one area stand together under one number.
+      await expect(page.locator('.plan button')).toHaveCount(plan.length);
+      for (const t of plan) await expect(page.locator(`.plan [data-muscle=${t.muscleId}] .evidence-mark`)).toHaveText(s(lang, `grade.${t.grade}.label`));
+      expect(await page.locator('.plan > li').count()).toBeLessThan(plan.length);
+      await expect(page.locator('.body-mark')).toHaveCount(await page.locator('.plan > li').count());
       const thigh = plan.find((t) => t.role === 'connected' && THIGH.includes(t.muscleId));
       expect(thigh).toBeDefined();
       await expectNoOverflow(page);

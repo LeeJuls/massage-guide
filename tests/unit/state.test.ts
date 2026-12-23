@@ -100,4 +100,10 @@ it('drops the touched point when the side changes, but keeps the part', () => {
   expect(run(pick, { type: 'side', side: 'L' }).pick?.point).toEqual([0, 1, 0]);
 });
 
+it('keeps the face that was looked at when the side changes', () => {
+  const hand: Action = { type: 'pick', pick: { regionId: 'hand', side: 'L', point: [0.3, 0.8, 0], look: [0.2, 0, -1] } };
+  expect(run(hand, { type: 'side', side: 'R' }).pick).toEqual({ regionId: 'hand', side: 'R', look: [-0.2, 0, -1] });
+  expect(run(hand, { type: 'side', side: 'C' }).pick?.look).toEqual([0.2, 0, -1]);
+});
+
 it('says so when an area has no guide', () => expect(screenOf(run(pick, sharp), undefined)).toBe('missing'));

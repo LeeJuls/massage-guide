@@ -8,6 +8,8 @@ export interface Pick {
   part?: { kind: 'muscle' | 'bone'; id: string };
   /** Where the body was touched, in model space. */
   point?: readonly [number, number, number];
+  /** From where it was looked at then. The body keeps showing that face. */
+  look?: readonly [number, number, number];
 }
 
 /** Everything the person has told us. It lives in memory only and is never stored or sent. */
@@ -64,9 +66,10 @@ const kept = (s: State): State['safety'] => (s.safety === 'clear' ? 'clear' : 'o
 
 function withSide(pick: Pick, side: Side): Pick {
   if (side === pick.side) return pick;
-  // The touched point belongs to the old side.
-  const { point: _, ...rest } = pick;
-  return { ...rest, side };
+  // The touched point belongs to the old side. The face does not: the back of one hand becomes the back of the other.
+  const { point: _, look, ...rest } = pick;
+  const swap = (pick.side === 'L' && side === 'R') || (pick.side === 'R' && side === 'L');
+  return { ...rest, side, ...(look && { look: swap ? ([-look[0], look[1], look[2]] as const) : look }) };
 }
 
 export type Screen = 'pick' | 'pain' | 'missing' | 'safety' | 'stop' | 'plan' | 'method' | 'routine' | 'turn' | 'finish';

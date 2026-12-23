@@ -1,3 +1,4 @@
+import { muscleById } from './content';
 import type { Grade, Guide, Lang, PainType, RedFlag, Technique, Video } from './schema';
 
 export type Side = 'L' | 'R' | 'C';
@@ -10,23 +11,35 @@ export const PAIN_ORDER = ['stiff', 'ache', 'sharp', 'radiating'] as const satis
 export const withholdsVideos = (pain: PainType): boolean => pain === 'sharp' || pain === 'radiating';
 
 export interface PlanStep {
-  /** Position in the plan, 1-based. This is the number shown on the body and in the list. */
+  /** The number of its area, 1-based. Methods for the same area share it, on the body and in the list. */
   number: number;
+  /** The area to work on. */
+  regionId: string;
+  /** Whether that is the painful area itself. */
+  role: 'local' | 'connected';
   target: Target;
   technique: Technique;
 }
 
-/** Targets offered for this pain type, first things first. Targets without a method are never offered. */
+/**
+ * Targets offered for this pain type, first things first. Targets without a method are never offered.
+ * People think in areas, not in muscles: everything for one area stays together, where the most useful part of it stands.
+ */
 export function buildPlan(guide: Guide, pain: PainType, techniques: ReadonlyMap<string, Technique>): PlanStep[] {
-  return guide.targets
+  const steps = guide.targets
     .filter((t) => t.painTypes.includes(pain))
     .sort((a, b) => a.priority - b.priority)
     .flatMap((target) => {
       const technique = techniques.get(target.techniqueId);
-      return technique ? [{ target, technique }] : [];
-    })
-    .map((s, i) => ({ number: i + 1, ...s }));
+      const regionId = muscleById.get(target.muscleId)?.regionId ?? guide.regionId;
+      return technique ? [{ target, technique, regionId, role: regionId === guide.regionId ? ('local' as const) : ('connected' as const) }] : [];
+    });
+  return [...new Set(steps.map((s) => s.regionId))].flatMap((id, i) => steps.filter((s) => s.regionId === id).map((s) => ({ number: i + 1, ...s })));
 }
+
+/** The plan as it is shown: one entry for each area, with its methods. */
+export const byArea = (plan: readonly PlanStep[]): PlanStep[][] =>
+  [...new Set(plan.map((s) => s.number))].map((n) => plan.filter((s) => s.number === n));
 
 /** Most pressing first. Typed by level, so a level added to the schema cannot be forgotten here. */
 const URGENCY: Record<RedFlag['level'], number> = { emergency: 0, urgent: 1, doctor: 2 };

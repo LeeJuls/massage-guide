@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlan, matchVideos, warningSigns, withholdsVideos } from '../../src/domain/plan';
+import { buildPlan, byArea, matchVideos, warningSigns, withholdsVideos } from '../../src/domain/plan';
 import type { Guide, RedFlag, Technique, Video } from '../../src/domain/schema';
 
 const target = (muscleId: string, priority: number, painTypes: Guide['targets'][number]['painTypes'], techniqueId = 't'): Guide['targets'][number] => ({
@@ -12,8 +12,14 @@ const guide: Guide = {
 const techniques = new Map([['t', { id: 't' } as Technique]]);
 
 describe('buildPlan', () => {
-  it('keeps the targets for the pain type, in priority order, numbered from 1 without gaps', () => {
-    expect(buildPlan(guide, 'ache', techniques).map((s) => [s.number, s.target.muscleId])).toEqual([[1, 'a'], [2, 'c']]);
+  it('keeps the targets for the pain type, in priority order', () => {
+    expect(buildPlan(guide, 'ache', techniques).map((s) => [s.number, s.target.muscleId])).toEqual([[1, 'a'], [1, 'c']]);
+  });
+  it('numbers areas, keeps their methods together, and loses none', () => {
+    const foot: Guide = { ...guide, regionId: 'foot', targets: [target('soleus', 3, ['ache']), target('gastrocnemius', 2, ['ache']), target('plantar-fascia', 1, ['ache']), target('foot-intrinsics', 4, ['ache'])] };
+    const plan = buildPlan(foot, 'ache', techniques);
+    expect(plan.map((s) => [s.number, s.role, s.target.muscleId])).toEqual([[1, 'local', 'plantar-fascia'], [1, 'local', 'foot-intrinsics'], [2, 'connected', 'gastrocnemius'], [2, 'connected', 'soleus']]);
+    expect(byArea(plan).map((a) => a.length)).toEqual([2, 2]);
   });
   it('offers nothing when no target fits', () => expect(buildPlan(guide, 'sharp', techniques)).toEqual([]));
   it('does not reorder the guide itself', () => {

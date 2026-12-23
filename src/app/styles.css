@@ -12,7 +12,6 @@
   --field: light-dark(#7c8a92, #84929a);
   --on-ink: light-dark(#ffffff, #171b1e);
   --mark-pain: light-dark(#b2560e, #ffb27a);
-  --mark-local: light-dark(#5355a5, #b7baf6);
   --mark-connected: light-dark(#0b6c73, #74d2d4);
   --on-mark: light-dark(#ffffff, #171b1e);
   --alert: light-dark(#a92338, #f79aa2);
@@ -25,7 +24,6 @@
   --body-shadow: light-dark(#7e898e, #0b0e10);
   --body-light: light-dark(#ffffff, #f7f9fa);
   --body-pain: light-dark(#f2a25c, #f5a968);
-  --body-local: light-dark(#8f92e0, #9c9fe8);
   --body-connected: light-dark(#52b3b5, #62c0c1);
   --body-hand: light-dark(#ecd3bd, #dcbfa6);
   --body-tool: light-dark(#8fa9bd, #8ba6bb);
@@ -119,7 +117,6 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .legend li { display: flex; align-items: center; gap: 8px; }
 .key { width: 14px; height: 14px; flex: none; }
 .key-pain { border: 4px solid var(--mark-pain); border-radius: 50%; }
-.key-local { border-radius: 50%; background: var(--mark-local); }
 .key-connected { border-radius: 4px; background: var(--mark-connected); }
 .demo-bar { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; min-height: 48px; max-width: calc(100% - 28px); padding-right: 20px; border-radius: 24px; background: var(--ink); color: var(--on-ink); font-weight: 600; }
 .demo-bar .icon-button { width: 48px; height: 48px; color: inherit; }
@@ -158,7 +155,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 [data-screen="method"] .body-mark:not([data-active="true"]) .mark { scale: .8; opacity: .75; }
 
 .mark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; color: var(--on-mark); font-weight: 700; font-size: 1.0625rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.mark-local { border-radius: 50%; background: var(--mark-local); }
+.mark-local { border-radius: 50%; background: var(--mark-pain); }
 .mark-connected { border-radius: 9px; background: var(--mark-connected); }
 
 /* ---------- guide ---------- */
@@ -229,18 +226,20 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .notice > .flags { margin-block: 12px 16px; background: var(--panel); }
 .notice > .flags + .flags { margin-top: 0; }
 
-.plan li + li { border-top: 1px solid var(--line); }
-.plan button { display: flex; gap: 16px; width: 100%; padding: 18px 8px; }
-.plan-text { display: grid; gap: 4px; }
-.plan strong { font-size: 1.25rem; font-weight: 650; line-height: 1.35; }
-.plan-role { font-size: 1rem; font-weight: 600; color: var(--mark-local); }
-[data-role="connected"] .plan-role { color: var(--mark-connected); }
-.plan-muscle { font-size: 1rem; }
+.plan > li { padding: 20px 0 8px; }
+.plan > li + li { border-top: 1px solid var(--line); }
+.plan h2 { display: flex; align-items: center; gap: 14px; margin: 0; padding-inline: 8px; font-size: 1.375rem; line-height: 1.3; }
+.plan h2 > span:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.plan h2 small { font-size: 1rem; font-weight: 600; color: var(--mark-pain); }
+.plan [data-role="connected"] h2 small { color: var(--mark-connected); }
+.plan ul li + li button { border-top: 1px dashed var(--line); }
+.plan button { display: grid; gap: 4px; width: 100%; padding: 14px 8px 14px 54px; }
+.plan strong { font-size: 1.125rem; font-weight: 650; line-height: 1.35; }
 .plan-why { margin-block: 4px; max-width: 60ch; }
 .plan-how { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 1rem; color: var(--ink-soft); }
 .plan-how b { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
-.plan [data-first="true"] .plan-how b { display: inline-grid; align-items: center; min-height: 44px; padding: 4px 20px; margin-block: 6px 2px; border-radius: 22px; background: var(--ink); color: var(--on-ink); text-decoration: none; }
+.plan > [data-first="true"] li:first-child .plan-how b { display: inline-grid; align-items: center; min-height: 44px; padding: 4px 20px; margin-block: 6px 2px; border-radius: 22px; background: var(--ink); color: var(--on-ink); text-decoration: none; }
 
 .method { display: grid; gap: 14px; }
 .method > h2 { margin-top: 10px; }

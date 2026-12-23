@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { boneById, muscles } from '../../src/domain/content';
-import { curve, fitDistance, placeNames, planDirection, spreadLabels, viewDirection, type V3 } from '../../src/engine/framing';
+import { boneById } from '../../src/domain/content';
+import { curve, fitDistance, placeNames, planDirection, spreadLabels, viewDirection, type V3, type ViewName } from '../../src/engine/framing';
 import { parseNodeName } from '../../src/engine/naming';
 import { coveringParts, type PeelPart } from '../../src/engine/peel';
-import { areaBones, areaMuscles, highlightsFor, spineAround } from '../../src/features/body/highlights';
+import { areasFor, highlightsFor, markOf, spineAround } from '../../src/features/body/highlights';
 
 it('reads the node names of the model contract', () => {
   expect(parseNodeName('muscle__psoas-major__L')).toEqual({ kind: 'muscle', id: 'psoas-major', side: 'L' });
@@ -45,6 +45,13 @@ describe('camera', () => {
   it('turns towards the side when that shows one more, and to the painful side of the body', () => {
     const [x, , z] = planDirection('back', ['back', 'side', 'front'], 'R');
     expect(x).toBeLessThan(-0.5); expect(z).toBeLessThan(-0.5);
+  });
+  it('never turns away the face that was touched', () => {
+    for (const targets of [['front', 'front', 'front'], ['side', 'front'], ['bottom', 'back']] as ViewName[][]) {
+      const back = planDirection('front', targets, 'L', [0, 0, -1]);
+      expect(back[2]).toBeLessThan(-0.4);
+    }
+    expect(planDirection('bottom', [], 'L', [0, 0.05, 1])[2]).toBeGreaterThan(0.99);
   });
   it('shows a sole and the calves together from low behind', () => {
     const [, y, z] = planDirection('bottom', ['back', 'bottom', 'back'], 'L');
@@ -90,27 +97,32 @@ it('puts names on the outer side, and leaves out a name that would cover another
   expect(placeNames([{ x: 380, y: 50, width: 90 }], [{ x: 380, y: 50 }], 400)).toEqual(['left']);
 });
 
-describe('highlights', () => {
+describe('what is coloured', () => {
   const view = () => 'back' as const;
-  const step = { number: 1, target: { muscleId: 'rectus-femoris', role: 'connected' }, technique: {} } as never;
-  const pick = { regionId: 'low-back', side: 'L' as const, part: { kind: 'bone' as const, id: 'vertebra-l3' } };
-  it('shows targets only where guidance may be shown', () => {
-    for (const s of ['pain', 'safety', 'stop'] as const) expect(highlightsFor(pick, s, [step], muscles, view).map((h) => h.role)).toEqual(['pain']);
-    expect(highlightsFor(pick, 'plan', [step], muscles, view).map((h) => h.role)).toEqual(['pain', 'connected']);
+  const step = { number: 1, regionId: 'thigh-front', role: 'connected', target: { muscleId: 'rectus-femoris' }, technique: {} } as never;
+  const pick = { regionId: 'low-back', side: 'L' as const };
+  const pain = { id: 'low-back', side: 'L', role: 'pain' };
+  it('is the painful area, and targets only where guidance may be shown', () => {
+    for (const s of ['pain', 'safety', 'stop'] as const) expect(areasFor(pick, s, [step])).toEqual([pain]);
+    expect(areasFor(pick, 'plan', [step, step])).toEqual([pain, { id: 'thigh-front', side: 'L', role: 'connected' }]);
+    expect(areasFor(null, 'pick', [])).toEqual([]);
+  });
+  it('is a single muscle only in a method, or when it was asked for by name', () => {
+    expect(highlightsFor(pick, 'plan', step, view)).toEqual([]);
+    expect(highlightsFor(pick, 'method', step, view)).toEqual([{ kind: 'muscle', id: 'rectus-femoris', side: 'L', role: 'connected', view: 'back' }]);
+    expect(areasFor(pick, 'method', [step])).toEqual([{ ...pain, faint: true }]);
+    const named = { ...pick, part: { kind: 'muscle' as const, id: 'lumbar-multifidus' } };
+    expect(areasFor(named, 'pain', [])).toEqual([]);
+    expect(highlightsFor(named, 'pain', undefined, view)).toHaveLength(1);
   });
   it('shows only the vertebrae of the area and one neighbour at each end', () => {
     expect(spineAround('low-back')).toEqual({ core: ['vertebra-l1', 'vertebra-l2', 'vertebra-l3', 'vertebra-l4', 'vertebra-l5'], ends: ['vertebra-t12'] });
     expect(spineAround('mid-back')?.ends).toEqual(['vertebra-t7', 'vertebra-l1']);
     expect(spineAround('thigh-front')).toBeNull();
   });
-  it('tints the skin where muscles run on into other areas', () => {
-    const whole = { regionId: 'low-back', side: 'C' as const };
-    expect(highlightsFor(whole, 'pain', [], muscles, view)).toEqual([]);
-    expect(areaBones('low-back')).toHaveLength(5);
-    expect(highlightsFor({ ...whole, regionId: 'chest' }, 'pain', [], muscles, view).length).toBeGreaterThan(0);
-  });
-  it('stands for a whole area with its muscles nearest the skin', () => {
-    expect(areaMuscles(muscles, 'low-back').map((m) => m.id)).toEqual(['lumbar-erectors']);
-    expect(new Set(muscles.map((m) => m.regionId)).size).toBe(30);
+  it('marks one of two hands, the middle of a back, and the face that was touched', () => {
+    expect(markOf('hand', 'C')).toEqual({ side: 'L', dir: [0, 0, 1] });
+    expect(markOf('low-back', 'C')).toEqual({ side: 'C', dir: [0, 0, -1] });
+    expect(markOf('hand', 'R', [0, 0, -1])).toEqual({ side: 'R', dir: [0, 0, -1] });
   });
 });

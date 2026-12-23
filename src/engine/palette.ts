@@ -2,7 +2,7 @@ import { Color } from 'three';
 
 const VARS = {
   body: '--body', ground: '--body-ground', spine: '--body-spine', shadow: '--body-shadow', light: '--body-light',
-  pain: '--body-pain', local: '--body-local', connected: '--body-connected', hand: '--body-hand', tool: '--body-tool',
+  pain: '--body-pain', connected: '--body-connected', hand: '--body-hand', tool: '--body-tool',
 } as const;
 export type PaletteName = keyof typeof VARS;
 export type Palette = Record<PaletteName, Color>;

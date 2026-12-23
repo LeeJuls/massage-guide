@@ -19,8 +19,9 @@ export function viewDirection(view: ViewName, side: Side): V3 {
 /**
  * The direction from which most of the marks face the viewer; the painful spot counts a little more.
  * A straight view of the painful side wins a draw, because it is the easiest to recognise.
+ * `look` is the direction from which the pain was pointed out. That face is never turned away: people lose their place when it is.
  */
-export function planDirection(pain: ViewName, targets: readonly ViewName[], side: Side): V3 {
+export function planDirection(pain: ViewName, targets: readonly ViewName[], side: Side, look?: V3): V3 {
   const s = side === 'R' ? -1 : 1;
   const back = norm([s * 0.15, 0.03, -1]), front = norm([s * 0.15, 0.03, 1]);
   const between = (z: number) => norm([s * 0.85, 0.05, z]);
@@ -30,8 +31,10 @@ export function planDirection(pain: ViewName, targets: readonly ViewName[], side
     ...(pain === 'bottom' || targets.includes('bottom') ? [viewDirection('bottom', side), norm([s * 0.3, -0.62, -0.8])] : []),
   ];
   if (pain === 'side') candidates.unshift(viewDirection('side', side));
+  if (look) candidates.unshift(norm(look));
+  const faces = (dir: V3) => { const v = look ? norm(look) : viewDirection(pain, side); return v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2] > (look ? 0.4 : 0.25); };
   const seen = (dir: V3, view: ViewName) => { const v = viewDirection(view, side); return v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2] > 0.25 ? 1 : 0; };
-  const score = (dir: V3) => targets.reduce((n, t) => n + seen(dir, t), 1.5 * seen(dir, pain));
+  const score = (dir: V3) => targets.reduce((n, t) => n + seen(dir, t), faces(dir) ? (look ? 99 : 1.5) : 0);
   return candidates.reduce((best, dir) => (score(dir) > score(best) ? dir : best));
 }
 

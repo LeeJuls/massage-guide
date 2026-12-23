@@ -1,24 +1,12 @@
 import type { Pick, Screen } from '../../app/state';
-import { boneById } from '../../domain/content';
+import { boneById, regionById } from '../../domain/content';
 import type { PlanStep, Side } from '../../domain/plan';
-import type { Muscle, Region } from '../../domain/schema';
-import type { Highlight } from '../../engine/viewer';
-
-/** The muscles that stand for a whole area: the ones nearest the skin. Deeper ones would force the body open. */
-export function areaMuscles(all: readonly Muscle[], regionId: string): Muscle[] {
-  const here = all.filter((m) => m.regionId === regionId);
-  const top = Math.min(...here.map((m) => m.layer));
-  return here.filter((m) => m.layer === top);
-}
+import type { Region } from '../../domain/schema';
+import { viewDirection, type V3 } from '../../engine/framing';
+import type { Highlight, SceneSpec } from '../../engine/viewer';
 
 const ROW = ['atlas-c1', 'axis-c2', ...[3, 4, 5, 6, 7].map((n) => `vertebra-c${n}`), ...Array.from({ length: 12 }, (_, i) => `vertebra-t${i + 1}`), ...[1, 2, 3, 4, 5].map((n) => `vertebra-l${n}`)];
 const vertebraeOf = (regionId: string) => ROW.filter((id) => boneById.get(id)?.regionId === regionId);
-
-/**
- * Bones that mark an area which no muscle outlines. The back muscles run through several areas, and the knee is hardly muscle at all.
- * Empty for every other area: there the muscles themselves are the area.
- */
-export const areaBones = (regionId: string): string[] => (regionId === 'knee' ? ['patella'] : vertebraeOf(regionId));
 
 /** The few vertebrae that may show through the body: those of the painful area, and one above and below to fade out over. */
 export function spineAround(regionId: string): { core: string[]; ends: string[] } | null {
@@ -27,18 +15,32 @@ export function spineAround(regionId: string): { core: string[]; ends: string[] 
   return { core, ends: [ROW[ROW.indexOf(core[0]!) - 1], ROW[ROW.indexOf(core.at(-1)!) + 1]].filter((id) => id !== undefined) };
 }
 
-/** What is coloured on the body, and why. Targets are only shown once guidance may be shown. */
-export function highlightsFor(pick: Pick | null, screen: Screen, plan: readonly PlanStep[], muscles: readonly Muscle[], view: (muscleId: string | null) => Region['view']): Highlight[] {
+/** The whole areas that are coloured, and why. Targets are only shown once guidance may be shown. */
+export function areasFor(pick: Pick | null, screen: Screen, plan: readonly PlanStep[]): SceneSpec['areas'] {
   if (!pick) return [];
   const { side } = pick;
-  const steps = screen === 'plan' || screen === 'method' ? plan : [];
-  const planned = new Set(steps.map((s) => s.target.muscleId));
-  const pain: Highlight[] = pick.part
-    ? [{ ...pick.part, side, role: 'pain', view: view(pick.part.kind === 'muscle' ? pick.part.id : null) }]
-    : areaBones(pick.regionId).length ? []
-    : areaMuscles(muscles, pick.regionId).filter((m) => !planned.has(m.id)).map((m) => ({ kind: 'muscle', id: m.id, side, role: 'pain', view: view(m.id) }));
-  return [...pain, ...steps.map((s): Highlight => ({ kind: 'muscle', id: s.target.muscleId, side, role: s.target.role, view: view(s.target.muscleId) }))];
+  const pain = { id: pick.regionId, side, role: 'pain' as const };
+  if (screen === 'method') return [{ ...pain, faint: true }];
+  if (screen === 'plan') return [pain, ...[...new Set(plan.filter((s) => s.role === 'connected').map((s) => s.regionId))].map((id) => ({ id, side, role: 'connected' as const }))];
+  // Who searched for one muscle by name sees that muscle.
+  return pick.part?.kind === 'muscle' ? [] : [pain];
+}
+
+/** Single parts are only coloured where they are the point: one that was asked for by name or number, and the one a method works on. */
+export function highlightsFor(pick: Pick | null, screen: Screen, open: PlanStep | undefined, view: (muscleId: string | null) => Region['view']): Highlight[] {
+  if (!pick) return [];
+  const { side, part } = pick;
+  if (screen === 'method') return open ? [{ kind: 'muscle', id: open.target.muscleId, side, role: open.role === 'local' ? 'pain' : 'connected', view: view(open.target.muscleId) }] : [];
+  return part && screen !== 'plan' ? [{ ...part, side, role: 'pain', view: view(part.kind === 'muscle' ? part.id : null) }] : [];
 }
 
 /** Which side the screen shows first when both sides hurt. */
 export const nearSide = (side: Side): 'L' | 'R' => (side === 'R' ? 'R' : 'L');
+
+const MIDLINE = new Set(['head', 'neck', 'torso']);
+/** Where the mark of an area goes: its middle, on the touched face where there is one. Of two arms or legs, one is marked. */
+export function markOf(regionId: string, side: Side, look?: V3): { side: Side; dir: V3 } {
+  const region = regionById.get(regionId);
+  const own = side === 'C' && !(region && MIDLINE.has(region.group) && region.view !== 'side') ? 'L' : side;
+  return { side: own, dir: look ?? viewDirection(region?.view ?? 'front', own) };
+}
